@@ -15,7 +15,7 @@
 # vendor/
 
 
-#忽略client相关依赖缓存
+# Bỏ qua cache dependency của client
 node_modules/
 dist/
 package-lock.json
@@ -24,10 +24,10 @@ package-lock.json
 .idea
 .vscode
 .vscode/
-# 文件保留路径
+# Đường dẫn lưu tệp
 static/
 
-# sqlite 本地测试数据库
+# Cơ sở dữ liệu SQLite kiểm thử cục bộ
 *.db
 *.db-shm
 *.db-wal
@@ -40,11 +40,11 @@ ProvideLogic.go
 # macOS
 .DS_Store
 
-# 部署配置包含本地数据库密码
+# Cấu hình triển khai chứa mật khẩu cơ sở dữ liệu cục bộ
 /.env
 /.env.*
 
-# 镜像构建使用 npm ci
+# Build image dùng npm ci
 !/client/package-lock.json
 
 AGENTS.md

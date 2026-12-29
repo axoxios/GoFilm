@@ -1,5 +1,5 @@
-# 宿主机 Caddy 配置示例；不打包进镜像，也不由 Compose 启动。
-# 将域名替换为自己的域名；若修改 APP_PORT，同步修改代理端口。
+# Ví dụ cấu hình Caddy trên máy chủ; không đóng gói vào image, không do Compose khởi chạy.
+# Thay bằng tên miền của bạn; nếu đổi APP_PORT, sửa cổng proxy tương ứng.
 film.example.com {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:3601

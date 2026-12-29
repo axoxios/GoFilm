@@ -36,9 +36,9 @@ film.example.com {
 
 Trỏ tên miền về máy chủ và mở cổng 80, 443 mà Caddy trên máy chủ sử dụng; chứng chỉ HTTPS do Caddy trên máy chủ quản lý. Tệp [Caddyfile](./Caddyfile) chỉ là ví dụ cấu hình cho máy chủ, không được đóng gói vào image ứng dụng. Nếu thay đổi `APP_PORT`, bạn cần cập nhật cổng proxy tương ứng. Nếu bản thân Caddy đang chạy trong một container khác, bạn không thể dùng `127.0.0.1` bên trong container đó để truy cập app, mà cần kết nối nó vào mạng Docker của app và proxy tới `app:3601`.
 
-Sau lần khởi động đầu tiên, truy cập `/admin/login`, đăng nhập bằng tài khoản mặc định `admin` và mật khẩu `admin` rồi đổi mật khẩu. Trong mục "Thu thập phim" (影视采集), cấu hình ánh xạ danh mục, bật nguồn thu thập và thực hiện thu thập để bổ sung dữ liệu vào kho phim.
+Sau lần khởi động đầu tiên, truy cập `/admin/login`, đăng nhập bằng tài khoản mặc định `admin` và mật khẩu `admin` rồi đổi mật khẩu. Trong mục "Thu thập phim", cấu hình ánh xạ danh mục, bật nguồn thu thập và thực hiện thu thập để bổ sung dữ liệu vào kho phim.
 
-Nếu muốn thêm xác minh người thật (CAPTCHA) cho đăng ký trên frontend, sau khi thêm trang web trong [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile), hãy điền Site Key (khóa trang web) và Secret Key (khóa bí mật) vào mục "Cấu hình trang" (站点配置) trong trang quản trị; để trống đồng thời cả hai mục sẽ tắt tính năng này, và khi chưa cấu hình thì API đăng ký sẽ không thực hiện xác minh.
+Nếu muốn thêm xác minh người thật (CAPTCHA) cho đăng ký trên frontend, sau khi thêm trang web trong [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile), hãy điền Site Key (khóa trang web) và Secret Key (khóa bí mật) vào mục "Cấu hình trang" trong trang quản trị; để trống đồng thời cả hai mục sẽ tắt tính năng này, và khi chưa cấu hình thì API đăng ký sẽ không thực hiện xác minh.
 
 Khi cập nhật, lặp lại bước 3. Các bản triển khai hiện có tiếp tục giữ nguyên tên dự án Compose và mật khẩu cơ sở dữ liệu để sử dụng lại các volume dữ liệu cũ. Khi di chuyển từ phiên bản cũ, bạn bắt buộc phải dùng image ứng dụng đã được xây dựng lại và phát hành sau lần thay đổi này (image cũ không hỗ trợ cấu trúc mới), cấu hình xong Caddy trên máy chủ, rồi mới chạy `docker compose up -d --wait --remove-orphans` để dọn dẹp container Caddy cũ của Compose; không được dùng `docker compose down -v`, nếu không toàn bộ cơ sở dữ liệu và dữ liệu tải lên sẽ bị xóa. Trước khi khởi động Caddy trên máy chủ, hãy đảm bảo container Caddy cũ đã giải phóng cổng 80 và 443.
 
@@ -48,5 +48,5 @@ Image được phát hành thông qua [GitHub Actions](./.github/workflows/publi
 
 - Làm lại frontend và trang quản trị Vue bằng các component và giao diện (theme) tự xây dựng; tổ chức lại mục nổi bật trên trang chủ, bảng xếp hạng, chuyên đề và bộ lọc kho phim.
 - Chuyển cơ sở dữ liệu sang dùng PostgreSQL ở môi trường production và SQLite khi phát triển cục bộ; Redis (tùy chọn) chỉ lưu bộ nhớ đệm dữ liệu nóng công khai có giới hạn bộ nhớ, không thay thế cơ sở dữ liệu.
-- Tích hợp nguồn thu thập tài nguyên và trình phát từ Juliang (巨量), bổ sung đăng ký tài khoản, lịch sử xem, yêu thích và bình luận theo từng tập.
+- Tích hợp nguồn thu thập tài nguyên và trình phát từ Juliang, bổ sung đăng ký tài khoản, lịch sử xem, yêu thích và bình luận theo từng tập.
 - Dịch vụ Go trực tiếp phục vụ frontend và `/api`, phát hành image qua GitHub Container Registry; Docker Compose chỉ quản lý app và PostgreSQL, còn reverse proxy do máy chủ tự cấu hình.

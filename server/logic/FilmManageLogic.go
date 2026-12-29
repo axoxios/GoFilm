@@ -36,7 +36,7 @@ func (r *FilmBatchRequest) UnmarshalJSON(data []byte) error {
 		}
 		mid, err := strconv.ParseInt(text, 10, 64)
 		if err != nil || mid <= 0 {
-			return errors.New("影片 ID 无效")
+			return errors.New("ID phim không hợp lệ")
 		}
 		r.Mids = append(r.Mids, mid)
 	}
@@ -45,16 +45,16 @@ func (r *FilmBatchRequest) UnmarshalJSON(data []byte) error {
 
 func BatchManagedFilms(req FilmBatchRequest) error {
 	if len(req.Mids) == 0 || len(req.Mids) > FilmBatchMaxIDs {
-		return errors.New("一次请选择 1 - 500 部影片")
+		return errors.New("Vui lòng chọn từ 1 đến 500 phim mỗi lần")
 	}
 	if req.Action != "delete" && req.Action != "reset_hits" && req.Action != "add_hits" {
-		return errors.New("批量操作参数异常")
+		return errors.New("Tham số thao tác hàng loạt không hợp lệ")
 	}
 	mids := make([]int64, 0, len(req.Mids))
 	seen := make(map[int64]bool)
 	for _, mid := range req.Mids {
 		if mid <= 0 {
-			return errors.New("影片 ID 无效")
+			return errors.New("ID phim không hợp lệ")
 		}
 		if !seen[mid] {
 			seen[mid] = true

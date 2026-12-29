@@ -14,17 +14,17 @@ import (
 func SetupRouter() *gin.Engine {
 
 	r := gin.Default()
-	// 开启跨域
+	// bật cross-origin
 	r.Use(middleware.Cors())
 
-	// 所有接口统一挂载在 /api 下, 避免与前端页面路由(如 /index, /rank)冲突
+	// Mọi API đều gắn dưới /api để tránh xung đột với định tuyến trang frontend (như /index, /rank)
 	api := r.Group(`/api`)
 
-	// 静态资源配置
+	// cấu hình tài nguyên tĩnh
 	api.Static(config.FilmPictureUrlPath, config.FilmPictureUploadDir)
 
 	api.GET(`/index`, controller.Index)
-	// 保留后台原调用路径，但清理公共缓存必须具备管理员权限。
+	// Giữ đường dẫn gọi cũ của trang quản trị, nhưng xóa bộ nhớ đệm công cộng phải có quyền quản trị viên.
 	api.GET(`/cache/del`, middleware.AuthToken(), middleware.AdminOnly(), controller.IndexCacheDel)
 	api.GET(`/config/basic`, controller.SiteBasicConfig)
 	api.GET(`/navCategory`, controller.CategoriesInfo)
@@ -35,23 +35,23 @@ func SetupRouter() *gin.Engine {
 	api.GET(`/searchFilm`, controller.SearchFilm)
 	api.GET(`/filmClassify`, controller.FilmClassify)
 	api.GET(`/filmClassifySearch`, controller.FilmTagSearch)
-	// 热度榜单与专题合集
+	// bảng xếp hạng độ phổ biến và bộ sưu tập chuyên đề
 	api.GET(`/rank`, controller.RankList)
 	api.GET(`/rank/top`, controller.RankTop)
 	api.GET(`/topic/list`, controller.TopicList)
 	api.GET(`/topic/detail`, controller.TopicDetail)
-	// 公开评论
+	// bình luận công khai
 	api.GET(`/comments`, controller.Comments)
-	// 后台管理员登录(仅 admin 角色)
+	// đăng nhập quản trị viên (chỉ vai trò admin)
 	api.POST(`/login`, controller.Login)
-	// 前台用户注册与登录
+	// đăng ký và đăng nhập người dùng phía frontend
 	api.POST(`/user/login`, controller.MemberLogin)
 	api.POST(`/user/register`, controller.MemberRegister)
 	api.GET(`/user/info`, middleware.AuthToken(), controller.UserInfo)
 	api.POST(`/user/profile`, middleware.AuthToken(), controller.UserProfileUpdate)
 	api.GET(`/logout`, middleware.AuthToken(), controller.Logout)
 	api.POST(`/changePassword`, middleware.AuthToken(), controller.UserPasswordChange)
-	// 前台用户评论、收藏与观看历史
+	// bình luận, yêu thích và lịch sử xem của người dùng phía frontend
 	api.POST(`/user/comments`, middleware.AuthToken(), controller.UserCommentCreate)
 	api.POST(`/user/comments/delete`, middleware.AuthToken(), controller.UserCommentDelete)
 	api.GET(`/user/favorites/check`, middleware.AuthToken(), controller.UserFavoriteCheck)
@@ -63,13 +63,13 @@ func SetupRouter() *gin.Engine {
 	api.POST(`/user/history/delete`, middleware.AuthToken(), controller.UserHistoryDelete)
 	api.POST(`/user/history/clear`, middleware.AuthToken(), controller.UserHistoryClear)
 
-	// 管理员API路由组
+	// nhóm định tuyến API quản trị viên
 	manageRoute := api.Group(`/manage`)
 	manageRoute.Use(middleware.AuthToken(), middleware.AdminOnly())
 	{
 		manageRoute.GET(`/index`, controller.ManageIndex)
 
-		// 系统相关
+		// liên quan đến hệ thống
 		sysConfig := manageRoute.Group(`/config`)
 		{
 			sysConfig.GET(`/basic`, controller.ManageSiteBasicConfig)
@@ -77,7 +77,7 @@ func SetupRouter() *gin.Engine {
 			sysConfig.GET(`/basic/reset`, controller.ResetSiteBasic)
 		}
 
-		// 轮播相关
+		// liên quan đến banner
 		banner := manageRoute.Group(`banner`)
 		{
 			banner.GET(`/list`, controller.BannerList)
@@ -87,7 +87,7 @@ func SetupRouter() *gin.Engine {
 			banner.GET(`/del`, controller.BannerDel)
 		}
 
-		// 专题合集相关
+		// liên quan đến bộ sưu tập chuyên đề
 		topic := manageRoute.Group(`/topic`)
 		{
 			topic.GET(`/list`, controller.TopicManageList)
@@ -97,7 +97,7 @@ func SetupRouter() *gin.Engine {
 			topic.GET(`/del`, controller.TopicDel)
 		}
 
-		// 用户相关
+		// liên quan đến người dùng
 		userRoute := manageRoute.Group(`/user`)
 		{
 			userRoute.GET(`/info`, controller.UserInfo)
@@ -107,20 +107,20 @@ func SetupRouter() *gin.Engine {
 			userRoute.POST(`/delete`, controller.ManageUserDelete)
 		}
 
-		// 后台工具: 目前为批量热度
+		// công cụ quản trị: hiện là điều chỉnh độ phổ biến hàng loạt
 		toolRoute := manageRoute.Group(`/tool`)
 		{
 			toolRoute.POST(`/hits`, controller.BatchFilmHits)
 		}
 
-		// 评论管理：现有模型无审核状态，支持检索和管理员删除。
+		// Quản lý bình luận: mô hình hiện tại không có trạng thái kiểm duyệt, hỗ trợ tìm kiếm và quản trị viên xóa.
 		comments := manageRoute.Group(`/comments`)
 		{
 			comments.GET(`/list`, controller.ManageComments)
 			comments.POST(`/delete`, controller.ManageCommentDelete)
 		}
 
-		// 采集路相关
+		// liên quan đến thu thập
 		collect := manageRoute.Group(`/collect`)
 		{
 			collect.GET(`/list`, controller.FilmSourceList)
@@ -143,7 +143,7 @@ func SetupRouter() *gin.Engine {
 
 		}
 
-		// 定时任务相关
+		// liên quan đến tác vụ định kỳ
 		collectCron := manageRoute.Group(`/cron`)
 		{
 			collectCron.GET(`/list`, controller.FilmCronTaskList)
@@ -153,7 +153,7 @@ func SetupRouter() *gin.Engine {
 			collectCron.POST(`/change`, controller.ChangeTaskState)
 			collectCron.GET(`/del`, controller.DelFilmCron)
 		}
-		// spider 数据采集
+		// spider thu thập dữ liệu
 		spiderRoute := manageRoute.Group(`/spider`)
 		{
 			spiderRoute.POST(`/start`, controller.StarSpider)
@@ -165,7 +165,7 @@ func SetupRouter() *gin.Engine {
 			spiderRoute.GET(`/update/single`, controller.SingleUpdateSpider)
 			spiderRoute.GET(`/class/cover`, controller.CoverFilmClass)
 		}
-		// filmManage 影视管理
+		// filmManage quản lý phim
 		filmRoute := manageRoute.Group(`/film`)
 		{
 			filmRoute.POST(`/add`, controller.FilmAdd)
@@ -181,7 +181,7 @@ func SetupRouter() *gin.Engine {
 			filmRoute.GET(`/class/del`, controller.DelFilmClass)
 		}
 
-		// 文件管理
+		// quản lý tệp
 		fileRoute := manageRoute.Group(`/file`)
 		{
 			fileRoute.POST(`/upload`, controller.SingleUpload)
@@ -192,18 +192,18 @@ func SetupRouter() *gin.Engine {
 
 	}
 
-	// 托管前端构建产物(存在时), 并支持 history 路由回退
+	// phục vụ bản build frontend (nếu có) và hỗ trợ dự phòng định tuyến history
 	setupWebStatic(r)
 
 	return r
 }
 
-// setupWebStatic 托管前端静态资源
+// setupWebStatic phục vụ tài nguyên tĩnh của frontend
 func setupWebStatic(r *gin.Engine) {
 	dir := config.StaticDir
 	index := filepath.Join(dir, "index.html")
 	if _, err := os.Stat(index); err != nil {
-		// 未构建前端时仅提供接口服务
+		// khi chưa build frontend thì chỉ cung cấp dịch vụ API
 		return
 	}
 	r.Static(`/assets`, filepath.Join(dir, "assets"))
@@ -211,12 +211,12 @@ func setupWebStatic(r *gin.Engine) {
 		r.StaticFile(`/favicon.ico`, filepath.Join(dir, "favicon.ico"))
 	}
 	r.NoRoute(func(c *gin.Context) {
-		// 接口路径不做前端路由回退
+		// đường dẫn API không dự phòng sang định tuyến frontend
 		if c.Request.Method != http.MethodGet || len(c.Request.URL.Path) >= 5 && c.Request.URL.Path[:5] == "/api/" {
-			c.JSON(http.StatusNotFound, gin.H{"code": -1, "msg": "接口不存在"})
+			c.JSON(http.StatusNotFound, gin.H{"code": -1, "msg": "API không tồn tại"})
 			return
 		}
-		// 命中静态文件则直接返回文件
+		// nếu khớp tệp tĩnh thì trả tệp trực tiếp
 		if c.Request.URL.Path != "/" {
 			file := filepath.Join(dir, filepath.Clean(c.Request.URL.Path))
 			if info, err := os.Stat(file); err == nil && !info.IsDir() {
@@ -224,7 +224,7 @@ func setupWebStatic(r *gin.Engine) {
 				return
 			}
 		}
-		// 其余路径交由前端路由处理
+		// các đường dẫn còn lại giao cho định tuyến frontend xử lý
 		c.File(index)
 	})
 }

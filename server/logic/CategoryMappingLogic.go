@@ -44,7 +44,7 @@ type CategoryMappingVo struct {
 func (cl *CollectLogic) GetCategoryMapping(id string) (*CategoryMappingVo, error) {
 	s := system.FindCollectSourceById(id)
 	if s == nil {
-		return nil, errors.New("采集站信息不存在")
+		return nil, errors.New("Thông tin nguồn thu thập không tồn tại")
 	}
 	vo := &CategoryMappingVo{SourceId: s.Id, Grade: s.Grade, Remote: []CategoryRuleVo{}, Local: localCategoryOptions()}
 	saved := system.GetCategoryMapping(s.Id)
@@ -71,9 +71,9 @@ func (cl *CollectLogic) GetCategoryMapping(id string) (*CategoryMappingVo, error
 	case saved != nil:
 		// 采集站暂时无法访问时展示已保存的映射
 		rules = saved.Rules
-		vo.Warning = "采集站分类获取失败, 当前显示的是上次保存的映射: " + err.Error()
+		vo.Warning = "Lấy danh mục nguồn thu thập thất bại, đang hiển thị ánh xạ đã lưu lần trước: " + err.Error()
 	default:
-		return nil, fmt.Errorf("采集站分类获取失败: %w", err)
+		return nil, fmt.Errorf("Lấy danh mục nguồn thu thập thất bại: %w", err)
 	}
 
 	matcher := system.NewCategoryMatcher()
@@ -99,24 +99,24 @@ func (cl *CollectLogic) GetCategoryMapping(id string) (*CategoryMappingVo, error
 // SaveCategoryMapping 保存采集站分类映射
 func (cl *CollectLogic) SaveCategoryMapping(id string, rules []system.CategoryRule) error {
 	if system.FindCollectSourceById(id) == nil {
-		return errors.New("采集站信息不存在")
+		return errors.New("Thông tin nguồn thu thập không tồn tại")
 	}
 	if len(rules) == 0 {
-		return errors.New("分类映射不能为空")
+		return errors.New("Ánh xạ danh mục không được để trống")
 	}
 	matcher := system.NewCategoryMatcher()
 	seen := map[int64]bool{}
 	for _, r := range rules {
 		if seen[r.RemoteId] {
-			return fmt.Errorf("采集站分类「%s」重复", r.RemoteName)
+			return fmt.Errorf("Danh mục nguồn thu thập «%s» bị trùng", r.RemoteName)
 		}
 		seen[r.RemoteId] = true
 		if r.LocalId > 0 && matcher.Find(r.LocalId) == nil {
-			return fmt.Errorf("采集站分类「%s」对应的本站分类不存在, 请重新选择", r.RemoteName)
+			return fmt.Errorf("Danh mục của trang tương ứng với danh mục nguồn thu thập «%s» không tồn tại, vui lòng chọn lại", r.RemoteName)
 		}
 	}
 	if err := system.SaveCategoryMapping(system.CategoryMapping{SourceId: id, Rules: rules}); err != nil {
-		return fmt.Errorf("分类映射保存失败: %w", err)
+		return fmt.Errorf("Lưu ánh xạ danh mục thất bại: %w", err)
 	}
 	return nil
 }
@@ -125,14 +125,14 @@ func (cl *CollectLogic) SaveCategoryMapping(id string, rules []system.CategoryRu
 func (cl *CollectLogic) InitLocalCategory(id string) error {
 	s := system.FindCollectSourceById(id)
 	if s == nil {
-		return errors.New("采集站信息不存在")
+		return errors.New("Thông tin nguồn thu thập không tồn tại")
 	}
 	if !system.NewCategoryMatcher().Empty() {
-		return errors.New("本站已有影视分类, 请直接配置映射; 如需调整本站分类请前往「影视分类」")
+		return errors.New("Trang đã có danh mục phim, vui lòng cấu hình ánh xạ trực tiếp; nếu cần điều chỉnh danh mục của trang, hãy vào mục «Danh mục phim»")
 	}
 	classes, err := spider.GetRemoteClassList(s)
 	if err != nil {
-		return fmt.Errorf("采集站分类获取失败: %w", err)
+		return fmt.Errorf("Lấy danh mục nguồn thu thập thất bại: %w", err)
 	}
 	return system.SaveCategoryTree(conver.GenCategoryTree(classes))
 }

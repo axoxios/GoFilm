@@ -15,20 +15,20 @@ func CollectFilm(c *gin.Context) {
 	id := c.DefaultQuery("id", "")
 	hourStr := c.DefaultQuery("h", "0")
 	if id == "" || hourStr == "0" {
-		system.Failed("采集任务开启失败, 缺乏必要参数", c)
+		system.Failed("Khởi động tác vụ thu thập thất bại, thiếu tham số cần thiết", c)
 		return
 	}
 	h, err := strconv.Atoi(hourStr)
 	if err != nil {
-		system.Failed("采集任务开启失败, 采集(时长)不符合规范", c)
+		system.Failed("Khởi động tác vụ thu thập thất bại, khoảng thời gian thu thập không đúng quy định", c)
 		return
 	}
 	// 执行采集逻处理逻辑
 	if err = logic.SL.StartCollect(id, h); err != nil {
-		system.Failed(fmt.Sprint("采集任务开启失败: ", err.Error()), c)
+		system.Failed(fmt.Sprint("Khởi động tác vụ thu thập thất bại: ", err.Error()), c)
 		return
 	}
-	system.SuccessOnlyMsg("采集任务已成功开启!!!", c)
+	system.SuccessOnlyMsg("Đã khởi động tác vụ thu thập", c)
 }
 
 // StarSpider 开启并执行采集任务
@@ -36,37 +36,37 @@ func StarSpider(c *gin.Context) {
 	var cp system.CollectParams
 	// 获取请求参数
 	if err := c.ShouldBindJSON(&cp); err != nil {
-		system.Failed("请求参数异常!!!", c)
+		system.Failed("Tham số yêu cầu không hợp lệ", c)
 		return
 	}
 	if cp.Time == 0 {
-		system.Failed("采集开启失败,采集时长不能为0", c)
+		system.Failed("Khởi động thu thập thất bại, khoảng thời gian thu thập không được bằng 0", c)
 		return
 	}
 	// 根据 Batch 执行对应的逻辑
 	if cp.Batch {
 		// 执行批量采集
 		if cp.Ids == nil || len(cp.Ids) <= 0 {
-			system.Failed("批量采集开启失败, 关联的资源站信息为空", c)
+			system.Failed("Khởi động thu thập hàng loạt thất bại, thông tin nguồn thu thập liên quan đang trống", c)
 			return
 		}
 		// 执行批量采集
 		if err := logic.SL.BatchCollect(cp.Time, cp.Ids); err != nil {
-			system.Failed(fmt.Sprint("批量采集开启失败: ", err.Error()), c)
+			system.Failed(fmt.Sprint("Khởi động thu thập hàng loạt thất bại: ", err.Error()), c)
 			return
 		}
 	} else {
 		if len(cp.Id) <= 0 {
-			system.Failed("批量采集开启失败, 资源站Id获取失败", c)
+			system.Failed("Khởi động thu thập hàng loạt thất bại, không lấy được ID nguồn thu thập", c)
 			return
 		}
 		if err := logic.SL.StartCollect(cp.Id, cp.Time); err != nil {
-			system.Failed(fmt.Sprint("采集任务开启失败: ", err.Error()), c)
+			system.Failed(fmt.Sprint("Khởi động tác vụ thu thập thất bại: ", err.Error()), c)
 			return
 		}
 	}
 	// 返回成功执行的信息
-	system.SuccessOnlyMsg("采集任务已成功开启!!!", c)
+	system.SuccessOnlyMsg("Đã khởi động tác vụ thu thập", c)
 }
 
 // ClearAllFilm 删除所有film信息
@@ -75,12 +75,12 @@ func ClearAllFilm(c *gin.Context) {
 	pwd := c.DefaultQuery("password", "")
 	// 如密码错误则不执行后续操作
 	if !verifyPassword(c, pwd) {
-		system.Failed("重置失败, 密钥校验失败!!!", c)
+		system.Failed("Đặt lại thất bại, xác minh khóa bí mật không thành công", c)
 		return
 	}
 	// 删除已采集的所有影片信息
 	logic.SL.ClearFilms()
-	system.SuccessOnlyMsg("影视数据已删除!!!", c)
+	system.SuccessOnlyMsg("Đã xóa dữ liệu phim", c)
 }
 
 // SpiderReset 重置影视数据, 清空库存, 从零开始
@@ -89,12 +89,12 @@ func SpiderReset(c *gin.Context) {
 	pwd := c.DefaultQuery("password", "")
 	// 如密码错误则不执行后续操作
 	if !verifyPassword(c, pwd) {
-		system.Failed("重置失败, 密码校验失败!!!", c)
+		system.Failed("Đặt lại thất bại, xác minh mật khẩu không thành công", c)
 		return
 	}
 	// 前置校验通过则清空采集数据并对已启用站点进行 全量采集
 	logic.SL.ZeroCollect(-1)
-	system.SuccessOnlyMsg("影视数据已重置, 请耐心等待采集完成!!!", c)
+	system.SuccessOnlyMsg("Đã đặt lại dữ liệu phim, vui lòng chờ thu thập hoàn tất", c)
 }
 
 // CoverFilmClass 重置覆盖影片分类信息
@@ -104,12 +104,12 @@ func CoverFilmClass(c *gin.Context) {
 		system.Failed(err.Error(), c)
 		return
 	}
-	system.SuccessOnlyMsg("影视分类信息重置成功", c)
+	system.SuccessOnlyMsg("Đặt lại thông tin danh mục phim thành công", c)
 }
 
 // SpiderProgress 获取采集任务进度
 func SpiderProgress(c *gin.Context) {
-	system.Success(logic.SL.CollectProgress(), "采集进度获取成功", c)
+	system.Success(logic.SL.CollectProgress(), "Lấy tiến độ thu thập thành công", c)
 }
 
 // SpiderStop 请求结束指定站点的本次采集，已准入页面安全收尾。
@@ -119,14 +119,14 @@ func SpiderStop(c *gin.Context) {
 		TaskToken string `json:"taskToken"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil || req.Id == "" || req.TaskToken == "" {
-		system.Failed("参数异常，采集站和任务标识不能为空", c)
+		system.Failed("Tham số không hợp lệ, định danh nguồn thu thập và tác vụ không được để trống", c)
 		return
 	}
 	if err := spider.StopCollect(req.Id, req.TaskToken); err != nil {
 		system.Failed(err.Error(), c)
 		return
 	}
-	system.SuccessOnlyMsg("已请求停止，正在等待在途处理完成", c)
+	system.SuccessOnlyMsg("Đã yêu cầu dừng, đang chờ các trang đang xử lý hoàn tất", c)
 }
 
 // SpiderProgressDel 移除已结束的采集任务进度
@@ -135,7 +135,7 @@ func SpiderProgressDel(c *gin.Context) {
 		system.Failed(err.Error(), c)
 		return
 	}
-	system.SuccessOnlyMsg("已移除", c)
+	system.SuccessOnlyMsg("Đã gỡ bỏ", c)
 }
 
 // DirectedSpider 采集指定的影片
@@ -148,12 +148,12 @@ func SingleUpdateSpider(c *gin.Context) {
 	// 获取影片对应的唯一标识
 	ids := c.Query("ids")
 	if ids == "" {
-		system.Failed("参数异常, 资源标识ID信息缺失", c)
+		system.Failed("Tham số không hợp lệ, thiếu ID định danh nguồn", c)
 		return
 	}
 	// 通过ID对指定影片进行同步更新
 	logic.SL.SyncCollect(ids)
-	system.SuccessOnlyMsg("影片更新任务已成功开启!!!", c)
+	system.SuccessOnlyMsg("Đã khởi động tác vụ cập nhật phim", c)
 }
 
 // 校验密码有效性
@@ -161,7 +161,7 @@ func verifyPassword(c *gin.Context, password string) bool {
 	// 获取已登录的用户信息
 	v, ok := c.Get(config.AuthUserClaims)
 	if !ok {
-		system.Failed("操作失败,登录信息异常!!!", c)
+		system.Failed("Thao tác thất bại, thông tin đăng nhập không hợp lệ", c)
 		return false
 	}
 	// 从context中获取用户的登录信息

@@ -19,7 +19,7 @@ import (
 // GenCategoryTree 解析处理 filmListPage数据 生成分类树形数据
 func GenCategoryTree(list []collect.FilmClass) *system.CategoryTree {
 	// 遍历所有分类进行树形结构组装
-	tree := &system.CategoryTree{Category: &system.Category{Id: 0, Pid: -1, Name: "分类信息", Show: true}}
+	tree := &system.CategoryTree{Category: &system.Category{Id: 0, Pid: -1, Name: "Danh mục", Show: true}}
 	temp := make(map[int64]*system.CategoryTree)
 	temp[tree.Id] = tree
 	for _, c := range list {

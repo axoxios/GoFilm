@@ -29,17 +29,17 @@ func CollectCategory(s *system.FilmSource) error {
 	// 获取分类树形数据
 	core := collectorFor(s)
 	if core == nil {
-		return errors.New("不支持的采集接口格式")
+		return errors.New("Định dạng giao diện thu thập không được hỗ trợ")
 	}
 	categoryTree, err := core.GetCategoryTree(util.RequestInfo{Uri: s.Uri, Params: url.Values{}})
 	if err != nil {
 		log.Println("GetCategoryTree Error: ", err)
-		return fmt.Errorf("获取影视分类失败: %w", err)
+		return fmt.Errorf("Lấy danh mục phim thất bại: %w", err)
 	}
 	// 保存分类树到 sys_config 表
 	if err = system.SaveCategoryTree(categoryTree); err != nil {
 		log.Println("SaveCategoryTree Error: ", err)
-		return fmt.Errorf("保存影视分类失败: %w", err)
+		return fmt.Errorf("Lưu danh mục phim thất bại: %w", err)
 	}
 	return nil
 }
@@ -48,19 +48,19 @@ func CollectCategory(s *system.FilmSource) error {
 func prepareCollect(id string, h int) (*system.FilmSource, *CollectProgress, error) {
 	s := system.FindCollectSourceById(id)
 	if s == nil {
-		return nil, nil, errors.New("采集站信息不存在")
+		return nil, nil, errors.New("Thông tin nguồn thu thập không tồn tại")
 	}
 	if !s.State {
-		return nil, nil, errors.New("采集站已被禁用")
+		return nil, nil, errors.New("Nguồn thu thập đã bị tắt")
 	}
 	if collectorFor(s) == nil || s.CollectType != system.CollectVideo {
-		return nil, nil, errors.New("不支持的采集接口格式或资源类型")
+		return nil, nil, errors.New("Định dạng giao diện thu thập hoặc loại tài nguyên không được hỗ trợ")
 	}
 	if util.IsJuliangAPI(s.Uri) && h > 168 {
-		return nil, nil, errors.New("巨量增量采集仅支持最近 1..168 小时; 请调整采集时长或定时任务")
+		return nil, nil, errors.New("Thu thập tăng dần Juliang chỉ hỗ trợ 1..168 giờ gần nhất; hãy điều chỉnh thời lượng thu thập hoặc tác vụ định kỳ")
 	}
 	if h == 0 {
-		return nil, nil, errors.New("采集时长参数异常，不能为 0")
+		return nil, nil, errors.New("Tham số thời lượng thu thập không hợp lệ, không thể bằng 0")
 	}
 	params := url.Values{}
 	if h > 0 {
@@ -81,7 +81,7 @@ func StartCollectAsync(id string, h int) error {
 	}
 	go func() {
 		if err := runCollect(s, h, task); err != nil && !errors.Is(err, context.Canceled) {
-			log.Printf("资源站[%s]采集任务执行失败: %s", id, err)
+			log.Printf("Tác vụ thu thập của nguồn [%s] thực thi thất bại: %s", id, err)
 		}
 	}()
 	return nil
@@ -99,7 +99,7 @@ func HandleCollectRefine(id string, h int) error {
 func runCollect(s *system.FilmSource, h int, task *CollectProgress) (err error) {
 	defer func() {
 		if e := recover(); e != nil {
-			err = fmt.Errorf("采集任务异常终止: %v", e)
+			err = fmt.Errorf("Tác vụ thu thập kết thúc bất thường: %v", e)
 		}
 		finishProgress(s.Id, task.TaskToken, err)
 	}()
@@ -114,7 +114,7 @@ func handleCollect(s *system.FilmSource, h int, task *CollectProgress) error {
 	}
 	// 如果是主站点则先获取分类tree信息
 	if s.Grade == system.MasterCollect && !system.ExistsCategoryTree() {
-		setStage(s.Id, token, "获取影视分类")
+		setStage(s.Id, token, "Đang lấy danh mục phim")
 		if err := CollectCategory(s); err != nil {
 			return err
 		}
@@ -138,7 +138,7 @@ func handleCollect(s *system.FilmSource, h int, task *CollectProgress) error {
 	r := util.RequestInfo{Uri: s.Uri, Params: url.Values{}, Context: ctx, TaskToken: token}
 	// 通过 采集时长 h 的不同来执行不同前置出处理方式
 	if h < 0 {
-		setStage(s.Id, token, "清理旧数据")
+		setStage(s.Id, token, "Đang dọn dữ liệu cũ")
 		// 采集时长为负数则先执行对应数据表的重置
 		if s.Grade == system.MasterCollect {
 			// 重置主站信息表
@@ -161,18 +161,18 @@ func handleCollect(s *system.FilmSource, h int, task *CollectProgress) error {
 		resolverCache.Store(s.Id, cr)
 		defer resolverCache.Delete(s.Id)
 		if cr.master && cr.matcher.Empty() {
-			return errors.New("本站还没有影视分类, 请先在该站点的「分类映射」中初始化本站分类")
+			return errors.New("Trang chưa có danh mục phim, hãy khởi tạo danh mục của trang trong «Ánh xạ danh mục» của nguồn này trước")
 		}
 		if targets := cr.targets(); targets != nil {
 			// 已保存分类映射: 只逐个采集需要采集的分类, 不采集的分类不会发起请求
 			if len(targets) == 0 {
-				return errors.New("没有需要采集的分类, 请检查该站点的「分类映射」: 分类均被设为不采集, 或未对应到展示中的本站分类")
+				return errors.New("Không có danh mục nào cần thu thập, hãy kiểm tra «Ánh xạ danh mục» của nguồn này: các danh mục đều bị đặt không thu thập, hoặc chưa khớp với danh mục đang hiển thị của trang")
 			}
 			for _, t := range targets {
 				if err := ctx.Err(); err != nil {
 					return err
 				}
-				setStage(s.Id, token, fmt.Sprintf("采集分类「%s」", t.Name))
+				setStage(s.Id, token, fmt.Sprintf("Đang thu thập danh mục «%s»", t.Name))
 				r.Params.Set("t", fmt.Sprint(t.RemoteId))
 				if err := collectPages(s, r); err != nil {
 					return err
@@ -180,7 +180,7 @@ func handleCollect(s *system.FilmSource, h int, task *CollectProgress) error {
 			}
 		} else {
 			// 未保存分类映射: 不按分类采集全部影片, 主站点按分类名称自动匹配本站分类, 匹配不到的影片跳过
-			setStage(s.Id, token, "采集影片")
+			setStage(s.Id, token, "Đang thu thập phim")
 			if err := collectPages(s, r); err != nil {
 				return err
 			}
@@ -190,14 +190,14 @@ func handleCollect(s *system.FilmSource, h int, task *CollectProgress) error {
 			return err
 		}
 		if s.Grade == system.MasterCollect && s.SyncPictures {
-			setStage(s.Id, token, "同步图片")
+			setStage(s.Id, token, "Đang đồng bộ hình ảnh")
 			system.SyncFilmPictureContext(ctx)
 		}
 		return ctx.Err()
 
 	case system.CollectArticle, system.CollectActor, system.CollectRole, system.CollectWebSite:
-		log.Println("暂未开放此采集功能!!!")
-		return errors.New("暂未开放此采集功能")
+		log.Println("Chức năng thu thập này chưa mở!!!")
+		return errors.New("Chức năng thu thập này chưa mở")
 	}
 	return nil
 }
@@ -207,7 +207,7 @@ func collectPages(s *system.FilmSource, r util.RequestInfo) error {
 	ctx := requestContext(r)
 	core := collectorFor(s)
 	if core == nil {
-		return errors.New("不支持的采集接口格式")
+		return errors.New("Định dạng giao diện thu thập không được hỗ trợ")
 	}
 	var pageCount int
 	var err error
@@ -224,7 +224,7 @@ func collectPages(s *system.FilmSource, r util.RequestInfo) error {
 		return ctx.Err()
 	}
 	if err != nil {
-		return fmt.Errorf("获取分页信息失败: %w", err)
+		return fmt.Errorf("Lấy thông tin phân trang thất bại: %w", err)
 	}
 	addTotal(s.Id, r.TaskToken, pageCount)
 	if s.Interval <= 500 && pageCount > config.MAXGoroutine*5 {
@@ -266,7 +266,7 @@ func collectFilmRefine(s *system.FilmSource, r util.RequestInfo) (err error) {
 	// 一旦准入，本页网络请求、转换和写库完整收尾；停止不伪造失败记录。
 	defer func() {
 		if e := recover(); e != nil {
-			err = fmt.Errorf("影片分页处理异常: %v", e)
+			err = fmt.Errorf("Xử lý trang phim bất thường: %v", e)
 		}
 		pageDone(s.Id, r.TaskToken, err)
 		if err != nil {
@@ -278,19 +278,19 @@ func collectFilmRefine(s *system.FilmSource, r util.RequestInfo) (err error) {
 				system.SaveFailureRecord(system.FailureRecord{OriginId: s.Id, OriginName: s.Name,
 					Uri: s.Uri, Params: r.Params.Encode(), Hour: h, Cause: err.Error(), Status: 1})
 			}
-			log.Println("影片分页采集失败:", err)
+			log.Println("Thu thập trang phim thất bại:", err)
 		}
 	}()
 	core := collectorFor(s)
 	if core == nil {
-		return errors.New("不支持的采集接口格式")
+		return errors.New("Định dạng giao diện thu thập không được hỗ trợ")
 	}
 	list, err := core.GetFilmDetail(r)
 	if err != nil {
 		return err
 	}
 	if len(list) == 0 {
-		return errors.New("采集站返回的影片数据为空")
+		return errors.New("Dữ liệu phim nguồn thu thập trả về trống")
 	}
 	list, dropped := resolverFor(s).filter(list)
 	addSkipped(s.Id, r.TaskToken, dropped)
@@ -429,7 +429,7 @@ func collectFilmIDBatch(ids string, s *system.FilmSource) {
 	r.Params.Set("ids", ids)
 	core := collectorFor(s)
 	if core == nil || !admitCollect(s.Id, "") {
-		log.Println("跳过单片更新：接口格式无效或该站点已有采集任务")
+		log.Println("Bỏ qua cập nhật từng phim: định dạng giao diện không hợp lệ hoặc nguồn này đã có tác vụ thu thập")
 		return
 	}
 	list, err := core.GetFilmDetail(r)
@@ -439,7 +439,7 @@ func collectFilmIDBatch(ids string, s *system.FilmSource) {
 	}
 	// 按分类映射改写分类, 被设为不采集或未对应本站分类的影片不更新
 	if list, _ = resolverFor(s).filter(list); len(list) == 0 {
-		log.Println("CollectSingleFilm: 影片所属分类未映射或已设为不采集")
+		log.Println("CollectSingleFilm: danh mục của phim chưa được ánh xạ hoặc đã đặt không thu thập")
 		return
 	}
 	// 通过采集站 Grade 类型, 执行不同的存储逻辑
@@ -564,8 +564,8 @@ func collectFilmIDBatch(ids string, s *system.FilmSource) {
 //		}
 //
 //	case system.CollectArticle, system.CollectActor, system.CollectRole, system.CollectWebSite:
-//		log.Println("暂未开放此采集功能!!!")
-//		return errors.New("暂未开放此采集功能")
+//		log.Println("Chức năng thu thập này chưa mở!!!")
+//		return errors.New("Chức năng thu thập này chưa mở")
 //	}
 //	log.Println("Spider Task Exercise Success")
 //	return nil

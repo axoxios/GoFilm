@@ -134,12 +134,12 @@ func (fd *FilmDetail) UnmarshalJSON(data []byte) error {
 			if value = strings.TrimSpace(value); value != "" {
 				n, err := strconv.ParseInt(value, 10, 64)
 				if err != nil {
-					return fmt.Errorf("vod_score_num 解析失败: %w", err)
+					return fmt.Errorf("Không phân tích được vod_score_num: %w", err)
 				}
 				fd.VodScoreNum = n
 			}
 		} else if err := json.Unmarshal(v.ScoreNum, &fd.VodScoreNum); err != nil {
-			return fmt.Errorf("vod_score_num 解析失败: %w", err)
+			return fmt.Errorf("Không phân tích được vod_score_num: %w", err)
 		}
 	}
 	fd.VodSerial = ""

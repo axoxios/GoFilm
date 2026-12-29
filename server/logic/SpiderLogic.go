@@ -12,7 +12,7 @@ type SpiderLogic struct {
 var SL *SpiderLogic
 
 // 附属站点只保存播放地址, 影片本身的信息来自采集主站, 没有启用的主站时附属站点采集不会产生任何可展示的影片
-var errNoMaster = errors.New("当前没有已启用的采集主站。附属站点只采集播放地址, 影片信息需要由主站采集入库, 请先编辑一个站点将「站点权重」设为主站点并启用")
+var errNoMaster = errors.New("Hiện chưa có trang thu thập chính nào được kích hoạt. Trang phụ chỉ thu thập địa chỉ phát, thông tin phim cần do trang chính thu thập và lưu vào hệ thống; vui lòng chỉnh sửa một nguồn, đặt «Mức ưu tiên trang» thành trang chính và kích hoạt")
 
 // hasEnabledMaster 是否存在已启用的采集主站
 func hasEnabledMaster() bool {
@@ -38,10 +38,10 @@ func (sl *SpiderLogic) StartCollect(id string, h int) error {
 	// 先判断采集站是否存在于系统数据中
 	fs := system.FindCollectSourceById(id)
 	if fs == nil {
-		return errors.New("采集站信息不存在")
+		return errors.New("Thông tin nguồn thu thập không tồn tại")
 	}
 	if !fs.State {
-		return errors.New("采集站未启用, 请先开启「启用」开关")
+		return errors.New("Nguồn thu thập chưa được kích hoạt, vui lòng bật công tắc «Kích hoạt» trước")
 	}
 	if fs.Grade == system.SlaveCollect && !hasEnabledMaster() {
 		return errNoMaster
@@ -78,7 +78,7 @@ func (sl *SpiderLogic) CollectProgress() []spider.CollectProgress {
 func (sl *SpiderLogic) FilmClassCollect() error {
 	l := system.GetCollectSourceListByGrade(system.MasterCollect)
 	if l == nil {
-		return errors.New("未获取到主采集站信息")
+		return errors.New("Không lấy được thông tin nguồn thu thập chính")
 	}
 	// 获取主站点信息, 只取第一条有效
 	for _, fs := range l {
@@ -87,5 +87,5 @@ func (sl *SpiderLogic) FilmClassCollect() error {
 			return spider.CollectCategory(&fs)
 		}
 	}
-	return errors.New("未获取到已启用的主采集站信息")
+	return errors.New("Không lấy được thông tin nguồn thu thập chính đang được kích hoạt")
 }

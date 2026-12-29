@@ -45,13 +45,13 @@ func CreateSearchTagTable() {
 
 // searchTagTitle 检索标签类型与标题
 var searchTagTitle = map[string]string{
-	"Category": "类型",
-	"Plot":     "剧情",
-	"Area":     "地区",
-	"Language": "语言",
-	"Year":     "年份",
-	"Initial":  "首字母",
-	"Sort":     "排序",
+	"Category": "Loại",
+	"Plot":     "Thể loại",
+	"Area":     "Khu vực",
+	"Language": "Ngôn ngữ",
+	"Year":     "Năm",
+	"Initial":  "Chữ cái đầu",
+	"Sort":     "Sắp xếp",
 }
 
 // SaveSearchTag 记录单部影片的检索标签, 已存在的标签分值加一
@@ -205,7 +205,7 @@ func GetTagsByTitle(pid int64, t string) []string {
 			tags = append(tags, fmt.Sprintf("%c:%c", i, i))
 		}
 	case "Sort":
-		tags = []string{"时间排序:update_stamp", "人气排序:hits", "评分排序:score", "最新上映:release_stamp"}
+		tags = []string{"Mới cập nhật:update_stamp", "Độ hot:hits", "Điểm đánh giá:score", "Mới ra mắt:release_stamp"}
 	}
 	return tags
 }
@@ -237,7 +237,7 @@ func HandleTagStr(title string, tags ...string) []map[string]string {
 	var r []map[string]string
 	if !strings.EqualFold(title, "Sort") {
 		r = append(r, map[string]string{
-			"Name":  "全部",
+			"Name":  "Tất cả",
 			"Value": "",
 		})
 	}
@@ -251,7 +251,7 @@ func HandleTagStr(title string, tags ...string) []map[string]string {
 	}
 	if !strings.EqualFold(title, "Sort") && !strings.EqualFold(title, "Year") && !strings.EqualFold(title, "Category") {
 		r = append(r, map[string]string{
-			"Name":  "其它",
+			"Name":  "Khác",
 			"Value": "其它",
 		})
 	}

@@ -273,7 +273,7 @@ func SaveSitePlayList(sl []SlaveMovieInfo) (err error) {
 		return nil
 	}
 	if err = db.Mdb.CreateInBatches(&sl, 200).Error; err != nil {
-		log.Println("附属站点影片信息保存失败: ", err)
+		log.Println("Lưu thông tin phim của nguồn phụ thất bại: ", err)
 	}
 	return err
 }
@@ -291,7 +291,7 @@ func UpdateSitePlayList(id string, ml []MovieDetail) (err error) {
 		if sid := ExistSlaveMovieInfo(s); sid > 0 {
 			if err = db.Mdb.Model(&SlaveMovieInfo{}).Where("id = ?", sid).Updates(map[string]interface{}{
 				"play_list": s.PlayList, "play_from": s.PlayFrom, "mid": s.Mid}).Error; err != nil {
-				log.Println("附属站点影片信息更新失败: ", err)
+				log.Println("Cập nhật thông tin phim của nguồn phụ thất bại: ", err)
 			}
 			continue
 		}
@@ -300,7 +300,7 @@ func UpdateSitePlayList(id string, ml []MovieDetail) (err error) {
 	// 将处理后的结果存储到 SlaveMovieInfo表中
 	if len(sl) > 0 {
 		if err = db.Mdb.CreateInBatches(&sl, 200).Error; err != nil {
-			log.Println("附属站点影片信息保存失败: ", err)
+			log.Println("Lưu thông tin phim của nguồn phụ thất bại: ", err)
 		}
 	}
 	return
@@ -316,7 +316,7 @@ func BatchUpdateSlaveInfo(sl []SlaveMovieInfo) (err error) {
 		if id := ExistSlaveMovieInfo(s); id > 0 {
 			if err = db.Mdb.Model(&SlaveMovieInfo{}).Where("id = ?", id).Updates(map[string]interface{}{
 				"play_list": s.PlayList, "play_from": s.PlayFrom}).Error; err != nil {
-				log.Println("附属站点影片信息更新失败: ", err)
+				log.Println("Cập nhật thông tin phim của nguồn phụ thất bại: ", err)
 			}
 			continue
 		}
@@ -324,7 +324,7 @@ func BatchUpdateSlaveInfo(sl []SlaveMovieInfo) (err error) {
 	}
 	if len(insert) > 0 {
 		if err = db.Mdb.CreateInBatches(&insert, 200).Error; err != nil {
-			log.Println("附属站点影片信息保存失败: ", err)
+			log.Println("Lưu thông tin phim của nguồn phụ thất bại: ", err)
 		}
 	}
 	return err

@@ -12,7 +12,7 @@ import (
 )
 
 func init() {
-	// 初始化数据库连接, sqlite 与 postgres 由 DB_DRIVER 决定
+	// Khởi tạo kết nối cơ sở dữ liệu; sqlite hay postgres do DB_DRIVER quyết định
 	if err := db.Init(); err != nil {
 		panic(err)
 	}
@@ -23,29 +23,29 @@ func main() {
 }
 
 func start() {
-	// 启动前先执行数据库内容的初始化工作
+	// Trước khi khởi động, thực hiện khởi tạo nội dung cơ sở dữ liệu
 	DefaultDataInit()
 	cache.InitFromEnv()
 	defer cache.Default.Close()
-	// 开启路由监听
+	// Bắt đầu lắng nghe định tuyến
 	r := router.SetupRouter()
 	log.Printf("GoFilm(%s) listening on :%s", db.Driver, config.ListenerPort)
 	_ = r.Run(fmt.Sprintf(":%s", config.ListenerPort))
 }
 
 func DefaultDataInit() {
-	// 数据表结构与基础数据初始化, 可重复执行
+	// Khởi tạo cấu trúc bảng và dữ liệu cơ bản, có thể chạy lặp lại
 	SystemInit.TableInIt()
-	// 网站基本配置缺失时补全
+	// Bổ sung cấu hình cơ bản của trang web nếu còn thiếu
 	if len(system.GetSiteBasic().SiteName) <= 0 {
 		SystemInit.BasicConfigInit()
 	}
-	// 轮播数据缺失时补全
+	// Bổ sung dữ liệu banner nếu còn thiếu
 	if len(system.GetBanners()) <= 0 {
 		SystemInit.BannersInit()
 	}
-	// 初始化影视来源列表信息, 并恢复定时任务
+	// Khởi tạo danh sách nguồn phim và khôi phục tác vụ định kỳ
 	if err := SystemInit.SpiderInit(); err != nil {
-		panic(fmt.Errorf("采集源配置迁移失败, 未启动定时任务: %w", err))
+		panic(fmt.Errorf("Di chuyển cấu hình nguồn thu thập thất bại, chưa khởi động tác vụ định kỳ: %w", err))
 	}
 }

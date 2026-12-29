@@ -39,7 +39,7 @@ func GetCategoryTree() CategoryTree {
 	}
 	// 保证根节点存在, 避免调用方访问空指针
 	if tree.Category == nil {
-		tree.Category = &Category{Id: 0, Pid: -1, Name: "分类信息", Show: true}
+		tree.Category = &Category{Id: 0, Pid: -1, Name: "Danh mục", Show: true}
 	}
 	return tree
 }

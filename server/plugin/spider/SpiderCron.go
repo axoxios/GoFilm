@@ -22,7 +22,7 @@ func CreateCron() *cron.Cron {
 func AddCron(id, spec string) (cron.EntryID, error) {
 	// 校验 spec 表达式的有效性
 	if err := ValidSpec(spec); err != nil {
-		return -99, errors.New(fmt.Sprint("定时任务添加失败,Cron表达式校验失败: ", err.Error()))
+		return -99, errors.New(fmt.Sprint("Thêm tác vụ định kỳ thất bại, biểu thức Cron không hợp lệ: ", err.Error()))
 	}
 	return CronCollect.AddFunc(spec, func() {
 		// 通过 Id 获取任务相关数据
@@ -35,17 +35,17 @@ func AddCron(id, spec string) (cron.EntryID, error) {
 			switch ft.Model {
 			case 0:
 				AutoCollect(ft.Time)
-				log.Println("执行一次已启用站点的影片自动更新任务")
+				log.Println("Thực thi một lần tác vụ tự động cập nhật phim của các nguồn đang bật")
 			case 1:
 				// 对指定ids的资源站数据进行更新操作
 				BatchCollect(ft.Time, ft.Ids...)
-				log.Println("执行一次指定站点的影片自动更新任务")
+				log.Println("Thực thi một lần tác vụ tự động cập nhật phim của nguồn được chỉ định")
 			case 2:
 				FullRecoverSpider()
-				log.Println("执行一次采集失败的记录处理任务")
+				log.Println("Thực thi một lần tác vụ xử lý bản ghi thu thập thất bại")
 			case 3:
 				// 采集数据已直接入库, 该任务类型仅保留兼容
-				log.Println("执行一次所有站点的影片信息同步任务(已废弃)")
+				log.Println("Thực thi một lần tác vụ đồng bộ thông tin phim của mọi nguồn (đã ngừng dùng)")
 			}
 		}
 	})

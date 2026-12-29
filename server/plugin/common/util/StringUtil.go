@@ -104,7 +104,7 @@ func ValidURL(s string) bool {
 // ValidPwd 校验密码
 func ValidPwd(s string) error {
 	if len(s) < 8 || len(s) > 12 {
-		return fmt.Errorf("密码长度不符合规范, 必须为8-10位")
+		return fmt.Errorf("Độ dài mật khẩu không đúng quy định, phải từ 8 đến 10 ký tự")
 	}
 	// 分别校验数字 大小写字母和特殊字符
 	num := `[0-9]{1}`
@@ -112,16 +112,16 @@ func ValidPwd(s string) error {
 	u := `[A-Z]{1}`
 	symbol := `[!@#~$%^&*()+|_]{1}`
 	if b, err := regexp.MatchString(num, s); !b || err != nil {
-		return errors.New("密码必须包含数字 ")
+		return errors.New("Mật khẩu phải chứa chữ số")
 	}
 	if b, err := regexp.MatchString(l, s); !b || err != nil {
-		return errors.New("密码必须包含小写字母")
+		return errors.New("Mật khẩu phải chứa chữ thường")
 	}
 	if b, err := regexp.MatchString(u, s); !b || err != nil {
-		return errors.New("密码必须包含大写字母")
+		return errors.New("Mật khẩu phải chứa chữ hoa")
 	}
 	if b, err := regexp.MatchString(symbol, s); !b || err != nil {
-		return errors.New("密码必须包含特殊字")
+		return errors.New("Mật khẩu phải chứa ký tự đặc biệt")
 	}
 	return nil
 }

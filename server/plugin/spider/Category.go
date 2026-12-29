@@ -139,7 +139,7 @@ func (cr *categoryResolver) targets() []collectTarget {
 func GetRemoteClassList(s *system.FilmSource) ([]collect.FilmClass, error) {
 	core := collectorFor(s)
 	if core == nil {
-		return nil, fmt.Errorf("不支持的采集接口格式: %d", s.ResultModel)
+		return nil, fmt.Errorf("Định dạng giao diện thu thập không được hỗ trợ: %d", s.ResultModel)
 	}
 	return core.GetClassList(util.RequestInfo{Uri: s.Uri, Params: url.Values{}})
 }

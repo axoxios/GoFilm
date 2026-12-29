@@ -14,7 +14,7 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-var ErrFilmConflict = errors.New("影片版本已过期，请重新加载后重试")
+var ErrFilmConflict = errors.New("Phiên bản phim đã cũ, vui lòng tải lại rồi thử lại")
 
 // 编辑和采集共用短事务写守卫，避免刚读取的版本在保存前被其他写入覆盖。
 // SQLite 和 InnoDB 都通过先更新这一行取得写锁，不持锁发起网络请求。
@@ -34,7 +34,7 @@ func WithFilmWrite(database *gorm.DB, fn func(*gorm.DB) error) error {
 			return r.Error
 		}
 		if r.RowsAffected != 1 {
-			return errors.New("影片写守卫尚未初始化")
+			return errors.New("Cơ chế bảo vệ ghi phim chưa được khởi tạo")
 		}
 		return fn(tx)
 	})
@@ -127,7 +127,7 @@ func collectFilmBatch(tx *gorm.DB, batch []MovieDetail) error {
 	for _, incoming := range batch {
 		if old, ok := byID[incoming.Mid]; ok {
 			if old.SourceID != "" && old.SourceID != incoming.SourceID {
-				return errors.New("同一 mid 属于不同采集来源，拒绝覆盖")
+				return errors.New("Cùng một mid thuộc các nguồn thu thập khác nhau, từ chối ghi đè")
 			}
 			// 保留原有采集更新字段策略，不推断历史来源，不覆盖手工修改的名称与分类。
 			old.PlayList, old.PlayFrom, old.DownloadList = incoming.PlayList, incoming.PlayFrom, incoming.DownloadList
@@ -213,17 +213,17 @@ func (v *FilmValues) UnmarshalJSON(b []byte) error {
 		}
 		raw, ok := fields[key]
 		if !ok || (string(raw) == "null" && typ.Field(i).Type.Kind() != reflect.Slice) {
-			return fmt.Errorf("缺少字段 %s", key)
+			return fmt.Errorf("Thiếu trường %s", key)
 		}
 	}
 	for i, key := range filmStringFields {
 		var s string
 		if err := json.Unmarshal(fields[key], &s); err != nil {
-			return fmt.Errorf("%s 必须是十进制字符串", key)
+			return fmt.Errorf("%s phải là chuỗi thập phân", key)
 		}
 		n, err := strconv.ParseInt(s, 10, 64)
 		if err != nil {
-			return fmt.Errorf("%s 无效", key)
+			return fmt.Errorf("%s không hợp lệ", key)
 		}
 		if i > 1 {
 			fields[key] = json.RawMessage(strconv.FormatInt(n, 10))
@@ -246,10 +246,10 @@ func validateFilm(m *MovieDetail, old MovieDetail, tree CategoryTree, sources []
 		return ErrFilmConflict
 	}
 	if strings.TrimSpace(m.Name) == "" {
-		return errors.New("影片名称不能为空")
+		return errors.New("Tên phim không được để trống")
 	}
 	if m.DbId < 0 || m.Hits < 0 || m.AddTime < 0 {
-		return errors.New("豆瓣 ID、热度和添加时间戳必须为非负整数")
+		return errors.New("ID Douban, độ hot và dấu thời gian thêm phải là số nguyên không âm")
 	}
 	found := false
 	var visit func(*CategoryTree, int64)
@@ -269,7 +269,7 @@ func validateFilm(m *MovieDetail, old MovieDetail, tree CategoryTree, sources []
 	}
 	visit(&tree, 0)
 	if !found {
-		return errors.New("影片分类不存在")
+		return errors.New("Danh mục phim không tồn tại")
 	}
 	if m.SourceID != "" && m.SourceID != old.SourceID {
 		valid := false
@@ -277,26 +277,26 @@ func validateFilm(m *MovieDetail, old MovieDetail, tree CategoryTree, sources []
 			valid = valid || s.Id == m.SourceID
 		}
 		if !valid {
-			return errors.New("采集来源不存在")
+			return errors.New("Nguồn thu thập không tồn tại")
 		}
 	}
 	if len(m.PlayFrom) != len(m.PlayList) {
-		return errors.New("播放来源与播放组数量不一致")
+		return errors.New("Số nguồn phát và số nhóm phát không khớp nhau")
 	}
 	if m.DownFrom != "" && len(strings.Split(m.DownFrom, "$$$")) != len(m.DownloadList) {
-		return errors.New("下载来源与下载组数量不一致")
+		return errors.New("Số nguồn tải xuống và số nhóm tải xuống không khớp nhau")
 	}
 	for _, list := range []MoviePlayList{m.PlayList, m.DownloadList} {
 		for _, group := range list {
 			for _, item := range group {
 				if !filmHTTPURL(item.Link) {
-					return errors.New("资源地址仅允许 HTTP(S)")
+					return errors.New("Địa chỉ tài nguyên chỉ cho phép HTTP(S)")
 				}
 			}
 		}
 	}
 	if m.Picture != "" && !filmHTTPURL(m.Picture) {
-		return errors.New("海报地址仅允许 HTTP(S)")
+		return errors.New("Địa chỉ poster chỉ cho phép HTTP(S)")
 	}
 	return nil
 }
@@ -310,14 +310,14 @@ func BatchManagedFilms(database *gorm.DB, mids []int64, action string) error {
 			return err
 		}
 		if len(films) != len(mids) {
-			return errors.New("部分影片不存在，请刷新后重试")
+			return errors.New("Một số phim không tồn tại, vui lòng làm mới rồi thử lại")
 		}
 		var count int64
 		if err := tx.Model(&SearchInfo{}).Where("mid IN ?", mids).Distinct("mid").Count(&count).Error; err != nil {
 			return err
 		}
 		if count != int64(len(mids)) {
-			return errors.New("部分影片已删除，请刷新后重试")
+			return errors.New("Một số phim đã bị xóa, vui lòng làm mới rồi thử lại")
 		}
 		switch action {
 		case "delete":
@@ -327,7 +327,7 @@ func BatchManagedFilms(database *gorm.DB, mids []int64, action string) error {
 				var hits int64
 				if action == "add_hits" {
 					if film.Hits == int64(^uint64(0)>>1) {
-						return errors.New("影片热度已达上限")
+						return errors.New("Độ hot của phim đã đạt giới hạn")
 					}
 					hits = film.Hits + 1
 				}
@@ -342,7 +342,7 @@ func BatchManagedFilms(database *gorm.DB, mids []int64, action string) error {
 			}
 			return nil
 		default:
-			return errors.New("批量操作参数异常")
+			return errors.New("Tham số thao tác hàng loạt không hợp lệ")
 		}
 	})
 }

@@ -29,13 +29,13 @@ func ManagedFilmBatch(c *gin.Context) {
 		filmManageError(c, err)
 		return
 	}
-	system.SuccessOnlyMsg("批量操作完成", c)
+	system.SuccessOnlyMsg("Hoàn tất thao tác hàng loạt", c)
 }
 
 func ManagedFilmDetail(c *gin.Context) {
 	mid, err := strconv.ParseInt(c.Query("id"), 10, 64)
 	if err != nil || mid <= 0 {
-		filmManageError(c, errors.New("影片 ID 无效"))
+		filmManageError(c, errors.New("ID phim không hợp lệ"))
 		return
 	}
 	result, err := logic.GetManagedFilm(mid)
@@ -43,7 +43,7 @@ func ManagedFilmDetail(c *gin.Context) {
 		filmManageError(c, err)
 		return
 	}
-	system.Success(result, "影片原值获取成功", c)
+	system.Success(result, "Lấy giá trị gốc của phim thành công", c)
 }
 
 func ManagedFilmUpdate(c *gin.Context) {
@@ -58,5 +58,5 @@ func ManagedFilmUpdate(c *gin.Context) {
 		filmManageError(c, err)
 		return
 	}
-	system.Success(gin.H{"film": result}, "影片已更新", c)
+	system.Success(gin.H{"film": result}, "Đã cập nhật phim", c)
 }

@@ -61,11 +61,11 @@ func startProgress(id, name string, h int) (*CollectProgress, error) {
 	progress.Lock()
 	defer progress.Unlock()
 	if p := progress.m[id]; p != nil && activeStatus(p.Status) {
-		return nil, errors.New("该站点已有采集任务正在执行或停止中")
+		return nil, errors.New("Nguồn này đã có tác vụ thu thập đang chạy hoặc đang dừng")
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	p := &CollectProgress{Id: id, TaskToken: uuid.NewString(), Name: name, Hour: h,
-		Status: ProgressRunning, Stage: "准备中", StartAt: time.Now().Unix(), ctx: ctx, cancel: cancel}
+		Status: ProgressRunning, Stage: "Đang chuẩn bị", StartAt: time.Now().Unix(), ctx: ctx, cancel: cancel}
 	progress.m[id] = p
 	// 返回副本，执行线程不直接读取锁保护下的可变状态。
 	copy := *p
@@ -78,16 +78,16 @@ func StopCollect(id, token string) error {
 	defer progress.Unlock()
 	p := progress.m[id]
 	if token == "" || p == nil || p.TaskToken != token {
-		return errors.New("采集任务已变更或不存在，请刷新后重试")
+		return errors.New("Tác vụ thu thập đã thay đổi hoặc không tồn tại, vui lòng làm mới rồi thử lại")
 	}
 	if p.Status == ProgressStopping || p.Status == ProgressStopped {
 		return nil
 	}
 	if p.Status != ProgressRunning {
-		return errors.New("采集任务已经结束")
+		return errors.New("Tác vụ thu thập đã kết thúc")
 	}
-	p.Status, p.Stage = ProgressStopping, "正在停止"
-	p.Message = "正在等待已开始的请求和写入完成，已采集数据将保留"
+	p.Status, p.Stage = ProgressStopping, "Đang dừng"
+	p.Message = "Đang chờ các yêu cầu và thao tác ghi đã bắt đầu hoàn tất, dữ liệu đã thu thập sẽ được giữ lại"
 	p.cancel()
 	return nil
 }
@@ -138,10 +138,10 @@ func RemoveProgress(id string, tokens ...string) error {
 		return nil
 	}
 	if len(tokens) > 0 && tokens[0] != "" && p.TaskToken != tokens[0] {
-		return errors.New("采集任务已变更，请刷新后重试")
+		return errors.New("Tác vụ thu thập đã thay đổi, vui lòng làm mới rồi thử lại")
 	}
 	if activeStatus(p.Status) {
-		return errors.New("采集任务仍在执行或停止中，无法移除")
+		return errors.New("Tác vụ thu thập vẫn đang chạy hoặc đang dừng, không thể gỡ bỏ")
 	}
 	delete(progress.m, id)
 	return nil
@@ -164,21 +164,21 @@ func pageDone(id, token string, err error) {
 func finishProgress(id, token string, err error) {
 	updateProgress(id, token, func(p *CollectProgress) {
 		p.cancel()
-		p.EndAt, p.Stage = time.Now().Unix(), "已结束"
+		p.EndAt, p.Stage = time.Now().Unix(), "Đã kết thúc"
 		switch {
 		case err != nil && !errors.Is(err, context.Canceled):
 			p.Status, p.Message = ProgressFailed, err.Error()
 		case p.Status == ProgressStopping || errors.Is(err, context.Canceled):
-			p.Status, p.Stage = ProgressStopped, "已停止"
-			p.Message = "本次采集已停止，已采集数据保留；如需再次采集，请重新发起任务"
+			p.Status, p.Stage = ProgressStopped, "Đã dừng"
+			p.Message = "Lần thu thập này đã dừng, dữ liệu đã thu thập được giữ lại; nếu muốn thu thập lại, hãy tạo tác vụ mới"
 		case p.Failed > 0 && p.Done == 0:
 			p.Status = ProgressFailed
-			p.Message = "所有分页均采集失败，最近一次错误: " + p.Message
+			p.Message = "Tất cả các trang đều thu thập thất bại, lỗi gần nhất: " + p.Message
 		case p.Failed > 0:
 			p.Status = ProgressPartial
-			p.Message = "部分分页采集失败，可在「失效记录」中重试，最近一次错误: " + p.Message
+			p.Message = "Một số trang thu thập thất bại, có thể thử lại trong «Bản ghi thất bại», lỗi gần nhất: " + p.Message
 		default:
-			p.Status, p.Message = ProgressSuccess, "采集完成"
+			p.Status, p.Message = ProgressSuccess, "Thu thập hoàn tất"
 		}
 	})
 }

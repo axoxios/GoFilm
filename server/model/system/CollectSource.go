@@ -134,7 +134,7 @@ func AddCollectSource(s FilmSource) error {
 	l := GetCollectSourceList()
 	for _, v := range l {
 		if v.Uri == s.Uri {
-			return errors.New("当前采集站点信息已存在, 请勿重复添加")
+			return errors.New("Nguồn thu thập này đã tồn tại, vui lòng không thêm trùng")
 		}
 	}
 	// 生成一个短uuid
@@ -148,7 +148,7 @@ func UpdateCollectSource(s FilmSource) error {
 	l := GetCollectSourceList()
 	for _, v := range l {
 		if v.Id != s.Id && v.Uri == s.Uri {
-			return errors.New("当前采集站链接已存在其他站点中, 请勿重复添加")
+			return errors.New("Liên kết nguồn thu thập này đã có ở một nguồn khác, vui lòng không thêm trùng")
 		}
 	}
 	for i, v := range l {
@@ -157,7 +157,7 @@ func UpdateCollectSource(s FilmSource) error {
 			return SaveCollectSourceList(l)
 		}
 	}
-	return errors.New("采集站点信息不存在")
+	return errors.New("Thông tin nguồn thu thập không tồn tại")
 }
 
 // ClearAllCollectSource 删除所有采集站信息

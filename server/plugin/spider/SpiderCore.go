@@ -30,7 +30,7 @@ func respEmptyError(r util.RequestInfo) error {
 	if len(r.Err) > 0 {
 		return errors.New(r.Err)
 	}
-	return errors.New("采集站返回内容为空")
+	return errors.New("Nội dung nguồn thu thập trả về trống")
 }
 
 // ------------------------------------------------- JSON Collect -------------------------------------------------
@@ -48,18 +48,18 @@ func (jc *JsonCollect) GetClassList(r util.RequestInfo) ([]collect.FilmClass, er
 	// 执行请求, 获取一次list数据
 	util.ApiGet(&r)
 	if len(r.Resp) <= 0 {
-		log.Println("filmListPage 数据获取异常 : Resp Is Empty")
+		log.Println("filmListPage lấy dữ liệu bất thường : Resp Is Empty")
 		return nil, respEmptyError(r)
 	}
 	filmListPage := collect.FilmListPage{}
 	if err := json.Unmarshal(r.Resp, &filmListPage); err != nil {
-		return nil, errors.New("分类数据解析失败: " + err.Error())
+		return nil, errors.New("Phân tích dữ liệu danh mục thất bại: " + err.Error())
 	}
 	if filmListPage.Code != 1 {
-		return nil, fmt.Errorf("采集站分类请求失败: %s", filmListPage.Msg)
+		return nil, fmt.Errorf("Yêu cầu danh mục tới nguồn thu thập thất bại: %s", filmListPage.Msg)
 	}
 	if len(filmListPage.Class) == 0 {
-		return nil, errors.New("采集站没有返回分类信息")
+		return nil, errors.New("Nguồn thu thập không trả về thông tin danh mục")
 	}
 	return filmListPage.Class, nil
 }
@@ -93,10 +93,10 @@ func (jc *JsonCollect) GetPageCount(r util.RequestInfo) (count int, err error) {
 		return
 	}
 	if res.Code != 1 {
-		return 0, fmt.Errorf("采集站分页请求失败: %s", res.Msg)
+		return 0, fmt.Errorf("Yêu cầu phân trang tới nguồn thu thập thất bại: %s", res.Msg)
 	}
 	if res.PageCount < 0 {
-		return 0, errors.New("采集站返回无效页数")
+		return 0, errors.New("Nguồn thu thập trả về số trang không hợp lệ")
 	}
 	count = int(res.PageCount)
 	return
@@ -108,7 +108,7 @@ func (jc *JsonCollect) GetFilmDetail(r util.RequestInfo) (list []system.MovieDet
 	// 防止json解析异常引发panic
 	defer func() {
 		if e := recover(); e != nil {
-			err = fmt.Errorf("影片详情转换失败: %v", e)
+			err = fmt.Errorf("Chuyển đổi chi tiết phim thất bại: %v", e)
 			log.Println("GetMovieDetail Failed : ", e)
 		}
 	}()
@@ -128,7 +128,7 @@ func (jc *JsonCollect) GetFilmDetail(r util.RequestInfo) (list []system.MovieDet
 		return
 	}
 	if detailPage.Code != 1 {
-		return nil, fmt.Errorf("采集站详情请求失败: %s", detailPage.Msg)
+		return nil, fmt.Errorf("Yêu cầu chi tiết tới nguồn thu thập thất bại: %s", detailPage.Msg)
 	}
 	// 原始详情数据不再单独缓存, 直接转换后返回
 	// 获取主站点uri

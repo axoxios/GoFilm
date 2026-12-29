@@ -33,7 +33,7 @@ func CollectCrontabInit() {
 			cid, err := spider.AddCron(task.Id, task.Spec)
 			// 如果任务添加失败则直接返回错误信息
 			if err != nil {
-				log.Println("自动任务恢复失败: ", err.Error())
+				log.Println("Khôi phục tác vụ tự động thất bại: ", err.Error())
 				continue
 			}
 			// 将新的定时任务Id记录到Task中
@@ -48,12 +48,12 @@ func CollectCrontabInit() {
 			3.生成任务信息
 		*/
 		collectTask := system.FilmCollectTask{Id: util.GenerateSalt(), Time: config.DefaultUpdateTime, Spec: config.DefaultUpdateSpec,
-			Model: 0, State: false, Remark: "每20分钟执行一次已启用站点数据的自动更新"}
+			Model: 0, State: false, Remark: "Cứ 20 phút tự động cập nhật dữ liệu của các nguồn đang bật một lần"}
 		// 添加一条定时任务-影片定时更新
 		cid, err := spider.AddCron(collectTask.Id, collectTask.Spec)
 		// 如果任务添加失败则直接返回错误信息
 		if err != nil {
-			log.Println("影视更新定时任务添加失败: ", err.Error())
+			log.Println("Thêm tác vụ định kỳ cập nhật phim thất bại: ", err.Error())
 			return
 		}
 		// 将定时任务Id记录到Task中
@@ -63,12 +63,12 @@ func CollectCrontabInit() {
 
 		// 添加一条定时任务-定期处理失败请求
 		recoverTask := system.FilmCollectTask{Id: util.GenerateSalt(), Time: 0, Spec: config.EveryWeekSpec,
-			Model: 2, State: false, Remark: "每周日凌晨3点清理一次采集失败的采集记录"}
+			Model: 2, State: false, Remark: "3 giờ sáng Chủ nhật hằng tuần dọn bản ghi thu thập thất bại một lần"}
 		// 添加一条定时任务-影片定时更新
 		cid, err = spider.AddCron(recoverTask.Id, recoverTask.Spec)
 		// 如果任务添加失败则直接返回错误信息
 		if err != nil {
-			log.Println("失败采集恢复定时任务添加失败: ", err.Error())
+			log.Println("Thêm tác vụ định kỳ khôi phục thu thập thất bại thất bại: ", err.Error())
 			return
 		}
 		// 将定时任务Id记录到Task中

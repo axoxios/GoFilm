@@ -35,7 +35,7 @@ func MigrateJuliangSource() error {
 		var old []FilmSource
 		if len(configs) > 0 && configs[0].Value != "" {
 			if err := json.Unmarshal([]byte(configs[0].Value), &old); err != nil {
-				return fmt.Errorf("采集源配置解析失败, 未执行迁移: %w", err)
+				return fmt.Errorf("Không phân tích được cấu hình nguồn thu thập, chưa thực hiện chuyển đổi: %w", err)
 			}
 		}
 		// 已完成旧版迁移的站点只升级默认主站地址，不再重建来源或删除映射。
@@ -56,7 +56,7 @@ func MigrateJuliangSource() error {
 			}
 			return tx.Save(&SysConfig{Key: juliangSourceMigrationKey, Value: juliangPlayerMigrationVersion}).Error
 		}
-		source := FilmSource{Name: "巨量资源", Uri: util.JuliangAPIURL, Grade: MasterCollect,
+		source := FilmSource{Name: "Juliang", Uri: util.JuliangAPIURL, Grade: MasterCollect,
 			ResultModel: JsonResult, CollectType: CollectVideo, State: false, Interval: 2000}
 		// 优先保留已配置的巨量主站, 否则保留第一个巨量站点的 ID 与运行设置。
 		found := false
@@ -79,7 +79,7 @@ func MigrateJuliangSource() error {
 		canonical, _ := url.Parse(util.JuliangAPIURL)
 		canonical.RawQuery = u.RawQuery
 		source.Uri = canonical.String()
-		source.Name = "巨量资源"
+		source.Name = "Juliang"
 		source.ResultModel, source.CollectType = JsonResult, CollectVideo
 		// 单个来源必须能够写入完整影片; 原巨量附站的同步图片设置维持不变。
 		source.Grade = MasterCollect

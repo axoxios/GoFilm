@@ -7,11 +7,11 @@ import (
 )
 
 /*
-  定义一些数据库存放的key值, 以及程序运行时的相关参数配置
-  数据库连接信息全部通过环境变量提供, 本地默认使用 sqlite, 部署时切换为 postgres
+  Định nghĩa các key lưu trong cơ sở dữ liệu và tham số cấu hình khi chương trình chạy
+  Thông tin kết nối cơ sở dữ liệu đều lấy từ biến môi trường; cục bộ mặc định dùng sqlite, khi triển khai chuyển sang postgres
 */
 
-// Env 获取环境变量, 不存在时返回默认值
+// Env lấy biến môi trường, trả về giá trị mặc định nếu không tồn tại
 func Env(key, def string) string {
 	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
 		return v
@@ -21,45 +21,45 @@ func Env(key, def string) string {
 
 // -------------------------System Config-----------------------------------
 var (
-	// ListenerPort web服务监听的端口
+	// ListenerPort cổng lắng nghe của dịch vụ web
 	ListenerPort = Env("PORT", "3601")
 
-	// DBDriver 数据库类型, 支持 sqlite | postgres
+	// DBDriver loại cơ sở dữ liệu, hỗ trợ sqlite | postgres
 	DBDriver = strings.ToLower(Env("DB_DRIVER", "sqlite"))
 
-	// DBDsn 数据库连接信息, sqlite 为文件路径, postgres 为连接串
+	// DBDsn thông tin kết nối cơ sở dữ liệu; sqlite là đường dẫn tệp, postgres là chuỗi kết nối
 	DBDsn = Env("DB_DSN", Env("DATABASE_URL", "./data/gofilm.db"))
 
-	// DBLog 是否输出数据库执行的 SQL
+	// DBLog có in các câu SQL cơ sở dữ liệu thực thi hay không
 	DBLog = Env("DB_LOG", "0") == "1"
 
-	// StaticDir 前端构建产物目录, 存在时由后端直接托管
+	// StaticDir thư mục bản build frontend; nếu tồn tại, backend trực tiếp phục vụ
 	StaticDir = Env("STATIC_DIR", "./static/web")
 
-	// FilmPictureUploadDir 图片上传/同步的保存目录
+	// FilmPictureUploadDir thư mục lưu hình ảnh tải lên/đồng bộ
 	FilmPictureUploadDir = Env("UPLOAD_DIR", "./static/upload/gallery")
 )
 
 const (
-	// MAXGoroutine max goroutine, 执行spider中对协程的数量限制
+	// MAXGoroutine giới hạn số goroutine khi chạy spider
 	MAXGoroutine = 10
 
-	// FilmScanSize 同步影片数据时每次处理的数据量
+	// FilmScanSize lượng dữ liệu xử lý mỗi lần khi đồng bộ dữ liệu phim
 	FilmScanSize = 50
 
 	FilmPictureUrlPath = "/upload/pic/poster/"
 	FilmPictureAccess  = "/api/upload/pic/poster/"
 )
 
-// -------------------------系统配置 key-----------------------------------
+// -------------------------key cấu hình hệ thống-----------------------------------
 const (
-	// CategoryTreeKey 分类树 key
+	// CategoryTreeKey key cây danh mục
 	CategoryTreeKey = "category.tree"
 
-	// FilmExpired 长期有效数据(分类树)的有效期, 暂定10年
+	// FilmExpired thời hạn của dữ liệu dài hạn (cây danh mục), tạm đặt 10 năm
 	FilmExpired = time.Hour * 24 * 365 * 10
 
-	// IndexCacheExpired 首页数据缓存有效期
+	// IndexCacheExpired thời hạn bộ nhớ đệm dữ liệu trang chủ
 	IndexCacheExpired = time.Minute * 30
 )
 
@@ -67,40 +67,40 @@ const (
 	AuthUserClaims = "UserClaims"
 )
 
-// -------------------------manage 管理后台相关key----------------------------------
+// -------------------------các key liên quan đến quản trị (manage)----------------------------------
 const (
-	// FilmSourceListKey 采集 API 信息列表key
+	// FilmSourceListKey key danh sách thông tin API thu thập
 	FilmSourceListKey = "collect.source.list"
-	// ManageConfigExpired 管理配置key 长期有效, 暂定10年
+	// ManageConfigExpired key cấu hình quản trị có hiệu lực dài hạn, tạm đặt 10 năm
 	ManageConfigExpired = time.Hour * 24 * 365 * 10
-	// SiteConfigBasic 网站参数配置
+	// SiteConfigBasic cấu hình tham số trang web
 	SiteConfigBasic = "site.config.basic"
-	// BannersKey 轮播组件key
+	// BannersKey key thành phần banner luân phiên
 	BannersKey = "site.banners"
 
-	// FilmCrontabKey 定时任务列表信息
+	// FilmCrontabKey thông tin danh sách tác vụ định kỳ
 	FilmCrontabKey = "collect.cron.tasks"
-	// DefaultUpdateSpec 每20分钟执行一次
+	// DefaultUpdateSpec chạy mỗi 20 phút một lần
 	DefaultUpdateSpec = "0 */20 * * * ?"
-	// EveryWeekSpec 每周凌晨3点执行一次
+	// EveryWeekSpec chạy lúc 3 giờ sáng mỗi tuần một lần
 	EveryWeekSpec = "0 0 3 * * 0"
-	// DefaultUpdateTime 每次采集最近 3 小时内更新的影片
+	// DefaultUpdateTime mỗi lần thu thập các phim cập nhật trong 3 giờ gần nhất
 	DefaultUpdateTime = 3
-	// DefaultRankSize 首页榜单条数
+	// DefaultRankSize số mục trong bảng xếp hạng trang chủ
 	DefaultRankSize = 10
 )
 
-// -------------------------Web API相关缓存 key-----------------------------------
+// -------------------------các key bộ nhớ đệm liên quan đến Web API-----------------------------------
 const (
-	// IndexCacheKey 首页数据缓存。版本化以避开旧版数字影片ID缓存。
+	// IndexCacheKey bộ nhớ đệm dữ liệu trang chủ. Có phiên bản để tránh bộ nhớ đệm ID phim dạng số của bản cũ.
 	IndexCacheKey = "cache.index.movie-id-string.v1"
-	// FilmClassKey 采集站原始分类列表缓存
+	// FilmClassKey bộ nhớ đệm danh sách danh mục gốc của nguồn thu thập
 	FilmClassKey = "collect.class"
 )
 
 // -------------------------Database Connection Params-----------------------------------
 const (
-	// SearchTableName 存放检索信息的数据表名
+	// SearchTableName tên bảng dữ liệu lưu thông tin tìm kiếm
 	SearchTableName        = "search"
 	UserTableName          = "users"
 	MovieDetailName        = "movie_details"

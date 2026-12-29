@@ -102,7 +102,7 @@ func CreateClient() *colly.Collector {
 	})
 	// 请求期间报错的回调
 	c.OnError(func(response *colly.Response, err error) {
-		log.Printf("请求异常: URL: %s Error: %s\n", response.Request.URL, err)
+		log.Printf("Yêu cầu bất thường: URL: %s Error: %s\n", response.Request.URL, err)
 	})
 	return c
 }
@@ -126,7 +126,7 @@ func ApiGet(r *RequestInfo) {
 	body, err := doRequest(r)
 	if err != nil {
 		r.Err = FriendlyRequestError(err)
-		log.Println("获取数据失败: ", err)
+		log.Println("Lấy dữ liệu thất bại: ", err)
 	}
 	r.Resp = body
 }
@@ -150,13 +150,13 @@ func FriendlyRequestError(err error) string {
 	msg := err.Error()
 	switch {
 	case strings.Contains(msg, "Client.Timeout") || strings.Contains(msg, "deadline exceeded") || strings.Contains(msg, "i/o timeout"):
-		return fmt.Sprintf("请求采集站超时(%s 内无响应), 请确认服务器网络能访问该站点, 必要时通过 HTTPS_PROXY 环境变量配置代理", requestTimeout)
+		return fmt.Sprintf("Yêu cầu tới nguồn thu thập bị quá thời gian chờ (không phản hồi trong %s), hãy kiểm tra mạng máy chủ có truy cập được nguồn này không, khi cần hãy cấu hình proxy qua biến môi trường HTTPS_PROXY", requestTimeout)
 	case strings.Contains(msg, "no such host"):
-		return "无法解析采集站域名, 请检查接口地址或服务器 DNS 配置"
+		return "Không phân giải được tên miền của nguồn thu thập, hãy kiểm tra địa chỉ giao diện hoặc cấu hình DNS của máy chủ"
 	case strings.Contains(msg, "connection refused"):
-		return "采集站拒绝连接, 请检查接口地址是否正确"
+		return "Nguồn thu thập từ chối kết nối, hãy kiểm tra địa chỉ giao diện có đúng không"
 	case strings.Contains(msg, "certificate"):
-		return "采集站 HTTPS 证书校验失败: " + msg
+		return "Xác thực chứng chỉ HTTPS của nguồn thu thập thất bại: " + msg
 	}
 	return msg
 }

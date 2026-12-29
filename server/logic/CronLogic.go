@@ -26,7 +26,7 @@ func (cl *CronLogic) AddFilmCrontab(cv system.FilmCronVo) error {
 	cid, err := spider.AddCron(task.Id, task.Spec)
 	// 如果任务添加失败则直接返回错误信息
 	if err != nil {
-		return errors.New(fmt.Sprint("定时任务添加失败: ", err.Error()))
+		return errors.New(fmt.Sprint("Thêm tác vụ định kỳ thất bại: ", err.Error()))
 	}
 	// 将定时任务Id记录到Task中
 	task.Cid = cid
@@ -62,7 +62,7 @@ func (cl *CronLogic) ChangeFilmCrontab(id string, state bool) error {
 	// 通过定时任务信息的唯一标识获取对应的定时任务信息
 	ft, err := system.GetFilmTaskById(id)
 	if err != nil {
-		return errors.New(fmt.Sprintf("定时任务停止失败: %s", err.Error()))
+		return errors.New(fmt.Sprintf("Dừng tác vụ định kỳ thất bại: %s", err.Error()))
 	}
 	// 修改当前定时任务的状态为 false, 则在定时执行方法时不会执行具体逻辑
 	ft.State = state
@@ -80,7 +80,7 @@ func (cl *CronLogic) DelFilmCrontab(id string) error {
 	// 通过定时任务信息的唯一Id标识获取对应的定时任务信息
 	ft, err := system.GetFilmTaskById(id)
 	if err != nil {
-		return errors.New(fmt.Sprintf("定时任务删除失败: %s", err.Error()))
+		return errors.New(fmt.Sprintf("Xóa tác vụ định kỳ thất bại: %s", err.Error()))
 	}
 	// 通过定时任务EntryID移出对应的定时任务
 	spider.RemoveCron(ft.Cid)

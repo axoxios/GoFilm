@@ -51,7 +51,7 @@ func Init() (err error) {
 		Driver = "postgres"
 		Mdb, err = gorm.Open(postgres.Open(config.DBDsn), gormConfig)
 	default:
-		return fmt.Errorf("不支持的数据库类型: %s", config.DBDriver)
+		return fmt.Errorf("Loại cơ sở dữ liệu không được hỗ trợ: %s", config.DBDriver)
 	}
 	if err != nil {
 		return err

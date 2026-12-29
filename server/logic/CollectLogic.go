@@ -11,7 +11,7 @@ type CollectLogic struct {
 
 var CollectL *CollectLogic
 
-// ------------------------------------------------------ 采集站点管理 ------------------------------------------------------
+// ------------------------------------------------------ Quản lý nguồn thu thập ------------------------------------------------------
 
 // GetFilmSourceList 获取采集站列表数据
 func (cl *CollectLogic) GetFilmSourceList() []system.FilmSource {
@@ -39,11 +39,11 @@ func (cl *CollectLogic) DelFilmSource(id string) error {
 	// 先查找是否存在对应ID的站点信息
 	s := system.FindCollectSourceById(id)
 	if s == nil {
-		return errors.New("当前资源站信息不存在, 请勿重复操作")
+		return errors.New("Thông tin nguồn thu thập hiện tại không tồn tại, vui lòng không thao tác lại")
 	}
 	//  如果是主站点则返回提示禁止直接删除
 	if s.Grade == system.MasterCollect {
-		return errors.New("主站点无法直接删除, 请先降级为附属站点再进行删除")
+		return errors.New("Không thể xóa trực tiếp trang chính, vui lòng chuyển thành trang phụ trước rồi mới xóa")
 	}
 	system.DelCollectResource(id)
 	// 同时删除该站点的分类映射
@@ -51,7 +51,7 @@ func (cl *CollectLogic) DelFilmSource(id string) error {
 	return nil
 }
 
-// ------------------------------------------------------ 采集记录管理 ------------------------------------------------------
+// ------------------------------------------------------ Quản lý bản ghi thu thập ------------------------------------------------------
 
 // GetRecordList 获取采集记录列表
 func (cl *CollectLogic) GetRecordList(params system.RecordRequestVo) []system.FailureRecord {
@@ -62,10 +62,10 @@ func (cl *CollectLogic) GetRecordList(params system.RecordRequestVo) []system.Fa
 func (cl *CollectLogic) GetRecordOptions() system.OptionGroup {
 	var options = make(system.OptionGroup)
 	// 获取筛选参数, 采集源(ID:name) | 采集类型 | 状态
-	options["collectType"] = []system.Option{{"全部", -1}, {"影片详情", 0}, {"文章", 1}, {"演员", 2}, {"角色", 3}, {"网站", 4}}
-	options["status"] = []system.Option{{"全部", -1}, {"待重试", 1}, {"已处理", 0}}
+	options["collectType"] = []system.Option{{Name: "Tất cả", Value: -1}, {Name: "Chi tiết phim", Value: 0}, {Name: "Bài viết", Value: 1}, {Name: "Diễn viên", Value: 2}, {Name: "Nhân vật", Value: 3}, {Name: "Trang web", Value: 4}}
+	options["status"] = []system.Option{{Name: "Tất cả", Value: -1}, {Name: "Chờ thử lại", Value: 1}, {Name: "Đã xử lý", Value: 0}}
 	// 获取全部采集站
-	var originOptions = []system.Option{{"全部", ""}}
+	var originOptions = []system.Option{{Name: "Tất cả", Value: ""}}
 	for _, v := range system.GetCollectSourceList() {
 		originOptions = append(originOptions, system.Option{Name: v.Name, Value: v.Id})
 	}
@@ -79,7 +79,7 @@ func (cl *CollectLogic) CollectRecover(id int) error {
 	fr := system.FindRecordById(uint(id))
 	// 如果获取失败记录信息为空, 则不进行后续操作
 	if fr == nil {
-		return errors.New("采集重试执行失败: 失败记录信息获取异常")
+		return errors.New("Thu thập lại thất bại: không lấy được thông tin bản ghi thất bại")
 	}
 	// 执行恢复采集, 恢复对应的采集数据
 	go spider.SingleRecoverSpider(fr)

@@ -46,7 +46,7 @@ func InitFromEnv() {
 	store, err := New(raw, os.Getenv("REDIS_KEY_PREFIX"), os.Getenv("REDIS_PASSWORD"))
 	if err != nil {
 		// 不打印 URL 或错误详情，避免泄露密码。
-		log.Print("Redis 配置无效，使用数据库回退")
+		log.Print("Cấu hình Redis không hợp lệ, chuyển sang dùng cơ sở dữ liệu dự phòng")
 		return
 	}
 	Default = store
@@ -54,9 +54,9 @@ func InitFromEnv() {
 	defer cancel()
 	if err := store.client.Ping(ctx).Err(); err != nil {
 		store.failed()
-		log.Print("Redis 暂不可用，使用数据库回退并自动重试")
+		log.Print("Redis tạm thời không dùng được, chuyển sang cơ sở dữ liệu dự phòng và tự thử lại")
 	} else {
-		log.Print("Redis 公共数据缓存已启用")
+		log.Print("Bộ nhớ đệm dữ liệu công khai Redis đã được bật")
 	}
 }
 

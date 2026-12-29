@@ -23,14 +23,14 @@ var AL = &ActivityLogic{}
 
 func NormalizeActivityPage(current, pageSize int) (system.Page, error) {
 	if current <= 0 || pageSize <= 0 || pageSize > ActivityMaxPageSize {
-		return system.Page{}, errors.New("分页参数必须为正数且每页不超过50条")
+		return system.Page{}, errors.New("Tham số phân trang phải là số dương và mỗi trang không quá 50 mục")
 	}
 	return system.Page{Current: current, PageSize: pageSize}, nil
 }
 
 func (a *ActivityLogic) ValidateMovie(mid int64) error {
 	if mid <= 0 || !system.ExistMovieDetailByMid(mid) {
-		return errors.New("影片不存在")
+		return errors.New("Phim không tồn tại")
 	}
 	return nil
 }
@@ -48,14 +48,14 @@ func (a *ActivityLogic) mergedDetail(mid int64) (system.MovieDetailVo, error) {
 	raw := system.GetDetailByMid(mid)
 	var links []system.PlayLinkVo
 	if len(raw.PlayList) > 0 {
-		links = []system.PlayLinkVo{{Id: "default", Name: "默认线路", LinkList: raw.PlayList[0]}}
+		links = []system.PlayLinkVo{{Id: "default", Name: "Tuyến mặc định", LinkList: raw.PlayList[0]}}
 	}
 	return system.MovieDetailVo{Mid: mid, List: links}, nil
 }
 
 func (a *ActivityLogic) ValidateCommentEpisode(mid int64, episode int) error {
 	if episode < 0 {
-		return errors.New("集数索引不能为负数")
+		return errors.New("Chỉ số tập phim không được là số âm")
 	}
 	if err := a.ValidateMovie(mid); err != nil {
 		return err
@@ -72,15 +72,15 @@ func (a *ActivityLogic) ValidateCommentEpisode(mid int64, episode int) error {
 			return nil
 		}
 	}
-	return errors.New("集数不存在")
+	return errors.New("Tập phim không tồn tại")
 }
 
 func (a *ActivityLogic) ValidateHistoryEpisode(mid int64, sourceID string, episodeIndex int) (string, error) {
 	if strings.TrimSpace(sourceID) == "" {
-		return "", errors.New("播放源不能为空")
+		return "", errors.New("Nguồn phát không được để trống")
 	}
 	if episodeIndex < 0 {
-		return "", errors.New("集数索引不能为负数")
+		return "", errors.New("Chỉ số tập phim không được là số âm")
 	}
 	detail, err := a.mergedDetail(mid)
 	if err != nil {
@@ -89,19 +89,19 @@ func (a *ActivityLogic) ValidateHistoryEpisode(mid int64, sourceID string, episo
 	for _, source := range detail.List {
 		if source.Id == sourceID {
 			if episodeIndex >= len(source.LinkList) {
-				return "", errors.New("集数不存在")
+				return "", errors.New("Tập phim không tồn tại")
 			}
 			return source.LinkList[episodeIndex].Episode, nil
 		}
 	}
-	return "", errors.New("播放源不存在")
+	return "", errors.New("Nguồn phát không tồn tại")
 }
 
 func normalizeContent(content string) (string, error) {
 	content = strings.TrimSpace(content)
 	n := len([]rune(content))
 	if n < 1 || n > 1000 {
-		return "", errors.New("评论内容长度必须为1-1000个字符")
+		return "", errors.New("Nội dung bình luận phải dài từ 1 đến 1000 ký tự")
 	}
 	return content, nil
 }
@@ -156,10 +156,10 @@ func (a *ActivityLogic) CreateComment(userID uint, mid int64, episode int, conte
 func (a *ActivityLogic) DeleteComment(userID uint, id uint) error {
 	var comment system.Comment
 	if err := db.Mdb.First(&comment, id).Error; err != nil {
-		return errors.New("评论不存在")
+		return errors.New("Bình luận không tồn tại")
 	}
 	if comment.UserID != userID {
-		return errors.New("无权删除该评论")
+		return errors.New("Không có quyền xóa bình luận này")
 	}
 	return db.Mdb.Delete(&comment).Error
 }
@@ -175,7 +175,7 @@ func (a *ActivityLogic) FavoriteState(userID uint, mid int64) (bool, error) {
 
 func (a *ActivityLogic) SetFavorite(userID uint, mid int64, favorite bool) (bool, error) {
 	if mid <= 0 {
-		return false, errors.New("影片参数异常")
+		return false, errors.New("Tham số phim không hợp lệ")
 	}
 	if favorite {
 		if err := a.ValidateMovie(mid); err != nil {
@@ -224,10 +224,10 @@ func (a *ActivityLogic) ListFavorites(userID uint, current, pageSize int) ([]sys
 
 func validateProgress(progress, duration float64) error {
 	if math.IsNaN(progress) || math.IsInf(progress, 0) || math.IsNaN(duration) || math.IsInf(duration, 0) || progress < 0 || duration < 0 {
-		return errors.New("进度和时长必须为非负有限数字")
+		return errors.New("Tiến độ và thời lượng phải là số hữu hạn không âm")
 	}
 	if duration > 0 && progress > duration {
-		return errors.New("进度不能超过时长")
+		return errors.New("Tiến độ không được vượt quá thời lượng")
 	}
 	return nil
 }
@@ -300,7 +300,7 @@ func (a *ActivityLogic) FindHistory(userID uint, mid int64) (*system.HistoryInfo
 
 func (a *ActivityLogic) DeleteHistory(userID uint, mid int64) error {
 	if mid <= 0 {
-		return errors.New("影片参数异常")
+		return errors.New("Tham số phim không hợp lệ")
 	}
 	// 历史记录独立于影片数据，允许用户清理影片已下架后留下的记录。
 	return db.Mdb.Where("user_id = ? AND mid = ?", userID, mid).Delete(&system.WatchHistory{}).Error

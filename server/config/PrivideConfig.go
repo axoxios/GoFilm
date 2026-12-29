@@ -3,11 +3,11 @@ package config
 import "time"
 
 /*
-	对外开放API相关配置
+	Cấu hình liên quan đến API mở ra bên ngoài
 */
 
 const (
-	// ResourceExpired API所需要的资源有效期
+	// ResourceExpired thời hạn tài nguyên mà API cần
 	ResourceExpired = time.Hour * 24 * 90
 	PlayForm        = "gfm3u8"
 	PlayFormCloud   = "gofilm"

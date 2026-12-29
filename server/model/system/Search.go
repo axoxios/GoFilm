@@ -64,7 +64,7 @@ func CreateSearchTable() {
 	for _, name := range []string{"idx_search_pid_time", "idx_search_cid_time"} {
 		if !migrator.HasIndex(&SearchInfo{}, name) {
 			if err := migrator.CreateIndex(&SearchInfo{}, name); err != nil {
-				log.Println("创建分类时间索引失败", err)
+				log.Println("Tạo chỉ mục thời gian danh mục thất bại", err)
 			}
 		}
 	}
@@ -193,7 +193,7 @@ func BatchSaveSearchInfo(ml []MovieDetail) {
 	}
 	// 批量保存影片检索信息
 	if err := db.Mdb.CreateInBatches(&insert, 200).Error; err != nil {
-		log.Println("影片检索信息保存失败: ", err)
+		log.Println("Lưu thông tin tìm kiếm phim thất bại: ", err)
 	}
 }
 

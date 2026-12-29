@@ -243,7 +243,7 @@ func replaceListPictures(movies []MovieDetail) {
 	}
 	var files []FileInfo
 	if err := db.Mdb.Select("relevance_id", "link").Where("relevance_id IN ?", mids).Order("id ASC").Find(&files).Error; err != nil {
-		log.Println("批量读取封面失败", err)
+		log.Println("Đọc hàng loạt ảnh bìa thất bại", err)
 		return
 	}
 	links := make(map[int64]string, len(files))

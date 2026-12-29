@@ -13,69 +13,69 @@ import (
 
  */
 
-// AuthToken 用户登录Token拦截
+// AuthToken chặn kiểm tra token đăng nhập của người dùng
 func AuthToken() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		// 从请求头中获取token
+		// lấy token từ header yêu cầu
 		authToken := c.Request.Header.Get("auth-token")
-		// 如果没有登录信息则直接清退
+		// nếu không có thông tin đăng nhập thì từ chối ngay
 		if authToken == "" {
-			system.CustomResult(http.StatusUnauthorized, system.SUCCESS, nil, "用户未授权,请先登录", c)
+			system.CustomResult(http.StatusUnauthorized, system.SUCCESS, nil, "Chưa đăng nhập, vui lòng đăng nhập trước", c)
 			c.Abort()
 			return
 		}
-		// 解析token中的信息
+		// phân tích thông tin trong token
 		uc, err := system.ParseToken(authToken)
-		// 签名错误等无法解析的 token 直接清退(过期 token 仍会带回 claims, 交给后面换发)
+		// token không phân tích được (sai chữ ký...) bị từ chối ngay (token hết hạn vẫn trả về claims để đổi token mới ở bước sau)
 		if uc == nil || (err != nil && !errors.Is(err, jwt.ErrTokenExpired)) {
-			system.CustomResult(http.StatusUnauthorized, system.SUCCESS, nil, "身份验证信息无效,请重新登录", c)
+			system.CustomResult(http.StatusUnauthorized, system.SUCCESS, nil, "Thông tin xác thực không hợp lệ, vui lòng đăng nhập lại", c)
 			c.Abort()
 			return
 		}
-		// 每次请求读取账户状态，禁用/删除后旧凭证不能继续调用任何登录接口。
+		// Mỗi yêu cầu đều đọc trạng thái tài khoản; sau khi bị vô hiệu hóa/xóa, thông tin xác thực cũ không thể gọi bất kỳ API đăng nhập nào.
 		user := system.GetUserById(uc.UserID)
 		if user.ID == 0 || user.Status != system.UserEnabled {
-			system.CustomResult(http.StatusUnauthorized, system.FAILED, nil, "账号不可用，请联系管理员", c)
+			system.CustomResult(http.StatusUnauthorized, system.FAILED, nil, "Tài khoản không khả dụng, vui lòng liên hệ quản trị viên", c)
 			c.Abort()
 			return
 		}
-		// 从 user_tokens 表中获取该用户当前有效的 token
+		// lấy token hiện còn hiệu lực của người dùng từ bảng user_tokens
 		t := system.GetUserTokenById(uc.UserID)
-		// 表中没有 token 说明已登出或登录已过期, 需重新登录
+		// bảng không có token nghĩa là đã đăng xuất hoặc phiên đăng nhập đã hết hạn, cần đăng nhập lại
 		if len(t) <= 0 {
-			system.CustomResult(http.StatusUnauthorized, system.SUCCESS, nil, "身份验证信息已失效,请重新登录!!!", c)
+			system.CustomResult(http.StatusUnauthorized, system.SUCCESS, nil, "Thông tin xác thực đã hết hiệu lực, vui lòng đăng nhập lại", c)
 			c.Abort()
 			return
 		}
-		// 表中存在 token 时, 校验 authToken 是否与表中记录一致(单点登录)
+		// khi bảng có token, kiểm tra authToken có khớp với bản ghi trong bảng không (đăng nhập một nơi)
 		if t != authToken {
-			// 如果不一致则证明authToken已经失效或在其他地方登录, 则需要重新登录
-			system.CustomResult(http.StatusUnauthorized, system.SUCCESS, nil, "账号在其它设备登录,身份验证信息失效,请重新登录!!!", c)
+			// nếu không khớp, authToken đã hết hiệu lực hoặc đã đăng nhập ở nơi khác, cần đăng nhập lại
+			system.CustomResult(http.StatusUnauthorized, system.SUCCESS, nil, "Tài khoản đã đăng nhập trên thiết bị khác, thông tin xác thực đã hết hiệu lực, vui lòng đăng nhập lại", c)
 			c.Abort()
 			return
 		} else if err != nil && errors.Is(err, jwt.ErrTokenExpired) {
-			// 如果 token 已经过期, 且与表中记录一致, 则换发新 token
-			// 生成新token
+			// nếu token đã hết hạn và khớp với bản ghi trong bảng thì cấp token mới
+			// tạo token mới
 			newToken, _ := system.GenToken(uc.UserID, uc.UserName)
-			// 将新 token 写回 user_tokens 表
+			// ghi token mới trở lại bảng user_tokens
 			_ = system.SaveUserToken(newToken, uc.UserID)
-			// 解析出新的 UserClaims
+			// phân tích UserClaims mới
 			uc, _ = system.ParseToken(newToken)
 			c.Header("new-token", newToken)
 		}
-		// 将UserClaims存放到context中
+		// lưu UserClaims vào context
 		c.Set(config.AuthUserClaims, uc)
 		c.Next()
 	}
 }
 
-// AdminOnly 管理员权限校验, 需挂在 AuthToken 之后
+// AdminOnly kiểm tra quyền quản trị viên, phải gắn sau AuthToken
 func AdminOnly() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		v, ok := c.Get(config.AuthUserClaims)
 		uc, _ := v.(*system.UserClaims)
 		if !ok || uc == nil || !isAdmin(uc.UserID) {
-			system.CustomResult(http.StatusForbidden, system.FAILED, nil, "无后台管理权限", c)
+			system.CustomResult(http.StatusForbidden, system.FAILED, nil, "Không có quyền quản trị", c)
 			c.Abort()
 			return
 		}

@@ -43,10 +43,10 @@ func (tl *ToolLogic) BatchFilmHits(req HitsToolRequest) ([]system.FilmHitsResult
 		return nil, err
 	}
 	if req.Value < 0 || req.Value > HitsToolMaxValue {
-		return nil, fmt.Errorf("热度值需为 0 - %d 之间的整数", HitsToolMaxValue)
+		return nil, fmt.Errorf("Giá trị độ phổ biến phải là số nguyên từ 0 đến %d", HitsToolMaxValue)
 	}
 	if req.Mode != "set" && req.Mode != "add" {
-		return nil, errors.New("操作方式参数异常")
+		return nil, errors.New("Tham số phương thức thao tác không hợp lệ")
 	}
 	return system.BatchUpdateFilmHits(names, req.Value, req.Mode == "add", req.Refresh, time.Now().Unix())
 }
@@ -61,16 +61,16 @@ func normalizeHitsNames(names []string) ([]string, error) {
 			continue
 		}
 		if utf8.RuneCountInString(name) > hitsToolMaxNameLen {
-			return nil, fmt.Errorf("影片名称不能超过 %d 个字符: %s", hitsToolMaxNameLen, name)
+			return nil, fmt.Errorf("Tên phim không được vượt quá %d ký tự: %s", hitsToolMaxNameLen, name)
 		}
 		seen[name] = true
 		list = append(list, name)
 	}
 	if len(list) == 0 {
-		return nil, errors.New("请至少填写一个影片名称")
+		return nil, errors.New("Vui lòng điền ít nhất một tên phim")
 	}
 	if len(list) > HitsToolMaxNames {
-		return nil, fmt.Errorf("一次最多处理 %d 个影片名称", HitsToolMaxNames)
+		return nil, fmt.Errorf("Mỗi lần xử lý tối đa %d tên phim", HitsToolMaxNames)
 	}
 	return list, nil
 }

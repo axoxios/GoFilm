@@ -43,7 +43,7 @@ func (i *IndexLogic) loadIndexPage() map[string]interface{} {
 	}
 	Info = make(map[string]interface{})
 	// 1. 首页分类数据处理 导航分类数据处理, 只提供 电影 电视剧 综艺 动漫 四大顶级分类和其子分类
-	tree := system.CategoryTree{Category: &system.Category{Id: 0, Name: "分类信息"}}
+	tree := system.CategoryTree{Category: &system.Category{Id: 0, Name: "Danh mục"}}
 	sysTree := system.GetCategoryTree()
 	// 只展示show=true的分页影片信息
 	for _, c := range sysTree.Children {
@@ -135,14 +135,16 @@ func (i *IndexLogic) GetCategoryInfo() gin.H {
 		if t.Category == nil {
 			continue
 		}
+		// Tên danh mục gốc tiếng Trung từ nguồn thu thập giữ nguyên để so khớp;
+		// bổ sung tên tiếng Việt để quản trị viên đổi tên danh mục vẫn hiển thị trên trang chủ.
 		switch t.Category.Name {
-		case "动漫", "动漫片":
+		case "动漫", "动漫片", "Anime", "Hoạt hình":
 			nav["cartoon"] = t
-		case "电影", "电影片":
+		case "电影", "电影片", "Phim", "Phim lẻ":
 			nav["film"] = t
-		case "连续剧", "电视剧":
+		case "连续剧", "电视剧", "Phim bộ":
 			nav["tv"] = t
-		case "综艺", "综艺片":
+		case "综艺", "综艺片", "Chương trình tạp kỹ", "Tạp kỹ", "Show truyền hình":
 			nav["variety"] = t
 		}
 	}
@@ -241,7 +243,7 @@ func multipleSource(detail *system.MovieDetail) []system.PlayLinkVo {
 		l = append(l, playbackGroups(master[0].Id, master[0].Name, detail.PlayFrom, detail.PlayList)...)
 	} else if len(master) <= 0 && len(detail.PlayList) > 0 {
 		// 未配置主站点(例如手工添加的影片)时, 直接使用影片自身的播放源
-		l = append(l, playbackGroups("default", "默认线路", detail.PlayFrom, detail.PlayList)...)
+		l = append(l, playbackGroups("default", "Tuyến mặc định", detail.PlayFrom, detail.PlayList)...)
 	}
 	// 通过 name 以及 subTitle  生成 hash id  和 dbID 匹配次级站点播放信息
 	// 使用map 防止清洗后的id重复

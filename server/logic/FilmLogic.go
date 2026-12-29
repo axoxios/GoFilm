@@ -32,11 +32,12 @@ func (fl *FilmLogic) GetSearchOptions() map[string]any {
 	// 获取分类 options
 	tree := system.GetCategoryTree()
 	if tree.Category == nil {
-		tree.Category = &system.Category{Id: 0, Name: "全部分类", Show: true}
+		tree.Category = &system.Category{Id: 0, Name: "Tất cả danh mục", Show: true}
 	}
-	tree.Name = "全部分类"
+	tree.Name = "Tất cả danh mục"
 	options["class"] = conver.ConvertCategoryList(tree)
-	options["remarks"] = []map[string]string{{"Name": `全部`, "Value": ``}, {"Name": `完结`, "Value": `完结`}, {"Name": `未完结`, "Value": `未完结`}}
+	// Value giữ nguyên tiếng Trung vì là khóa so khớp với remarks thu thập từ nguồn (xem model/system/Search.go); chỉ dịch nhãn hiển thị Name.
+	options["remarks"] = []map[string]string{{"Name": `Tất cả`, "Value": ``}, {"Name": `Đã hoàn thành`, "Value": `完结`}, {"Name": `Chưa hoàn thành`, "Value": `未完结`}}
 	// 获取 剧情,地区,语言, 年份 组信息 (每个分类对应的检索信息并不相同)
 	var tagGroup = make(map[int64]map[string]any)
 	// 遍历一级分类获取对应的标签组信息
@@ -71,7 +72,7 @@ func (fl *FilmLogic) SaveFilmDetail(fd system.FilmDetailVo) error {
 	// 生成影片详情信息
 	detail, err := conver.CovertFilmDetailVo(fd)
 	if err != nil || detail.PlayList == nil {
-		return errors.New("影片参数格式异常或缺少关键信息")
+		return errors.New("Định dạng tham số phim không hợp lệ hoặc thiếu thông tin quan trọng")
 	}
 
 	// 保存影片信息
@@ -83,7 +84,7 @@ func (fl *FilmLogic) DelFilm(id int64) error {
 	// 通过id查询对应影片信息是否存在
 	s := system.GetSearchInfoById(id)
 	if s == nil {
-		return errors.New("影片信息不存在")
+		return errors.New("Thông tin phim không tồn tại")
 	}
 	// 通过id删除对应影片信息
 	return system.DelFilmSearch(id)
@@ -129,7 +130,7 @@ func (fl *FilmLogic) UpdateClass(class system.CategoryTree) error {
 			}
 			c.Show = class.Show
 			if err := system.SaveCategoryTree(&tree); err != nil {
-				return fmt.Errorf("影片分类信息更新失败: %s", err.Error())
+				return fmt.Errorf("Cập nhật thông tin danh mục phim thất bại: %s", err.Error())
 			}
 			return nil
 		}
@@ -154,14 +155,14 @@ func (fl *FilmLogic) UpdateClass(class system.CategoryTree) error {
 					}
 					subC.Show = class.Show
 					if err := system.SaveCategoryTree(&tree); err != nil {
-						return fmt.Errorf("影片分类信息更新失败: %s", err.Error())
+						return fmt.Errorf("Cập nhật thông tin danh mục phim thất bại: %s", err.Error())
 					}
 					return nil
 				}
 			}
 		}
 	}
-	return errors.New("需要更新的分类信息不存在")
+	return errors.New("Thông tin danh mục cần cập nhật không tồn tại")
 }
 
 // DelClass 删除分类信息
@@ -172,7 +173,7 @@ func (fl *FilmLogic) DelClass(id int64) error {
 		if c.Id == id {
 			tree.Children = append(tree.Children[:i], tree.Children[i+1:]...)
 			if err := system.SaveCategoryTree(&tree); err != nil {
-				return fmt.Errorf("影片分类信息删除失败: %s", err.Error())
+				return fmt.Errorf("Xóa thông tin danh mục phim thất bại: %s", err.Error())
 			}
 			return nil
 		}
@@ -182,12 +183,12 @@ func (fl *FilmLogic) DelClass(id int64) error {
 				if subC.Id == id {
 					c.Children = append(c.Children[:j], c.Children[j+1:]...)
 					if err := system.SaveCategoryTree(&tree); err != nil {
-						return fmt.Errorf("影片分类信息删除失败: %s", err.Error())
+						return fmt.Errorf("Xóa thông tin danh mục phim thất bại: %s", err.Error())
 					}
 					return nil
 				}
 			}
 		}
 	}
-	return errors.New("需要删除的分类信息不存在")
+	return errors.New("Thông tin danh mục cần xóa không tồn tại")
 }

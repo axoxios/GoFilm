@@ -92,12 +92,12 @@ Các biến môi trường thường dùng:
 | REDIS_KEY_PREFIX | Tiền tố tên khóa (key) trong Redis | `gofilm:public:v1` |
 
 Tài khoản mặc định của trang quản trị là `admin` / `admin`, trang đăng nhập quản trị tại `http://127.0.0.1:3600/admin/login`,
-trang quản trị tại `http://127.0.0.1:3600/admin` (địa chỉ cũ `/manage/*` tự động chuyển hướng). Sau khi đăng nhập, bạn có thể đổi mật khẩu tại mục "Đổi mật khẩu" (修改密码) trên thanh trên cùng của trang quản trị.
+trang quản trị tại `http://127.0.0.1:3600/admin` (địa chỉ cũ `/manage/*` tự động chuyển hướng). Sau khi đăng nhập, bạn có thể đổi mật khẩu tại mục "Đổi mật khẩu" trên thanh trên cùng của trang quản trị.
 Đường dẫn `/login` và `/register` ở frontend dành cho người dùng thông thường đăng nhập và đăng ký; tài khoản đăng ký có vai trò là `member` và không thể truy cập trang quản trị.
 
 ### Triển khai (sử dụng postgres)
 
-Cấu hình tệp `.env` theo [hướng dẫn triển khai ở thư mục gốc của dự án](../README.md#项目部署), sau đó chạy `docker compose pull` và `docker compose up -d --wait`.
+Cấu hình tệp `.env` theo [hướng dẫn triển khai ở thư mục gốc của dự án](../README.md#triển-khai-dự-án), sau đó chạy `docker compose pull` và `docker compose up -d --wait`.
 
 Bạn cũng có thể dùng biến môi trường để trỏ tới một phiên bản postgres có sẵn:
 

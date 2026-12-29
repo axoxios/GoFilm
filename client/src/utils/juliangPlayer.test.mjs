@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { buildPlayerUrl, juliangPlayerUrl, JULIANG_PLAYER_ORIGINS, isJuliangShare, withoutEpisodeNavigation, juliangProgress, matchingProgress } from './juliangPlayer.ts'
 
-test('智能地址及签名参数恰好编码一次', () => {
+test('Địa chỉ thông minh và tham số chữ ký được mã hoá đúng một lần', () => {
   const source = 'https://media.example/public/playback/token/smart.m3u8?sign=a%2Fb&key=x+y$z'
   const result = new URL(juliangPlayerUrl(source, 'jlm3u8'))
   assert.equal(result.origin, JULIANG_PLAYER_ORIGINS[0])
@@ -12,12 +12,12 @@ test('智能地址及签名参数恰好编码一次', () => {
   assert.equal(result.searchParams.size, 2)
 })
 
-test('jlplayer 完整页面不重复解析或替换片源域名', () => {
+test('Trang đầy đủ jlplayer không phân tích lại hay thay tên miền nguồn phim', () => {
   const source = 'https://player.example/s/token?key=abc%2Bdef'
   assert.equal(juliangPlayerUrl(source, 'jlplayer', 2), source)
 })
 
-test('备用入口只改变解析入口，旧片源也使用巨量播放器', () => {
+test('Cổng dự phòng chỉ thay cổng phân tích, nguồn phim cũ cũng dùng trình phát Juliang', () => {
   const source = 'https://media.example/video.mp4?token=abc'
   const result = new URL(juliangPlayerUrl(source, '', 1))
   assert.equal(result.origin, JULIANG_PLAYER_ORIGINS[1])
@@ -25,14 +25,14 @@ test('备用入口只改变解析入口，旧片源也使用巨量播放器', ()
   assert.equal(new URL(juliangPlayerUrl(source, '', 99)).origin, JULIANG_PLAYER_ORIGINS[0])
 })
 
-test('拒绝空地址、非法地址和非 HTTP 协议', () => {
+test('Từ chối địa chỉ trống, địa chỉ không hợp lệ và giao thức không phải HTTP', () => {
   for (const source of ['', 'not-a-url', 'javascript:alert(1)', 'data:text/html,test']) {
     assert.equal(juliangPlayerUrl(source, 'jlplayer'), '')
     assert.equal(juliangPlayerUrl(source, 'jlm3u8'), '')
   }
 })
 
-test('后台配置的播放器地址支持 {url} 模板与只填域名', () => {
+test('Địa chỉ trình phát cấu hình ở trang quản trị hỗ trợ mẫu {url} và chỉ điền tên miền', () => {
   const source = 'https://media.example/video.mp4?token=abc%2Bdef'
   assert.equal(buildPlayerUrl(source, 'jlm3u8', 'https://my.example/play?u={url}&autoplay=1'),
       `https://my.example/play?u=${encodeURIComponent(source)}&autoplay=1`)
@@ -45,7 +45,7 @@ test('后台配置的播放器地址支持 {url} 模板与只填域名', () => {
   assert.equal(buildPlayerUrl(source, 'jlplayer', 'https://my.example/play?u={url}'), source)
 })
 
-test('保留带签名、未知域名和非标准格式的 jlplayer 原地址', () => {
+test('Giữ nguyên địa chỉ jlplayer gốc có chữ ký, tên miền không rõ và định dạng không chuẩn', () => {
   const path = '/s/' + 'a'.repeat(32)
   for (const source of [
     'https://jimaoys95.com' + path + '?sign=a%2Bb',
@@ -55,7 +55,7 @@ test('保留带签名、未知域名和非标准格式的 jlplayer 原地址', (
   ]) assert.equal(buildPlayerUrl(source, 'jlplayer'), source)
 })
 
-test('只处理巨量完整播放页，不改变原 URL 或智能 m3u8 解析', () => {
+test('Chỉ xử lý trang phát đầy đủ Juliang, không thay đổi URL gốc hay phân tích m3u8 thông minh', () => {
   const url = 'https://jimaoys95.com/s/' + 'a'.repeat(32) + '?channel=abc'
   assert.equal(buildPlayerUrl(url, 'jlplayer'), url)
   assert.equal(isJuliangShare(url, 'jlplayer'), true)
@@ -64,7 +64,7 @@ test('只处理巨量完整播放页，不改变原 URL 或智能 m3u8 解析', 
   assert.equal(isJuliangShare(url.replace('/s/', '/parse/'), 'jlplayer'), false)
 })
 
-test('仅保留当前集，保留弹幕匹配所需季集信息和全部线路', () => {
+test('Chỉ giữ tập hiện tại, giữ thông tin mùa/tập cần cho khớp bình luận chạy và toàn bộ luồng phát', () => {
   const shareKey = 'a'.repeat(32)
   const page = 'https://jimaoys95.com/s/' + shareKey
   const boot = {
@@ -82,7 +82,7 @@ test('仅保留当前集，保留弹幕匹配所需季集信息和全部线路',
   assert.throws(() => withoutEpisodeNavigation('{}', page))
 })
 
-test('续播只接受当前沙箱的有效时间，切集前保存最后进度，账号与访客隔离', t => {
+test('Xem tiếp chỉ chấp nhận thời gian hợp lệ của hộp cát hiện tại, lưu tiến trình cuối trước khi chuyển tập, tách biệt tài khoản và khách', t => {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
   const items = new Map()
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
@@ -114,7 +114,7 @@ test('续播只接受当前沙箱的有效时间，切集前保存最后进度�
   assert.equal(juliangProgress(source, 1).initial, 0)
 })
 
-test('历史入口支持第 0 集，仅恢复相同影片、线路和集数的秒级进度', () => {
+test('Cổng lịch sử hỗ trợ tập 0, chỉ khôi phục tiến trình theo giây của cùng phim, luồng phát và tập', () => {
   const mid = '643949837544522068'
   const sourceId = '8A6D2FDE0C7241EB'
   const time = { progress: 143.5, duration: 2079.52 }
@@ -127,7 +127,7 @@ test('历史入口支持第 0 集，仅恢复相同影片、线路和集数的�
   assert.equal(matchingProgress({ ...entry, progress: -1 }, mid, sourceId, 0), null)
 })
 
-test('仅 jlplayer 直出，其他来源即使使用分享页地址也走配置的解析入口', () => {
+test('Chỉ jlplayer xuất trực tiếp, nguồn khác dù dùng địa chỉ trang chia sẻ cũng đi qua cổng phân tích đã cấu hình', () => {
   const source = 'https://jimaoys95.com/s/' + 'a'.repeat(32) + '?sign=a%2Bb&key=x+y'
   const prefix = 'https://custom.example/parse?url='
   assert.equal(buildPlayerUrl(source, 'jlplayer', prefix), source)
@@ -140,7 +140,7 @@ test('仅 jlplayer 直出，其他来源即使使用分享页地址也走配置�
   }
 })
 
-test('完整页将 OCR 模块根路径解析到播放站，保持其他 API 配置不变', () => {
+test('Trang đầy đủ phân giải đường dẫn gốc của mô-đun OCR tới trang phát, giữ nguyên các cấu hình API khác', () => {
   const shareKey = 'a'.repeat(32)
   const page = 'https://jimaoys95.com/s/' + shareKey
   const boot = { shareKey, navigation: [], sources: [{}], assetBase: '/jl-shield-runtime', apiBase: '/jl-shield-runtime' }

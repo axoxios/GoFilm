@@ -28,7 +28,7 @@
           </td>
         </tr>
         <tr v-if="!rows.length">
-          <td class="ui-table__empty" :colspan="columns.length">{{ loading ? '加载中…' : emptyText }}</td>
+          <td class="ui-table__empty" :colspan="columns.length">{{ loading ? 'Đang tải…' : emptyText }}</td>
         </tr>
         </tbody>
       </table>
@@ -52,7 +52,7 @@ const props = withDefaults(defineProps<{
   loading?: boolean
   emptyText?: string
   maxHeight?: string
-}>(), { emptyText: '暂无数据' })
+}>(), { emptyText: 'Chưa có dữ liệu' })
 
 const sortKey = ref('')
 const sortDir = ref<'asc' | 'desc' | ''>('')

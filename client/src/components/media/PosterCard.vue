@@ -2,7 +2,7 @@
   <RouterLink class="poster-card" :to="{ path: '/vod/detail', query: { id: String(item.id) } }">
     <div class="poster-card__media">
       <span v-if="imageStatus !== 'loaded'" class="poster-card__fallback" aria-hidden="true">
-        {{ (item.name || '未知').slice(0, 1) }}
+        {{ (item.name || 'Không rõ').slice(0, 1) }}
       </span>
       <img
           v-if="item.picture && imageStatus !== 'failed'"
@@ -63,7 +63,7 @@ const remarkText = computed(() => {
 const metaText = computed(() => {
   const year = String(props.item?.year ?? '').slice(0, 4)
   const area = String(props.item?.area ?? '').split(',')[0]
-  const parts = [year || '未知', area || '未知']
+  const parts = [year || 'Không rõ', area || 'Không rõ']
   if (props.showClass && props.item?.cName) parts.push(String(props.item.cName))
   return parts.join(' · ')
 })

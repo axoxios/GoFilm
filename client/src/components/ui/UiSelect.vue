@@ -15,7 +15,7 @@
       <template v-if="multiple && selectedItems.length">
         <span v-for="it in selectedItems.slice(0, maxTags)" :key="String(valueOf(it))" class="ui-select__chip">
           {{ labelOf(it) }}
-          <button type="button" class="ui-select__chip-x" aria-label="移除" @click.stop="pick(it)">×</button>
+          <button type="button" class="ui-select__chip-x" aria-label="Loại bỏ" @click.stop="pick(it)">×</button>
         </span>
         <span v-if="selectedItems.length > maxTags" class="ui-select__chip" :title="restLabels">
           +{{ selectedItems.length - maxTags }}
@@ -36,7 +36,7 @@
       <span v-else-if="!multiple || !selectedItems.length" class="ui-select__placeholder">{{ placeholder }}</span>
     </div>
     <button v-if="clearable && hasValue && !disabled" type="button" class="ui-control__affix ui-control__affix--btn"
-            aria-label="清空" @click.stop="clear">
+            aria-label="Xoá trống" @click.stop="clear">
       <UiIcon name="close" :size="13"/>
     </button>
     <span v-if="loading" class="ui-btn__spin ui-select__spin"/>
@@ -45,7 +45,7 @@
 
   <Teleport to="body">
     <div v-if="open" ref="menuRef" class="ui-popper" :style="menuStyle" role="listbox" @mousedown.prevent>
-      <div v-if="loading" class="ui-popper__empty">加载中…</div>
+      <div v-if="loading" class="ui-popper__empty">Đang tải…</div>
       <template v-else-if="filtered.length">
         <button
             v-for="(it, i) in filtered"
@@ -63,7 +63,7 @@
           <UiIcon v-if="isSelected(it)" name="check" :size="14"/>
         </button>
       </template>
-      <div v-else class="ui-popper__empty">{{ remote && !query ? '请输入关键字搜索' : '无匹配数据' }}</div>
+      <div v-else class="ui-popper__empty">{{ remote && !query ? 'Vui lòng nhập từ khoá để tìm kiếm' : 'Không có dữ liệu phù hợp' }}</div>
     </div>
   </Teleport>
 </template>
@@ -98,7 +98,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   labelKey: 'label',
   valueKey: 'value',
-  placeholder: '请选择',
+  placeholder: 'Vui lòng chọn',
   size: 'md',
   maxTags: 2,
   emptyValue: '',
@@ -133,7 +133,7 @@ const isSelected = (it: any) => values.value.some((v) => v === valueOf(it))
 const known = new Map<any, any>()
 watch(() => props.options, (list) => (list || []).forEach((it) => known.set(valueOf(it), it)), { immediate: true })
 const selectedItems = computed(() => values.value.map((v) => known.get(v)).filter(Boolean))
-const restLabels = computed(() => selectedItems.value.slice(props.maxTags).map(labelOf).join('、'))
+const restLabels = computed(() => selectedItems.value.slice(props.maxTags).map(labelOf).join(', '))
 
 const inputPlaceholder = computed(() => {
   if (props.multiple && selectedItems.value.length) return ''

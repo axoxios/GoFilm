@@ -1,6 +1,6 @@
 <template>
   <div class="ui-control ui-number" :class="{ 'is-disabled': disabled }">
-    <button type="button" class="ui-number__btn" aria-label="减少" :disabled="disabled || atMin" @click="step(-1)">−</button>
+    <button type="button" class="ui-number__btn" aria-label="Giảm" :disabled="disabled || atMin" @click="step(-1)">−</button>
     <input
         class="ui-control__native ui-number__input"
         inputmode="numeric"
@@ -11,7 +11,7 @@
         @keydown.down.prevent="step(-1)"
     />
     <span v-if="unit" class="ui-number__unit">{{ unit }}</span>
-    <button type="button" class="ui-number__btn" aria-label="增加" :disabled="disabled || atMax" @click="step(1)">+</button>
+    <button type="button" class="ui-number__btn" aria-label="Tăng" :disabled="disabled || atMax" @click="step(1)">+</button>
   </div>
 </template>
 

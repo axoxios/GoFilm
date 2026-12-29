@@ -6,13 +6,13 @@
           <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
                 d="M11 4a7 7 0 100 14 7 7 0 000-14zM17 17l3.5 3.5"/>
         </svg>
-        <input v-model="keyword" class="search__input" type="search" aria-label="搜索影片、剧集或综艺" placeholder="搜索影片、剧集、综艺"/>
-        <button class="btn btn-primary btn-sm" type="submit">搜索</button>
+        <input v-model="keyword" class="search__input" type="search" aria-label="Tìm phim, phim bộ hoặc chương trình truyền hình" placeholder="Tìm phim, phim bộ, chương trình truyền hình"/>
+        <button class="btn btn-primary btn-sm" type="submit">Tìm kiếm</button>
       </form>
 
       <div v-if="resultKeyword" class="search__head">
-        <h1 class="display-md">“{{ resultKeyword }}” 的搜索结果</h1>
-        <p v-if="page.total" class="search__count">共 <b>{{ page.total }}</b> 部相关作品</p>
+        <h1 class="display-md">Kết quả tìm kiếm cho “{{ resultKeyword }}”</h1>
+        <p v-if="page.total" class="search__count">Tổng <b>{{ page.total }}</b> tác phẩm liên quan</p>
       </div>
 
       <div v-if="list.length" class="search__list">
@@ -34,14 +34,14 @@
               <span v-if="m.area" class="row__tag">{{ m.area }}</span>
               <span v-if="m.remarks" class="row__tag row__tag--accent">{{ m.remarks }}</span>
             </div>
-            <p class="row__meta"><em>导演</em>{{ m.director || '未知' }}</p>
-            <p class="row__meta"><em>主演</em>{{ m.actor || '未知' }}</p>
-            <p class="row__desc line-2"><em>剧情</em>{{ plainBlurb(m) }}</p>
+            <p class="row__meta"><em>Đạo diễn</em>{{ m.director || 'Không rõ' }}</p>
+            <p class="row__meta"><em>Diễn viên chính</em>{{ m.actor || 'Không rõ' }}</p>
+            <p class="row__desc line-2"><em>Nội dung</em>{{ plainBlurb(m) }}</p>
           </div>
         </RouterLink>
       </div>
-      <EmptyState v-else-if="resultKeyword" :text="`未找到与“${resultKeyword}”相关的影片`"/>
-      <EmptyState v-else text="输入关键字开始搜索"/>
+      <EmptyState v-else-if="resultKeyword" :text="`Không tìm thấy phim nào liên quan đến “${resultKeyword}”`"/>
+      <EmptyState v-else text="Nhập từ khoá để bắt đầu tìm kiếm"/>
 
       <Pagination :current="page.current" :page-count="page.pageCount" @change="goPage"/>
     </div>
@@ -65,7 +65,7 @@ const page = reactive({ current: 1, pageCount: 0, total: 0 })
 
 const plainBlurb = (m: any) => {
   const text = String(m?.blurb ?? '').replace(/<[^>]*>/g, '').trim()
-  return text || '暂无简介'
+  return text || 'Chưa có giới thiệu'
 }
 
 const onImgError = (e: Event) => {

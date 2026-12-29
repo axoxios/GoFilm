@@ -1,14 +1,14 @@
 <template>
   <div class="browse shell">
-    <nav class="crumbs" aria-label="面包屑">
-      <RouterLink to="/">首页</RouterLink>
+    <nav class="crumbs" aria-label="Đường dẫn điều hướng">
+      <RouterLink to="/">Trang chủ</RouterLink>
       <span>/</span>
-      <span class="crumbs__current">{{ title || '片库' }}</span>
+      <span class="crumbs__current">{{ title || 'Thư viện phim' }}</span>
     </nav>
 
     <header class="browse__head">
-      <span class="eyebrow browse__eyebrow" lang="en">Library</span>
-      <h1 class="display-md browse__title">{{ title || '片库' }}</h1>
+      <span class="eyebrow browse__eyebrow" >Thư viện phim</span>
+      <h1 class="display-md browse__title">{{ title || 'Thư viện phim' }}</h1>
       <p v-if="activeCategoryName && activeCategoryName !== title" class="browse__sub">{{ activeCategoryName }}</p>
     </header>
 
@@ -25,14 +25,14 @@
         >{{ s.name }}</button>
       </div>
       <div class="sortbar__right">
-        <span class="sortbar__total">共 {{ page.total }} 部</span>
-        <div class="view-toggle" role="group" aria-label="展示方式">
-          <button type="button" :class="{ 'is-active': view === 'grid' }" aria-label="网格" :aria-pressed="view === 'grid'" @click="setView('grid')">
+        <span class="sortbar__total">Tổng {{ page.total }} phim</span>
+        <div class="view-toggle" role="group" aria-label="Kiểu hiển thị">
+          <button type="button" :class="{ 'is-active': view === 'grid' }" aria-label="Lưới" :aria-pressed="view === 'grid'" @click="setView('grid')">
             <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-width="1.6" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>
             </svg>
           </button>
-          <button type="button" :class="{ 'is-active': view === 'list' }" aria-label="列表" :aria-pressed="view === 'list'" @click="setView('list')">
+          <button type="button" :class="{ 'is-active': view === 'list' }" aria-label="Danh sách" :aria-pressed="view === 'list'" @click="setView('list')">
             <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
                     d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>
@@ -46,7 +46,7 @@
       <!-- 左侧筛选 -->
       <aside class="filters">
         <button class="filters__toggle" type="button" :aria-expanded="filtersOpen" aria-controls="browse-filters" @click="filtersOpen = !filtersOpen">
-          筛选
+          Bộ lọc
           <span v-if="activeFilterCount" class="filters__badge">{{ activeFilterCount }}</span>
           <svg :class="{ 'is-open': filtersOpen }" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
             <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M6 9l6 6 6-6"/>
@@ -89,14 +89,14 @@
               <span class="row__body">
                 <span class="row__title line-1">{{ m.name }}</span>
                 <span class="row__meta line-1">{{ metaOf(m) }}</span>
-                <span v-if="m.actor" class="row__meta line-1">主演：{{ m.actor }}</span>
+                <span v-if="m.actor" class="row__meta line-1">Diễn viên chính: {{ m.actor }}</span>
                 <span class="row__desc line-2">{{ plain(m.blurb) }}</span>
               </span>
               <span v-if="m.remarks" class="row__state">{{ m.remarks }}</span>
             </RouterLink>
           </div>
         </template>
-        <EmptyState v-else-if="loaded" text="没有符合条件的影片"/>
+        <EmptyState v-else-if="loaded" text="Không có phim nào phù hợp với điều kiện lọc"/>
 
         <Pagination :current="page.current" :page-count="page.pageCount" @change="goPage"/>
       </section>
@@ -144,16 +144,16 @@ const setView = (v: 'grid' | 'list') => {
 
 // 排序项与后端 parseSortOrder 支持的字段一致
 const sorts = [
-  { name: '最近更新', value: 'update_stamp' },
-  { name: '最新上架', value: 'release_stamp' },
-  { name: '最多播放', value: 'hits' },
-  { name: '最高评分', value: 'score' }
+  { name: 'Cập nhật gần đây', value: 'update_stamp' },
+  { name: 'Mới lên sóng', value: 'release_stamp' },
+  { name: 'Xem nhiều nhất', value: 'hits' },
+  { name: 'Điểm cao nhất', value: 'score' }
 ]
 
 const filterGroups = computed(() => {
   const meta = searchMeta.value
   const tags = meta?.tags || {}
-  const titles: Record<string, string> = { ...(meta?.titles || {}), Category: '分类', Plot: '类型' }
+  const titles: Record<string, string> = { ...(meta?.titles || {}), Category: 'Danh mục', Plot: 'Thể loại' }
   return FILTER_KEYS
       .filter((k) => Array.isArray(tags[k]) && tags[k].length > 1)
       .map((k) => ({ key: k, label: titles[k] || k, options: tags[k] as { Name: string, Value: string }[] }))
@@ -167,7 +167,7 @@ const activeCategoryName = computed(() => {
 
 const activeFilterCount = computed(() => FILTER_KEYS.filter((k) => params[k]).length)
 
-const plain = (s: any) => String(s ?? '').replace(/<[^>]*>/g, '').trim() || '暂无简介'
+const plain = (s: any) => String(s ?? '').replace(/<[^>]*>/g, '').trim() || 'Chưa có giới thiệu'
 const metaOf = (m: any) =>
     [String(m.year ?? '').slice(0, 4), String(m.area ?? '').split(',')[0], m.cName].filter((s) => s && s !== '0').join(' · ')
 
@@ -208,7 +208,7 @@ const load = () => {
     }
     const data = resp.data || {}
     title.value = data.title?.name || ''
-    setPageTitle(title.value || '片库')
+    setPageTitle(title.value || 'Thư viện phim')
     searchMeta.value = data.search || {}
     list.value = data.list || []
     page.current = Number(data.page?.current ?? 1)

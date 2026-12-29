@@ -2,7 +2,7 @@
   <Teleport to="body">
     <Transition name="sd">
       <div v-if="open" class="sd-mask" @mousedown.self="close">
-        <div class="sd" role="dialog" aria-modal="true" aria-label="搜索">
+        <div class="sd" role="dialog" aria-modal="true" aria-label="Tìm kiếm">
           <div class="sd__bar">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
@@ -13,14 +13,14 @@
                 v-model="keyword"
                 class="sd__input"
                 type="search"
-                placeholder="搜索影片、剧集、演员…"
+                placeholder="Tìm phim, phim bộ, diễn viên…"
                 autocomplete="off"
                 @keydown.down.prevent="move(1)"
                 @keydown.up.prevent="move(-1)"
                 @keydown.enter.prevent="enter"
                 @keydown.esc.prevent="close"
             />
-            <button class="sd__close" type="button" aria-label="关闭搜索" @click="close">
+            <button class="sd__close" type="button" aria-label="Đóng tìm kiếm" @click="close">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                 <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/>
               </svg>
@@ -35,7 +35,7 @@
                   <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"
                         d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3.5 2-4.5.3 1.6 1.2 2.5 2 2.5-.6-2.6 0-5.5 1-8z"/>
                 </svg>
-                大家都在搜
+                Mọi người đang tìm
               </p>
               <div v-if="hot.length" class="sd__hot">
                 <button
@@ -51,13 +51,13 @@
                   <span class="line-1">{{ h.name }}</span>
                 </button>
               </div>
-              <p v-else class="sd__empty">输入片名、演员开始搜索</p>
+              <p v-else class="sd__empty">Nhập tên phim hoặc diễn viên để bắt đầu tìm kiếm</p>
             </template>
 
             <!-- 输入后: 实时结果 -->
             <template v-else>
-              <p v-if="loading && !results.length" class="sd__empty">搜索中…</p>
-              <p v-else-if="!results.length" class="sd__empty">未找到与「{{ kw }}」相关的影片</p>
+              <p v-if="loading && !results.length" class="sd__empty">Đang tìm kiếm…</p>
+              <p v-else-if="!results.length" class="sd__empty">Không tìm thấy phim nào liên quan đến “{{ kw }}”</p>
               <button
                   v-for="(m, i) in results"
                   :key="m.id"
@@ -86,7 +86,7 @@
                   @mouseenter="active = results.length"
                   @click="goAll"
               >
-                查看「{{ kw }}」的全部结果
+                Xem toàn bộ kết quả cho “{{ kw }}”
                 <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
                   <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
                         stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
@@ -96,9 +96,9 @@
           </div>
 
           <div class="sd__foot">
-            <span><kbd>↑↓</kbd>选择</span>
-            <span><kbd>Enter</kbd>打开</span>
-            <span><kbd>Esc</kbd>关闭</span>
+            <span><kbd>↑↓</kbd>Chọn</span>
+            <span><kbd>Enter</kbd>Mở</span>
+            <span><kbd>Esc</kbd>Đóng</span>
           </div>
         </div>
       </div>

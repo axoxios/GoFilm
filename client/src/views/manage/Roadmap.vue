@@ -2,11 +2,11 @@
   <div class="page">
     <header class="page__head">
       <div>
-        <span class="eyebrow">Roadmap</span>
-        <h1 class="display-md page__title">开发计划</h1>
-        <p class="page__desc">项目计划文档尚未提供，当前页面不展示未经确认的开发安排。</p>
+        <span class="eyebrow">Lộ trình</span>
+        <h1 class="display-md page__title">Kế hoạch phát triển</h1>
+        <p class="page__desc">Tài liệu kế hoạch dự án chưa được cung cấp, trang này không hiển thị các kế hoạch phát triển chưa được xác nhận.</p>
       </div>
-      <button class="btn btn-ghost btn-sm" type="button" @click="copyPlan">复制 Markdown</button>
+      <button class="btn btn-ghost btn-sm" type="button" @click="copyPlan">Sao chép Markdown</button>
     </header>
 
     <article class="doc" v-html="html"></article>
@@ -15,7 +15,7 @@
 
 <script setup lang="ts">
 // 仓库未提供 PLAN.md，使用明确的空态，避免缺失的静态导入阻断整个后台构建。
-const planMd = '# 暂无开发计划\n\n仓库尚未提供开发计划文档，请以维护者确认的安排为准。'
+const planMd = '# Chưa có kế hoạch phát triển\n\nKho mã nguồn chưa cung cấp tài liệu kế hoạch phát triển, vui lòng căn cứ vào sắp xếp đã được người bảo trì xác nhận.'
 import { toast } from '@/utils/toast'
 
 const escapeHtml = (text: string) =>
@@ -166,12 +166,12 @@ const html = renderMarkdown(planMd)
 
 const copyPlan = () => {
   if (!navigator.clipboard) {
-    toast.error('当前环境不支持剪贴板, 请直接查看 PLAN.md')
+    toast.error('Môi trường hiện tại không hỗ trợ bảng tạm, vui lòng xem trực tiếp PLAN.md')
     return
   }
   navigator.clipboard.writeText(planMd)
-      .then(() => toast.success('已复制计划全文'))
-      .catch(() => toast.error('复制失败, 请直接查看 PLAN.md'))
+      .then(() => toast.success('Đã sao chép toàn bộ kế hoạch'))
+      .catch(() => toast.error('Sao chép thất bại, vui lòng xem trực tiếp PLAN.md'))
 }
 </script>
 

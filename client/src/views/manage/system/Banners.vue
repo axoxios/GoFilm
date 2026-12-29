@@ -1,15 +1,15 @@
 <template>
   <div class="page">
-    <UiPageHead eyebrow="Banners" title="海报管理" desc="首页 Hero 轮播, 按排序分值从大到小展示, 修改后需清除首页缓存才会立即生效">
-      <UiButton variant="primary" icon="plus" @click="openAdd">添加海报</UiButton>
-      <UiButton icon="box" @click="clearCache">清除首页缓存</UiButton>
+    <UiPageHead eyebrow="Banner" title="Quản lý banner" desc="Banner trình chiếu Hero ở trang chủ, hiển thị theo điểm sắp xếp từ cao xuống thấp, sau khi sửa cần xoá bộ nhớ đệm trang chủ mới có hiệu lực ngay">
+      <UiButton variant="primary" icon="plus" @click="openAdd">Thêm banner</UiButton>
+      <UiButton icon="box" @click="clearCache">Xoá bộ nhớ đệm trang chủ</UiButton>
     </UiPageHead>
 
-    <UiTable :columns="columns" :data="banners" row-key="id" :loading="loading" empty-text="暂无海报">
+    <UiTable :columns="columns" :data="banners" row-key="id" :loading="loading" empty-text="Chưa có banner">
       <template #cell-name="{ row }">
         <div class="bn-name">
           <strong>{{ row.name }}</strong>
-          <span class="admin-mono subtle">MID {{ row.mid || '未绑定' }}</span>
+          <span class="admin-mono subtle">MID {{ row.mid || 'Chưa liên kết' }}</span>
         </div>
       </template>
       <template #cell-cName="{ row }">
@@ -33,21 +33,21 @@
       </template>
       <template #cell-actions="{ row }">
         <span class="admin-actions">
-          <UiButton circle size="sm" icon="edit" title="编辑" @click="openEdit(row)"/>
-          <UiButton circle size="sm" variant="danger" icon="delete" title="删除" @click="delBanner(row)"/>
+          <UiButton circle size="sm" icon="edit" title="Chỉnh sửa" @click="openEdit(row)"/>
+          <UiButton circle size="sm" variant="danger" icon="delete" title="Xoá" @click="delBanner(row)"/>
         </span>
       </template>
     </UiTable>
 
-    <UiDialog v-model="dialog.open" :title="dialog.isEdit ? '修改海报信息' : '添加海报'" width="720px">
+    <UiDialog v-model="dialog.open" :title="dialog.isEdit ? 'Sửa thông tin banner' : 'Thêm banner'" width="720px">
       <!-- 绑定影片: 搜索后一键带入影片信息 -->
       <div class="bind">
-        <UiField label="绑定影片" hint="输入片名搜索, 选中后点「带入影片信息」覆盖下方的名称、分类、封面、年份与状态">
+        <UiField label="Liên kết phim" hint="Nhập tên phim để tìm, sau khi chọn nhấn “Đưa thông tin phim vào” để ghi đè tên, danh mục, ảnh bìa, năm và trạng thái bên dưới">
           <div class="admin-inline">
             <UiSelect v-model="filmId" :options="filmOptions" label-key="name" value-key="id" remote clearable
-                      :loading="searching" placeholder="输入片名搜索" :empty-value="''" @search="searchFilm"
+                      :loading="searching" placeholder="Nhập tên phim để tìm" :empty-value="''" @search="searchFilm"
                       @change="pickFilm"/>
-            <UiButton :disabled="!film" icon="link" @click="applyFilm">带入影片信息</UiButton>
+            <UiButton :disabled="!film" icon="link" @click="applyFilm">Đưa thông tin phim vào</UiButton>
           </div>
         </UiField>
         <div v-if="film" class="film-card">
@@ -60,49 +60,49 @@
               <span>{{ film.area }}</span>
               <span>{{ film.remarks }}</span>
             </p>
-            <p class="line-1"><em>导演</em>{{ film.director || '—' }}</p>
-            <p class="line-1"><em>主演</em>{{ film.actor || '—' }}</p>
-            <p class="line-2"><em>剧情</em>{{ String(film.blurb || '').replaceAll('　　', '') }}</p>
+            <p class="line-1"><em>Đạo diễn</em>{{ film.director || '—' }}</p>
+            <p class="line-1"><em>Diễn viên chính</em>{{ film.actor || '—' }}</p>
+            <p class="line-2"><em>Nội dung</em>{{ String(film.blurb || '').replaceAll('　　', '') }}</p>
           </div>
         </div>
       </div>
 
       <div class="admin-form">
-        <UiField label="影片 ID">
-          <UiInput v-model="banner.mid" number placeholder="影片唯一 ID"/>
+        <UiField label="ID phim">
+          <UiInput v-model="banner.mid" number placeholder="ID duy nhất của phim"/>
         </UiField>
-        <UiField label="影片名称">
-          <UiInput v-model="banner.name" placeholder="影片名称"/>
+        <UiField label="Tên phim">
+          <UiInput v-model="banner.name" placeholder="Tên phim"/>
         </UiField>
-        <UiField label="影片分类">
-          <UiInput v-model="banner.cName" placeholder="影片所属分类"/>
+        <UiField label="Danh mục phim">
+          <UiInput v-model="banner.cName" placeholder="Danh mục của phim"/>
         </UiField>
-        <UiField label="更新状态">
-          <UiInput v-model="banner.remark" placeholder="例: 已完结"/>
+        <UiField label="Trạng thái cập nhật">
+          <UiInput v-model="banner.remark" placeholder="Ví dụ: Đã hoàn thành"/>
         </UiField>
-        <UiField label="横幅海报" class="is-full" hint="Hero 背景大图, 建议横版">
+        <UiField label="Banner ngang" class="is-full" hint="Ảnh nền lớn Hero, khuyến nghị khổ ngang">
           <div class="admin-inline">
-            <UiInput v-model="banner.poster" placeholder="海报访问 URL" clearable/>
+            <UiInput v-model="banner.poster" placeholder="URL truy cập banner" clearable/>
             <UiUpload :loading="uploading === 'poster'" @file="(f) => onUpload(f, 'poster')"/>
           </div>
         </UiField>
-        <UiField label="竖版封面" class="is-full">
+        <UiField label="Ảnh bìa dọc" class="is-full">
           <div class="admin-inline">
-            <UiInput v-model="banner.picture" placeholder="封面访问 URL" clearable/>
+            <UiInput v-model="banner.picture" placeholder="URL truy cập ảnh bìa" clearable/>
             <UiUpload :loading="uploading === 'picture'" @file="(f) => onUpload(f, 'picture')"/>
           </div>
         </UiField>
-        <UiField label="上映年份">
+        <UiField label="Năm phát hành">
           <UiNumber v-model="banner.year" :min="0" :max="2100"/>
         </UiField>
-        <UiField label="排序分值" hint="-100 ~ 100, 越大越靠前">
+        <UiField label="Điểm sắp xếp" hint="-100 ~ 100, càng lớn càng ở phía trước">
           <UiNumber v-model="banner.sort" :min="-100" :max="100"/>
         </UiField>
       </div>
 
       <template #footer>
-        <UiButton @click="dialog.open = false">取消</UiButton>
-        <UiButton variant="primary" :loading="dialog.saving" @click="save">{{ dialog.isEdit ? '保存' : '确认添加' }}</UiButton>
+        <UiButton @click="dialog.open = false">Huỷ</UiButton>
+        <UiButton variant="primary" :loading="dialog.saving" @click="save">{{ dialog.isEdit ? 'Lưu' : 'Xác nhận thêm' }}</UiButton>
       </template>
     </UiDialog>
   </div>
@@ -121,14 +121,14 @@ import {
 import type { UiColumn } from '@/components/ui'
 
 const columns: UiColumn[] = [
-  { key: 'name', label: '影片', minWidth: '160px' },
-  { key: 'cName', label: '分类', align: 'center' },
-  { key: 'year', label: '年份', align: 'center' },
-  { key: 'poster', label: '横幅海报', align: 'center' },
-  { key: 'picture', label: '封面', align: 'center' },
-  { key: 'sort', label: '排序', align: 'center', sortable: true },
-  { key: 'remark', label: '连载状态', align: 'center' },
-  { key: 'actions', label: '操作', align: 'center' },
+  { key: 'name', label: 'Phim', minWidth: '160px' },
+  { key: 'cName', label: 'Danh mục', align: 'center' },
+  { key: 'year', label: 'Năm', align: 'center' },
+  { key: 'poster', label: 'Banner ngang', align: 'center' },
+  { key: 'picture', label: 'Ảnh bìa', align: 'center' },
+  { key: 'sort', label: 'Sắp xếp', align: 'center', sortable: true },
+  { key: 'remark', label: 'Trạng thái phát hành', align: 'center' },
+  { key: 'actions', label: 'Thao tác', align: 'center' },
 ]
 
 const blankBanner = () => ({ id: '', mid: 0 as number | string, name: '', cName: '', poster: '', picture: '', year: 0, remark: '', sort: 0 })
@@ -170,9 +170,9 @@ const openEdit = (row: any) => {
 
 const save = () => {
   const b = banner.value
-  if (!b.name.trim()) return toast.error('影片名称不能为空')
+  if (!b.name.trim()) return toast.error('Tên phim không được để trống')
   const mid = String(b.mid || '0').trim()
-  if (!/^\d+$/.test(mid) || BigInt(mid) > 9223372036854775807n) return toast.error('影片 ID 格式无效')
+  if (!/^\d+$/.test(mid) || BigInt(mid) > 9223372036854775807n) return toast.error('Định dạng ID phim không hợp lệ')
   const payload = { ...b, mid }
   const url = dialog.isEdit ? '/manage/banner/update' : '/manage/banner/add'
   dialog.saving = true
@@ -185,7 +185,7 @@ const save = () => {
 }
 
 const delBanner = async (row: any) => {
-  if (!(await confirm({ title: '删除海报', message: `确认删除「${row.name}」的海报?`, danger: true, confirmText: '删除' }))) return
+  if (!(await confirm({ title: 'Xoá banner', message: `Xác nhận xoá banner của “${row.name}”?`, danger: true, confirmText: 'Xoá' }))) return
   ApiGet('/manage/banner/del', { id: row.id }).then((resp: any) => {
     if (toast.result(resp)) getBanners()
   })
@@ -240,7 +240,7 @@ const applyFilm = () => {
     year: parseInt(f.year) || 0,
     remark: f.remarks,
   })
-  toast.success('已带入影片信息, 保存后生效')
+  toast.success('Đã đưa thông tin phim vào, lưu lại để có hiệu lực')
 }
 
 onMounted(getBanners)

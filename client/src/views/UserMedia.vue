@@ -2,32 +2,32 @@
   <section class="media">
     <header class="media__head">
       <div>
-        <h2 class="media__title">{{ isHistory ? '观看记录' : '我的收藏' }}</h2>
-        <p class="media__desc">{{ isHistory ? '接着上次的进度继续观看。' : '收藏的影片都在这里。' }}</p>
+        <h2 class="media__title">{{ isHistory ? 'Lịch sử xem' : 'Yêu thích của tôi' }}</h2>
+        <p class="media__desc">{{ isHistory ? 'Tiếp tục xem từ tiến trình lần trước.' : 'Tất cả phim yêu thích của bạn đều ở đây.' }}</p>
       </div>
-      <button v-if="isHistory && items.length" class="btn btn-ghost btn-sm" type="button" @click="clearAll">清空记录</button>
+      <button v-if="isHistory && items.length" class="btn btn-ghost btn-sm" type="button" @click="clearAll">Xoá toàn bộ lịch sử</button>
     </header>
 
-    <div v-if="loading" class="media__state">正在加载…</div>
-    <div v-else-if="failed" class="media__state">加载失败 <button class="text-button" type="button" @click="load(1)">重试</button></div>
-    <EmptyState v-else-if="!items.length" :text="isHistory ? '还没有观看记录' : '还没有收藏影片'">
-      <RouterLink class="btn btn-primary btn-sm" to="/">去发现影片</RouterLink>
+    <div v-if="loading" class="media__state">Đang tải…</div>
+    <div v-else-if="failed" class="media__state">Tải thất bại <button class="text-button" type="button" @click="load(1)">Thử lại</button></div>
+    <EmptyState v-else-if="!items.length" :text="isHistory ? 'Chưa có lịch sử xem' : 'Chưa có phim yêu thích nào'">
+      <RouterLink class="btn btn-primary btn-sm" to="/">Khám phá phim</RouterLink>
     </EmptyState>
     <div v-else class="media__grid">
       <article v-for="entry in items" :key="String(entry.mid)" class="media-card">
         <RouterLink class="media-card__poster" :to="detailLocation(entry)">
-          <img v-if="movie(entry)?.picture" :src="movie(entry).picture" :alt="movie(entry)?.name || '影片海报'" loading="lazy" @error="hideImage"/>
-          <span v-else class="media-card__fallback">{{ (movie(entry)?.name || '影').slice(0, 1) }}</span>
+          <img v-if="movie(entry)?.picture" :src="movie(entry).picture" :alt="movie(entry)?.name || 'Áp phích phim'" loading="lazy" @error="hideImage"/>
+          <span v-else class="media-card__fallback">{{ (movie(entry)?.name || 'P').slice(0, 1) }}</span>
           <span v-if="isHistory && entry.duration > 0" class="media-card__progress"><i :style="{ width: `${progress(entry)}%` }"/></span>
         </RouterLink>
         <div class="media-card__info">
-          <RouterLink class="media-card__title line-1" :to="detailLocation(entry)">{{ movie(entry)?.name || `影片 ${entry.mid}` }}</RouterLink>
-          <p v-if="isHistory" class="media-card__meta">{{ entry.episode || '继续观看' }}<span v-if="entry.duration"> · {{ mediaTime(entry.progress) }} / {{ mediaTime(entry.duration) }}</span></p>
-          <p v-else class="media-card__meta">收藏于 {{ mediaDate(entry.createdAt) }}</p>
+          <RouterLink class="media-card__title line-1" :to="detailLocation(entry)">{{ movie(entry)?.name || `Phim ${entry.mid}` }}</RouterLink>
+          <p v-if="isHistory" class="media-card__meta">{{ entry.episode || 'Xem tiếp' }}<span v-if="entry.duration"> · {{ mediaTime(entry.progress) }} / {{ mediaTime(entry.duration) }}</span></p>
+          <p v-else class="media-card__meta">Đã yêu thích lúc {{ mediaDate(entry.createdAt) }}</p>
           <div class="media-card__actions">
-            <RouterLink v-if="isHistory" class="btn btn-primary btn-sm" :to="playLocation(entry)">继续播放</RouterLink>
-            <button v-else class="btn btn-ghost btn-sm" type="button" :disabled="busy === String(entry.mid)" @click="removeFavorite(entry)">{{ busy === String(entry.mid) ? '处理中…' : '取消收藏' }}</button>
-            <button v-if="isHistory" class="text-button" type="button" @click="removeHistory(entry)">删除</button>
+            <RouterLink v-if="isHistory" class="btn btn-primary btn-sm" :to="playLocation(entry)">Tiếp tục phát</RouterLink>
+            <button v-else class="btn btn-ghost btn-sm" type="button" :disabled="busy === String(entry.mid)" @click="removeFavorite(entry)">{{ busy === String(entry.mid) ? 'Đang xử lý…' : 'Bỏ yêu thích' }}</button>
+            <button v-if="isHistory" class="text-button" type="button" @click="removeHistory(entry)">Xoá</button>
           </div>
         </div>
       </article>
@@ -66,16 +66,16 @@ const load = async (page = 1) => {
   finally { if (seq === loadSeq) loading.value = false }
 }
 const removeHistory = async (entry: HistoryEntry) => {
-  if (!await confirm({ title: '删除记录', message: '确定删除这条观看记录吗？', danger: true })) return
-  try { await mediaApi.deleteHistory(entry.mid); toast.success('记录已删除'); await load(paging.value.current) } catch { /* API layer reports failure */ }
+  if (!await confirm({ title: 'Xoá bản ghi', message: 'Bạn có chắc muốn xoá bản ghi xem này không?', danger: true })) return
+  try { await mediaApi.deleteHistory(entry.mid); toast.success('Đã xoá bản ghi'); await load(paging.value.current) } catch { /* API layer reports failure */ }
 }
 const clearAll = async () => {
-  if (!await confirm({ title: '清空记录', message: '确定清空全部观看记录吗？此操作不可恢复。', danger: true })) return
-  try { await mediaApi.clearHistory(); toast.success('观看记录已清空'); await load(1) } catch { /* API layer reports failure */ }
+  if (!await confirm({ title: 'Xoá toàn bộ lịch sử', message: 'Bạn có chắc muốn xoá toàn bộ lịch sử xem không? Thao tác này không thể hoàn tác.', danger: true })) return
+  try { await mediaApi.clearHistory(); toast.success('Đã xoá toàn bộ lịch sử xem'); await load(1) } catch { /* API layer reports failure */ }
 }
 const removeFavorite = async (entry: FavoriteEntry) => {
   busy.value = String(entry.mid)
-  try { await mediaApi.favorite(entry.mid, false); toast.success('已取消收藏'); await load(paging.value.current) } catch { /* API layer reports failure */ } finally { busy.value = '' }
+  try { await mediaApi.favorite(entry.mid, false); toast.success('Đã bỏ yêu thích'); await load(paging.value.current) } catch { /* API layer reports failure */ } finally { busy.value = '' }
 }
 onMounted(() => load())
 watch(isHistory, () => load(1))

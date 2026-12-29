@@ -1,12 +1,12 @@
 <template>
   <div class="ui-control ui-range">
     <input class="ui-control__native" type="datetime-local" step="1" :value="toLocal(modelValue?.[0])"
-           aria-label="起始时间" @change="set(0, $event)"/>
-    <span class="ui-range__sep">至</span>
+           aria-label="Thời gian bắt đầu" @change="set(0, $event)"/>
+    <span class="ui-range__sep">đến</span>
     <input class="ui-control__native" type="datetime-local" step="1" :value="toLocal(modelValue?.[1])"
-           aria-label="终止时间" @change="set(1, $event)"/>
+           aria-label="Thời gian kết thúc" @change="set(1, $event)"/>
     <button v-if="modelValue?.[0] || modelValue?.[1]" type="button"
-            class="ui-control__affix ui-control__affix--btn" aria-label="清空" @click="emit('update:modelValue', [])">
+            class="ui-control__affix ui-control__affix--btn" aria-label="Xoá trống" @click="emit('update:modelValue', [])">
       <UiIcon name="close" :size="13"/>
     </button>
   </div>

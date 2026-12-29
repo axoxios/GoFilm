@@ -45,24 +45,24 @@ export const ADMIN_BASE = "/admin";
 
 const routes: RouteRecordRaw[] = [
     { path: "/", redirect: "/index" },
-    { path: "/index", component: Home, meta: { title: "首页" } },
-    { path: "/vod/detail", component: Detail, meta: { title: "影片详情" } },
-    { path: "/vod/play", component: Play, meta: { title: "在线播放" } },
-    { path: "/vod/type/:pid", component: Browse, meta: { title: "片库" } },
-    { path: "/search", component: Search, meta: { title: "搜索" } },
-    { path: "/rank", component: Rank, meta: { title: "热度排行榜" } },
-    { path: "/topic", component: Topic, meta: { title: "专题合集" } },
-    { path: "/topic/:id", component: TopicDetail, meta: { title: "专题详情" } },
+    { path: "/index", component: Home, meta: { title: "Trang chủ" } },
+    { path: "/vod/detail", component: Detail, meta: { title: "Chi tiết phim" } },
+    { path: "/vod/play", component: Play, meta: { title: "Phát trực tuyến" } },
+    { path: "/vod/type/:pid", component: Browse, meta: { title: "Thư viện phim" } },
+    { path: "/search", component: Search, meta: { title: "Tìm kiếm" } },
+    { path: "/rank", component: Rank, meta: { title: "Bảng xếp hạng độ phổ biến" } },
+    { path: "/topic", component: Topic, meta: { title: "Bộ sưu tập chuyên đề" } },
+    { path: "/topic/:id", component: TopicDetail, meta: { title: "Chi tiết chuyên đề" } },
     // 个人中心: 左侧导航统一收纳资料、安全、收藏与观看记录
     {
         path: "/me",
         component: UserCenter,
-        meta: { title: "个人中心", requiresAuth: true },
+        meta: { title: "Trung tâm cá nhân", requiresAuth: true },
         children: [
-            { path: "", component: UserProfile, meta: { title: "个人资料" } },
-            { path: "security", component: UserSecurity, meta: { title: "账号安全" } },
-            { path: "favorites", component: UserMedia, meta: { title: "我的收藏" } },
-            { path: "history", component: UserMedia, meta: { title: "观看记录" } },
+            { path: "", component: UserProfile, meta: { title: "Hồ sơ cá nhân" } },
+            { path: "security", component: UserSecurity, meta: { title: "Bảo mật tài khoản" } },
+            { path: "favorites", component: UserMedia, meta: { title: "Yêu thích của tôi" } },
+            { path: "history", component: UserMedia, meta: { title: "Lịch sử xem" } },
         ]
     },
     // 兼容旧地址
@@ -70,10 +70,10 @@ const routes: RouteRecordRaw[] = [
     { path: "/filmClassify", redirect: (to: any) => ({ path: `/vod/type/${to.query.Pid ?? 1}`, query: to.query }) },
     { path: "/filmClassifySearch", redirect: (to: any) => ({ path: `/vod/type/${to.query.Pid ?? 1}`, query: to.query }) },
     // 前台用户登录 / 注册
-    { path: "/login", component: Login, meta: { title: "登录", bare: true } },
-    { path: "/register", component: Login, meta: { title: "注册", bare: true } },
+    { path: "/login", component: Login, meta: { title: "Đăng nhập", bare: true } },
+    { path: "/register", component: Login, meta: { title: "Đăng ký", bare: true } },
     // 管理后台
-    { path: `${ADMIN_BASE}/login`, component: AdminLogin, meta: { title: "管理后台登录", bare: true } },
+    { path: `${ADMIN_BASE}/login`, component: AdminLogin, meta: { title: "Đăng nhập trang quản trị", bare: true } },
     { path: "/manage/:rest(.*)*", redirect: (to: any) => ({ path: `${ADMIN_BASE}/${[].concat(to.params.rest || []).join("/")}`, query: to.query }) },
     {
         path: ADMIN_BASE,
@@ -81,27 +81,27 @@ const routes: RouteRecordRaw[] = [
         redirect: `${ADMIN_BASE}/index`,
         meta: { admin: true },
         children: [
-            { path: "index", component: ManageIndex, meta: { title: "后台概览" } },
-            { path: "plan", component: Roadmap, meta: { title: "开发计划" } },
-            { path: "collect/index", component: CollectManage, meta: { title: "影视采集" } },
-            { path: "collect/record", component: FailureRecord, meta: { title: "失效记录" } },
-            { path: "system/webSite", component: SiteConfig, meta: { title: "站点配置" } },
-            { path: "system/banners", component: Banners, meta: { title: "海报管理" } },
-            { path: "system/topic", component: TopicManage, meta: { title: "专题管理" } },
-            { path: "user", component: UserManage, meta: { title: "用户管理" } },
-            { path: "comments", component: CommentManage, meta: { title: "评论管理" } },
-            { path: "tool/hits", component: ToolHits, meta: { title: "批量热度" } },
-            { path: "cron/index", component: CronManage, meta: { title: "定时任务" } },
-            { path: "file/upload", component: FileUpload, meta: { title: "文件管理" } },
-            { path: "film", component: Film, meta: { title: "影视信息" } },
-            { path: "film/class", component: FilmClass, meta: { title: "影视分类" } },
-            { path: "film/add", component: FilmAdd, meta: { title: "添加影片" } },
-            { path: "film/edit/:mid", component: FilmAdd, meta: { title: "编辑影片" } },
-            { path: "film/detail", component: ManageIndex, meta: { title: "后台概览" } },
-            { path: "file/gallery", component: FileUpload, meta: { title: "文件管理" } },
+            { path: "index", component: ManageIndex, meta: { title: "Tổng quan quản trị" } },
+            { path: "plan", component: Roadmap, meta: { title: "Kế hoạch phát triển" } },
+            { path: "collect/index", component: CollectManage, meta: { title: "Thu thập phim" } },
+            { path: "collect/record", component: FailureRecord, meta: { title: "Bản ghi thất bại" } },
+            { path: "system/webSite", component: SiteConfig, meta: { title: "Cấu hình trang" } },
+            { path: "system/banners", component: Banners, meta: { title: "Quản lý banner" } },
+            { path: "system/topic", component: TopicManage, meta: { title: "Quản lý chuyên đề" } },
+            { path: "user", component: UserManage, meta: { title: "Quản lý người dùng" } },
+            { path: "comments", component: CommentManage, meta: { title: "Quản lý bình luận" } },
+            { path: "tool/hits", component: ToolHits, meta: { title: "Điều chỉnh độ phổ biến hàng loạt" } },
+            { path: "cron/index", component: CronManage, meta: { title: "Tác vụ định kỳ" } },
+            { path: "file/upload", component: FileUpload, meta: { title: "Quản lý tệp" } },
+            { path: "film", component: Film, meta: { title: "Thông tin phim" } },
+            { path: "film/class", component: FilmClass, meta: { title: "Danh mục phim" } },
+            { path: "film/add", component: FilmAdd, meta: { title: "Thêm phim" } },
+            { path: "film/edit/:mid", component: FilmAdd, meta: { title: "Chỉnh sửa phim" } },
+            { path: "film/detail", component: ManageIndex, meta: { title: "Tổng quan quản trị" } },
+            { path: "file/gallery", component: FileUpload, meta: { title: "Quản lý tệp" } },
         ]
     },
-    { path: `/:pathMatch(.*)*`, component: NotFound, meta: { title: "页面未找到" } },
+    { path: `/:pathMatch(.*)*`, component: NotFound, meta: { title: "Không tìm thấy trang" } },
 ];
 
 const router = createRouter({
@@ -133,7 +133,7 @@ router.afterEach((to, from, failure) => {
     if (failure) return;
     if (to.path === "/search") {
         const keyword = String(to.query.search ?? "").trim();
-        setPageTitle(keyword ? `搜索「${keyword}」` : "搜索");
+        setPageTitle(keyword ? `Tìm kiếm “${keyword}”` : "Tìm kiếm");
     } else if (to.path !== from.path || String(to.query.id ?? "") !== String(from.query.id ?? "")) {
         setPageTitle(String(to.meta.title ?? ""));
     }

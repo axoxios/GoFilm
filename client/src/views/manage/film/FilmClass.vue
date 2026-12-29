@@ -1,57 +1,57 @@
 <template>
   <div class="page">
-    <UiPageHead eyebrow="Categories" title="影视分类" desc="一级分类控制前台导航是否展示, 二级分类可单独屏蔽">
-      <UiButton icon="layers" @click="toggleAll">{{ allOpen ? '全部收起' : '全部展开' }}</UiButton>
-      <UiButton variant="danger" icon="refresh" @click="resetFilmClass">重置分类信息</UiButton>
+    <UiPageHead eyebrow="Danh mục" title="Danh mục phim" desc="Danh mục cấp một quyết định việc hiển thị trên điều hướng trang người dùng, danh mục cấp hai có thể chặn riêng">
+      <UiButton icon="layers" @click="toggleAll">{{ allOpen ? 'Thu gọn tất cả' : 'Mở rộng tất cả' }}</UiButton>
+      <UiButton variant="danger" icon="refresh" @click="resetFilmClass">Đặt lại thông tin danh mục</UiButton>
     </UiPageHead>
 
-    <UiTable :columns="columns" :data="rows" row-key="id" :loading="loading" empty-text="暂无分类, 请先执行采集">
+    <UiTable :columns="columns" :data="rows" row-key="id" :loading="loading" empty-text="Chưa có danh mục, vui lòng thực thi thu thập trước">
       <template #cell-name="{ row }">
         <span class="cls-name" :class="{ 'is-child': row.pid != 0 }">
           <button v-if="row.pid == 0 && row.children?.length" type="button" class="cls-toggle"
-                  :class="{ 'is-open': expanded.has(row.id) }" :aria-label="expanded.has(row.id) ? '收起' : '展开'"
+                  :class="{ 'is-open': expanded.has(row.id) }" :aria-label="expanded.has(row.id) ? 'Thu gọn' : 'Mở rộng'"
                   @click="toggle(row.id)">
             <UiIcon name="chevron-right" :size="14"/>
           </button>
           <span v-else-if="row.pid == 0" class="cls-toggle"/>
           <UiTag :type="row.pid == 0 ? 'accent' : 'default'">{{ row.name }}</UiTag>
-          <span v-if="row.pid == 0 && row.children?.length" class="subtle cls-count">{{ row.children.length }} 个子类</span>
+          <span v-if="row.pid == 0 && row.children?.length" class="subtle cls-count">{{ row.children.length }} danh mục con</span>
         </span>
       </template>
       <template #cell-level="{ row }">
-        {{ row.pid == 0 ? '一级分类' : '二级分类' }}
+        {{ row.pid == 0 ? 'Danh mục cấp một' : 'Danh mục cấp hai' }}
       </template>
       <template #cell-show="{ row }">
-        <UiSwitch v-if="row.pid == 0" v-model="row.show" active-text="展示" inactive-text="隐藏"
+        <UiSwitch v-if="row.pid == 0" v-model="row.show" active-text="Hiển thị" inactive-text="Ẩn"
                   @change="changeClassState(row)"/>
-        <UiSwitch v-else v-model="row.show" active-text="正常" inactive-text="屏蔽" @change="changeClassState(row)"/>
+        <UiSwitch v-else v-model="row.show" active-text="Bình thường" inactive-text="Chặn" @change="changeClassState(row)"/>
       </template>
       <template #cell-actions="{ row }">
         <span class="admin-actions">
-          <UiButton circle size="sm" icon="edit" title="编辑" @click="openEdit(row.id)"/>
-          <UiButton circle size="sm" variant="danger" icon="delete" title="删除" @click="delClass(row)"/>
+          <UiButton circle size="sm" icon="edit" title="Chỉnh sửa" @click="openEdit(row.id)"/>
+          <UiButton circle size="sm" variant="danger" icon="delete" title="Xoá" @click="delClass(row)"/>
         </span>
       </template>
     </UiTable>
 
-    <UiDialog v-model="editOpen" title="更新分类信息" width="480px">
-      <UiField label="分类名称">
-        <UiInput v-model="editForm.name" placeholder="分类名称, 用于首页导航展示"/>
+    <UiDialog v-model="editOpen" title="Cập nhật thông tin danh mục" width="480px">
+      <UiField label="Tên danh mục">
+        <UiInput v-model="editForm.name" placeholder="Tên danh mục, dùng để hiển thị trên điều hướng trang chủ"/>
       </UiField>
-      <UiField label="分类层级">
-        <UiTag :type="editForm.pid == 0 ? 'accent' : 'default'">{{ editForm.pid == 0 ? '一级分类' : '二级分类' }}</UiTag>
+      <UiField label="Cấp danh mục">
+        <UiTag :type="editForm.pid == 0 ? 'accent' : 'default'">{{ editForm.pid == 0 ? 'Danh mục cấp một' : 'Danh mục cấp hai' }}</UiTag>
       </UiField>
-      <UiField label="是否展示">
-        <UiSwitch v-model="editForm.show" active-text="展示" inactive-text="隐藏"/>
+      <UiField label="Có hiển thị hay không">
+        <UiSwitch v-model="editForm.show" active-text="Hiển thị" inactive-text="Ẩn"/>
       </UiField>
-      <UiField v-if="editForm.children?.length" label="拓展分类">
+      <UiField v-if="editForm.children?.length" label="Danh mục mở rộng">
         <div class="cls-subs">
           <UiTag v-for="c in editForm.children" :key="c.id">{{ c.name }}</UiTag>
         </div>
       </UiField>
       <template #footer>
-        <UiButton @click="editOpen = false">取消</UiButton>
-        <UiButton variant="primary" @click="updateClass">保存</UiButton>
+        <UiButton @click="editOpen = false">Huỷ</UiButton>
+        <UiButton variant="primary" @click="updateClass">Lưu</UiButton>
       </template>
     </UiDialog>
   </div>
@@ -66,10 +66,10 @@ import { UiButton, UiDialog, UiField, UiIcon, UiInput, UiPageHead, UiSwitch, UiT
 import type { UiColumn } from '@/components/ui'
 
 const columns: UiColumn[] = [
-  { key: 'name', label: '分类名称', minWidth: '220px' },
-  { key: 'level', label: '层级', align: 'center' },
-  { key: 'show', label: '是否展示', align: 'center' },
-  { key: 'actions', label: '操作', align: 'center' },
+  { key: 'name', label: 'Tên danh mục', minWidth: '220px' },
+  { key: 'level', label: 'Cấp', align: 'center' },
+  { key: 'show', label: 'Có hiển thị hay không', align: 'center' },
+  { key: 'actions', label: 'Thao tác', align: 'center' },
 ]
 
 const loading = ref(false)
@@ -118,7 +118,7 @@ const openEdit = (id: number) => {
 
 const updateClass = () => {
   const { id, name, show } = editForm.value
-  if (!String(name).trim()) return toast.error('分类名称不能为空')
+  if (!String(name).trim()) return toast.error('Tên danh mục không được để trống')
   ApiPost('/manage/film/class/update', { id, name, show }).then((resp: any) => {
     if (toast.result(resp)) {
       editOpen.value = false
@@ -135,15 +135,15 @@ const changeClassState = (row: any) => {
 }
 
 const delClass = async (row: any) => {
-  const extra = row.children?.length ? `(其下还有 ${row.children.length} 个子类)` : ''
-  if (!(await confirm({ title: '删除分类', message: `确认删除分类「${row.name}」${extra}?`, danger: true, confirmText: '删除' }))) return
+  const extra = row.children?.length ? `(bên dưới còn ${row.children.length} danh mục con)` : ''
+  if (!(await confirm({ title: 'Xoá danh mục', message: `Xác nhận xoá danh mục “${row.name}”${extra}?`, danger: true, confirmText: 'Xoá' }))) return
   ApiGet('/manage/film/class/del', { id: row.id }).then((resp: any) => {
     if (toast.result(resp)) getFilmClassTree()
   })
 }
 
 const resetFilmClass = async () => {
-  if (!(await confirm({ title: '重置分类信息', message: '将从已启用的采集主站重新拉取分类, 覆盖当前分类(含名称与展示设置), 是否继续?', danger: true, confirmText: '重置' }))) return
+  if (!(await confirm({ title: 'Đặt lại thông tin danh mục', message: 'Sẽ lấy lại danh mục từ trang thu thập chính đã bật, ghi đè danh mục hiện tại (bao gồm tên và cài đặt hiển thị), có tiếp tục không?', danger: true, confirmText: 'Đặt lại' }))) return
   // 后端异步采集分类, 稍后再刷新列表
   ApiGet('/manage/spider/class/cover').then((resp: any) => {
     if (toast.result(resp)) setTimeout(getFilmClassTree, 3000)

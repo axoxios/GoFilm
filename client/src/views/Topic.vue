@@ -2,8 +2,8 @@
   <div class="topic">
     <div class="shell topic__inner">
       <header class="topic__head">
-        <span class="eyebrow">Collections</span>
-        <h1 class="display-md">专题合集</h1>
+        <span class="eyebrow">Chuyên đề</span>
+        <h1 class="display-md">Bộ sưu tập chuyên đề</h1>
       </header>
 
       <div v-if="list.length" class="topic__grid">
@@ -11,10 +11,10 @@
           <img v-if="t.cover" :src="t.cover" :alt="t.name" loading="lazy"/>
           <span class="tile__mask"/>
           <span class="tile__label serif">{{ t.name }}</span>
-          <span class="tile__count">{{ t.total }} 部影片</span>
+          <span class="tile__count">{{ t.total }} phim</span>
         </RouterLink>
       </div>
-      <EmptyState v-else text="暂无专题合集, 可在管理后台添加"/>
+      <EmptyState v-else text="Chưa có bộ sưu tập chuyên đề, bạn có thể thêm trong trang quản trị"/>
     </div>
   </div>
 </template>

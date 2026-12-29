@@ -1,35 +1,35 @@
 <template>
-  <div v-if="loaded && !detail.mid" class="shell section"><EmptyState text="影片不存在或已被移除"><RouterLink class="btn btn-primary" to="/">回到首页</RouterLink></EmptyState></div>
+  <div v-if="loaded && !detail.mid" class="shell section"><EmptyState text="Phim không tồn tại hoặc đã bị gỡ bỏ"><RouterLink class="btn btn-primary" to="/">Về trang chủ</RouterLink></EmptyState></div>
   <div v-else-if="loaded" class="detail">
     <div class="detail__backdrop" aria-hidden="true"><img v-if="detail.picture" :src="detail.picture" alt=""/></div>
     <div class="shell detail__inner">
-      <nav class="detail__breadcrumb" aria-label="当前位置"><RouterLink to="/">首页</RouterLink><span>/</span><RouterLink :to="`/vod/type/${detail.pid || 1}`">{{ detail.cName || '片库' }}</RouterLink><span>/</span><span>{{ detail.name }}</span></nav>
+      <nav class="detail__breadcrumb" aria-label="Vị trí hiện tại"><RouterLink to="/">Trang chủ</RouterLink><span>/</span><RouterLink :to="`/vod/type/${detail.pid || 1}`">{{ detail.cName || 'Thư viện phim' }}</RouterLink><span>/</span><span>{{ detail.name }}</span></nav>
       <div class="detail__head">
         <div class="detail__poster"><img v-if="detail.picture" :src="detail.picture" :alt="detail.name" @error="onImgError"/><div v-else class="detail__poster-fallback">{{ (detail.name || '?').slice(0, 1) }}</div></div>
         <div class="detail__intro">
           <span v-if="detail.remarks" class="detail__status">{{ detail.remarks }}</span>
           <h1 class="detail__title">{{ detail.name }}</h1>
           <p v-if="aliasLine" class="detail__alias">{{ aliasLine }}</p>
-          <div class="detail__meta"><span v-if="detail.year">{{ detail.year }}</span><span v-if="detail.area">{{ detail.area }}</span><span v-if="detail.language">{{ detail.language }}</span><span v-if="detail.hits != null">{{ detail.hits }} 次播放</span></div>
+          <div class="detail__meta"><span v-if="detail.year">{{ detail.year }}</span><span v-if="detail.area">{{ detail.area }}</span><span v-if="detail.language">{{ detail.language }}</span><span v-if="detail.hits != null">{{ detail.hits }} lượt xem</span></div>
           <div class="detail__chips"><RouterLink v-for="tag in classTags" :key="tag" class="detail__status" :to="{ path: `/vod/type/${detail.pid || 1}`, query: { Category: String(detail.cid) } }">{{ tag }}</RouterLink></div>
           <div class="detail__actions">
-            <RouterLink class="btn btn-primary detail__watch" :to="{ path: '/vod/play', query: { id: String(detail.mid), sid: sources[0]?.id ?? 0, ep: 0 } }">立即播放 <span class="orb">▶</span></RouterLink>
-            <RouterLink v-if="historyEntry" class="btn btn-ghost" :to="historyLocation">继续观看 <span v-if="historyEntry.episode">{{ historyEntry.episode }}</span></RouterLink>
-            <button class="btn btn-ghost" type="button" :aria-pressed="favorite" @click="toggleFavorite"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path :fill="favorite ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.6" d="M6 3h12v18l-6-4-6 4z"/></svg>{{ favorite ? '已收藏' : '收藏' }}</button>
+            <RouterLink class="btn btn-primary detail__watch" :to="{ path: '/vod/play', query: { id: String(detail.mid), sid: sources[0]?.id ?? 0, ep: 0 } }">Phát ngay <span class="orb">▶</span></RouterLink>
+            <RouterLink v-if="historyEntry" class="btn btn-ghost" :to="historyLocation">Xem tiếp <span v-if="historyEntry.episode">{{ historyEntry.episode }}</span></RouterLink>
+            <button class="btn btn-ghost" type="button" :aria-pressed="favorite" @click="toggleFavorite"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path :fill="favorite ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.6" d="M6 3h12v18l-6-4-6 4z"/></svg>{{ favorite ? 'Đã yêu thích' : 'Yêu thích' }}</button>
             <ShareButton v-if="detail.mid" :url="shareLink" :title="detail.name"/>
           </div>
-          <div v-if="description" class="detail__summary"><p class="detail__desc" :class="{ 'is-open': expanded }">{{ description }}</p><button class="detail__more" type="button" :aria-expanded="expanded" @click="expanded = !expanded">{{ expanded ? '收起简介' : '展开全部' }}</button></div>
+          <div v-if="description" class="detail__summary"><p class="detail__desc" :class="{ 'is-open': expanded }">{{ description }}</p><button class="detail__more" type="button" :aria-expanded="expanded" @click="expanded = !expanded">{{ expanded ? 'Thu gọn giới thiệu' : 'Mở rộng toàn bộ' }}</button></div>
           <dl v-if="hasFacts" class="detail__facts">
-            <div v-if="detail.director"><dt>导演</dt><dd>{{ people(detail.director) }}</dd></div>
-            <div v-if="detail.actor"><dt>主演</dt><dd>{{ people(detail.actor) }}</dd></div>
-            <div v-if="detail.releaseDate && String(detail.releaseDate) !== String(detail.year)"><dt>首播</dt><dd>{{ detail.releaseDate }}</dd></div>
-            <div v-if="detail.updateTime"><dt>更新</dt><dd>{{ detail.updateTime }}</dd></div>
-            <div v-if="Number(detail.dbScore) > 0"><dt>评分</dt><dd>{{ detail.dbScore }}</dd></div>
+            <div v-if="detail.director"><dt>Đạo diễn</dt><dd>{{ people(detail.director) }}</dd></div>
+            <div v-if="detail.actor"><dt>Diễn viên chính</dt><dd>{{ people(detail.actor) }}</dd></div>
+            <div v-if="detail.releaseDate && String(detail.releaseDate) !== String(detail.year)"><dt>Phát sóng lần đầu</dt><dd>{{ detail.releaseDate }}</dd></div>
+            <div v-if="detail.updateTime"><dt>Cập nhật</dt><dd>{{ detail.updateTime }}</dd></div>
+            <div v-if="Number(detail.dbScore) > 0"><dt>Điểm đánh giá</dt><dd>{{ detail.dbScore }}</dd></div>
           </dl>
         </div>
       </div>
-      <section class="episodes section"><div class="episodes__head"><h2 class="display-md">选集播放</h2></div><EpisodePicker :sources="sources" :active-source="activeSource" :mid="detail.mid" @source="activeSource = $event"/></section>
-      <section v-if="relate.length" class="section"><SectionHeader title="猜你喜欢" :to="`/vod/type/${detail.pid || 1}`"/><PosterRail :list="relate"/></section>
+      <section class="episodes section"><div class="episodes__head"><h2 class="display-md">Chọn tập để xem</h2></div><EpisodePicker :sources="sources" :active-source="activeSource" :mid="detail.mid" @source="activeSource = $event"/></section>
+      <section v-if="relate.length" class="section"><SectionHeader title="Có thể bạn sẽ thích" :to="`/vod/type/${detail.pid || 1}`"/><PosterRail :list="relate"/></section>
       <FilmComments v-if="detail.mid" :mid="detail.mid" :episode="0"/>
     </div>
   </div>
@@ -69,8 +69,8 @@ const hasFacts = computed(() => { const d = detail.value; return Boolean(d.direc
 const classTags = computed(() => [...new Set([...String(detail.value.classTag || '').split(/[,/、|]/).map(s => s.trim()).filter(Boolean), detail.value.cName].filter(Boolean))])
 const onImgError = (event: Event) => { (event.target as HTMLImageElement).style.opacity = '0' }
 const toggleFavorite = async () => {
-  if (!getToken()) { toast.info('登录后即可收藏'); return }
-  try { const result = await mediaApi.favorite(detail.value.mid, !favorite.value); favorite.value = result.favorite; toast.success(favorite.value ? '已加入收藏' : '已取消收藏') } catch { /* 请求层提示错误 */ }
+  if (!getToken()) { toast.info('Đăng nhập để thêm vào yêu thích'); return }
+  try { const result = await mediaApi.favorite(detail.value.mid, !favorite.value); favorite.value = result.favorite; toast.success(favorite.value ? 'Đã thêm vào yêu thích' : 'Đã bỏ yêu thích') } catch { /* 请求层提示错误 */ }
 }
 let loadSequence = 0
 const load = async (id: string) => {

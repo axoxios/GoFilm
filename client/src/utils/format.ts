@@ -1,15 +1,19 @@
 const fmt = {
-    dateFormat(dateStamp: number, format: string = 'YYYY-mm-dd HH:MM:SS') {
-        // 根据时间戳生成当前时间, 单位 毫秒
-        let date = new Date(dateStamp)
+    dateFormat(dateStamp: number, format: string = 'dd/mm/YYYY HH:MM:SS') {
+        // Hiển thị theo giờ Việt Nam (Asia/Ho_Chi_Minh), dateStamp tính bằng mili giây
+        const parts = new Intl.DateTimeFormat('vi-VN', {
+            timeZone: 'Asia/Ho_Chi_Minh', hourCycle: 'h23',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit'
+        }).formatToParts(new Date(dateStamp))
+        const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
         const opt = {
-            "Y+": date.getFullYear().toString(),        // 年
-            "m+": (date.getMonth() + 1).toString(),     // 月
-            "d+": date.getDate().toString(),            // 日
-            "H+": date.getHours().toString(),           // 时
-            "M+": date.getMinutes().toString(),         // 分
-            "S+": date.getSeconds().toString()          // 秒
-            // 有其他格式化字符需求可以继续添加，必须转化成字符串
+            "Y+": part('year'),    // Năm
+            "m+": part('month'),   // Tháng
+            "d+": part('day'),     // Ngày
+            "H+": part('hour'),    // Giờ
+            "M+": part('minute'),  // Phút
+            "S+": part('second')   // Giây
         };
         for (let k in opt) {
             // 正则匹配对应的 opt key

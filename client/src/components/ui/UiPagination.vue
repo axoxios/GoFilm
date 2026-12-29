@@ -1,9 +1,9 @@
 <template>
   <div v-if="!(hideOnSinglePage && pageCount <= 1 && !pageSizes)" class="ui-pager">
-    <span v-if="total !== undefined" class="ui-pager__total">共 {{ total }} 条</span>
+    <span v-if="total !== undefined" class="ui-pager__total">Tổng {{ total }} mục</span>
 
     <div class="ui-pager__pages">
-      <button type="button" class="ui-pager__btn" :disabled="current <= 1" aria-label="上一页" @click="go(current - 1)">
+      <button type="button" class="ui-pager__btn" :disabled="current <= 1" aria-label="Trang trước" @click="go(current - 1)">
         <UiIcon name="chevron-left" :size="14"/>
       </button>
       <template v-for="(p, i) in pages" :key="i">
@@ -11,7 +11,7 @@
         <button v-else type="button" class="ui-pager__btn" :class="{ 'is-active': p === current }"
                 :aria-current="p === current ? 'page' : undefined" @click="go(Number(p))">{{ p }}</button>
       </template>
-      <button type="button" class="ui-pager__btn" :disabled="current >= pageCount" aria-label="下一页"
+      <button type="button" class="ui-pager__btn" :disabled="current >= pageCount" aria-label="Trang sau"
               @click="go(current + 1)">
         <UiIcon name="chevron-right" :size="14"/>
       </button>
@@ -22,9 +22,9 @@
     </div>
 
     <label v-if="jumper && pageCount > 1" class="ui-pager__jump">
-      前往
+      Đến trang
       <input class="ui-pager__jump-input" inputmode="numeric" :value="current" @change="jump"/>
-      页
+      trang
     </label>
   </div>
 </template>
@@ -60,7 +60,7 @@ const pageCount = computed(() => {
   return 1
 })
 
-const sizeOptions = computed(() => (props.pageSizes || []).map((n) => ({ label: `${n} 条/页`, value: n })))
+const sizeOptions = computed(() => (props.pageSizes || []).map((n) => ({ label: `${n} mục/trang`, value: n })))
 
 const pages = computed<(number | string)[]>(() => {
   const total = pageCount.value

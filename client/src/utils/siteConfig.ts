@@ -35,7 +35,7 @@ function sharedRequest<T>(fetchData: () => Promise<T>, fallback: () => T) {
 
 const config = sharedRequest<SiteConfig>(async () => {
   const resp: any = await ApiGet('/config/basic')
-  if (resp?.code !== 0 || !resp.data) throw new Error('站点配置加载失败')
+  if (resp?.code !== 0 || !resp.data) throw new Error('Tải cấu hình trang thất bại')
   return resp.data
 }, () => ({}))
 
@@ -44,6 +44,6 @@ export const refreshSiteConfig = config.reset
 
 export const loadNavCategories = sharedRequest<any[]>(async () => {
   const resp: any = await ApiGet('/navCategory')
-  if (resp?.code !== 0 || !Array.isArray(resp.data)) throw new Error('导航加载失败')
+  if (resp?.code !== 0 || !Array.isArray(resp.data)) throw new Error('Tải điều hướng thất bại')
   return resp.data
 }, () => []).load

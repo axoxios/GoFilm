@@ -55,8 +55,8 @@ const toast = {
     // 统一处理后端 {code, msg} 响应: code=0 提示成功, 否则提示失败; 返回是否成功
     result: (resp: any, okMsg?: string) => {
         const ok = resp?.code === 0
-        if (ok) show(okMsg || resp?.msg || '操作成功', 'success')
-        else show(resp?.msg || '操作失败', 'error')
+        if (ok) show(okMsg || resp?.msg || 'Thao tác thành công', 'success')
+        else show(resp?.msg || 'Thao tác thất bại', 'error')
         return ok
     },
 }

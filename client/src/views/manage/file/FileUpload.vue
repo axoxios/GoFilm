@@ -1,26 +1,26 @@
 <template>
   <div class="page">
-    <UiPageHead eyebrow="Gallery" title="文件管理" :desc="`已上传图片 ${page.total} 张, 支持拖拽或批量上传`"/>
+    <UiPageHead eyebrow="Thư viện" title="Quản lý tệp" :desc="`Đã tải lên ${page.total} hình ảnh, hỗ trợ kéo thả hoặc tải lên hàng loạt`"/>
 
     <div class="wall">
       <UiUpload class="wall__add" drop multiple @file="onFile">
         <div class="drop-zone">
           <span v-if="pendingCount" class="ui-btn__spin"/>
           <UiIcon v-else name="plus" :size="26"/>
-          <span>{{ pendingCount ? `上传中 ${pendingCount}` : '上传图片' }}</span>
+          <span>{{ pendingCount ? `Đang tải lên ${pendingCount}` : 'Tải hình ảnh lên' }}</span>
         </div>
       </UiUpload>
 
       <figure v-for="(file, i) in photoWall" :key="file.ID" class="wall__item">
         <img :src="file.link" alt="" loading="lazy"/>
         <figcaption class="wall__actions">
-          <button type="button" class="wall__btn" title="预览" aria-label="预览" @click="preview(i)">
+          <button type="button" class="wall__btn" title="Xem trước" aria-label="Xem trước" @click="preview(i)">
             <UiIcon name="zoom" :size="18"/>
           </button>
-          <button type="button" class="wall__btn" title="复制链接" aria-label="复制链接" @click="copyLink(file.link)">
+          <button type="button" class="wall__btn" title="Sao chép liên kết" aria-label="Sao chép liên kết" @click="copyLink(file.link)">
             <UiIcon name="link" :size="18"/>
           </button>
-          <button type="button" class="wall__btn wall__btn--danger" title="删除" aria-label="删除" @click="delImage(file)">
+          <button type="button" class="wall__btn wall__btn--danger" title="Xoá" aria-label="Xoá" @click="delImage(file)">
             <UiIcon name="delete" :size="18"/>
           </button>
         </figcaption>
@@ -68,7 +68,7 @@ const onFile = async (file: File) => {
 }
 
 const delImage = async (file: any) => {
-  if (!(await confirm({ title: '删除图片', message: '删除后引用该图片的位置将无法显示, 是否继续?', danger: true, confirmText: '删除' }))) return
+  if (!(await confirm({ title: 'Xoá hình ảnh', message: 'Sau khi xoá, những vị trí đang dùng hình ảnh này sẽ không hiển thị được nữa, có tiếp tục không?', danger: true, confirmText: 'Xoá' }))) return
   ApiGet('/manage/file/del', { id: file.ID }).then((resp: any) => {
     if (toast.result(resp)) getPhotoPage()
   })
@@ -79,7 +79,7 @@ const preview = (index: number) => Preview(photoWall.value.map((item) => item.li
 const copyLink = (link: string) => {
   const url = new URL(link, window.location.origin).href
   if (!navigator.clipboard) return toast.info(url, 5000)
-  navigator.clipboard.writeText(url).then(() => toast.success('图片链接已复制')).catch(() => toast.info(url, 5000))
+  navigator.clipboard.writeText(url).then(() => toast.success('Đã sao chép liên kết hình ảnh')).catch(() => toast.info(url, 5000))
 }
 
 onMounted(getPhotoPage)

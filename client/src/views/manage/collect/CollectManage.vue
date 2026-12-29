@@ -1,26 +1,26 @@
 <template>
   <div class="page">
-    <UiPageHead title="影视采集">
-      <UiButton variant="primary" icon="plus" @click="openAdd">添加采集站</UiButton>
-      <UiButton icon="send" @click="openBatch">一键采集</UiButton>
+    <UiPageHead title="Thu thập phim">
+      <UiButton variant="primary" icon="plus" @click="openAdd">Thêm trang thu thập</UiButton>
+      <UiButton icon="send" @click="openBatch">Thu thập một chạm</UiButton>
     </UiPageHead>
 
     <p v-if="!loading && siteList.length && !hasMaster" class="master-tip" role="alert">
       <UiIcon name="warning" :size="16"/>
-      <span>当前没有已启用的<b>采集主站</b>。附属站点只采集播放地址, 影片信息由主站入库, 所以只采附属站点时前台不会有影片。
-        请点击某个站点的「编辑」, 把站点权重设为「主站点」并启用后再采集。</span>
+      <span>Hiện chưa có <b>trang thu thập chính</b> nào đang bật. Trang phụ chỉ thu thập địa chỉ phát, thông tin phim do trang chính lưu vào kho, vì vậy nếu chỉ thu thập trang phụ thì trang người dùng sẽ không có phim.
+        Vui lòng nhấn “Chỉnh sửa” ở một trang nào đó, đặt trọng số trang thành “Trang chính” và bật lên rồi mới thu thập.</span>
     </p>
 
     <details class="collect-guide">
-      <summary><UiIcon name="warning" :size="16"/>采集前须知<span class="collect-guide__hint">主站切换与增量范围</span></summary>
-      <p>巨量默认采集 jlplayer 完整播放页，支持手动切换线路。切换主站后，上游影片 ID 与旧站不同，请先确认旧片库处理方式及分类映射，再启用采集；不要直接运行「清空并重新采集」。增量范围为 1～168 小时，建议 24 小时。</p>
+      <summary><UiIcon name="warning" :size="16"/>Lưu ý trước khi thu thập<span class="collect-guide__hint">Chuyển trang chính và phạm vi thu thập tăng dần</span></summary>
+      <p>Juliang mặc định thu thập trang phát đầy đủ của jlplayer, hỗ trợ chuyển luồng phát thủ công. Sau khi chuyển trang chính, ID phim từ nguồn thượng nguồn sẽ khác trang cũ, vui lòng xác nhận cách xử lý thư viện phim cũ và ánh xạ danh mục trước khi bật thu thập; đừng chạy ngay “Xoá sạch và thu thập lại”. Phạm vi tăng dần từ 1–168 giờ, khuyến nghị 24 giờ.</p>
     </details>
 
     <!-- 采集任务进度 -->
-    <section v-if="tasks.length" class="tasks" aria-label="采集任务进度">
+    <section v-if="tasks.length" class="tasks" aria-label="Tiến trình tác vụ thu thập">
       <header class="tasks__head">
-        <h2 class="tasks__title">采集任务</h2>
-        <span class="subtle tasks__hint">{{ runningCount ? `${runningCount} 个任务执行中, 自动刷新` : '已结束的任务保留 30 分钟' }}</span>
+        <h2 class="tasks__title">Tác vụ thu thập</h2>
+        <span class="subtle tasks__hint">{{ runningCount ? `${runningCount} tác vụ đang chạy, tự động làm mới` : 'Tác vụ đã kết thúc được giữ lại 30 phút' }}</span>
       </header>
       <article v-for="t in tasks" :key="taskKey(t)" class="task" :class="`task--${t.status}`">
         <div class="task__row">
@@ -29,14 +29,14 @@
           <span class="task__stage subtle">{{ isActive(t) ? t.stage : hourText(t.hour) }}</span>
           <span class="grow"/>
           <span class="admin-mono task__count">
-            {{ t.done + t.failed }} / {{ t.total || '?' }} 页<template v-if="t.failed"> · 失败 {{ t.failed }}</template>
-            <template v-if="t.skipped"> · 跳过 {{ t.skipped }} 部</template>
+            {{ t.done + t.failed }} / {{ t.total || '?' }} trang<template v-if="t.failed"> · Thất bại {{ t.failed }}</template>
+            <template v-if="t.skipped"> · Bỏ qua {{ t.skipped }} phim</template>
           </span>
           <span class="admin-mono subtle task__time">{{ elapsed(t) }}</span>
           <UiButton v-if="t.status === 'running'" size="sm" :loading="stopPending.has(taskKey(t))"
-                    :disabled="!t.taskToken" :title="t.taskToken ? '停止本次采集' : '请刷新进度后再停止'"
-                    @click="stopTask(t)">停止</UiButton>
-          <button v-if="!isActive(t)" type="button" class="task__close" title="关闭" aria-label="关闭该任务"
+                    :disabled="!t.taskToken" :title="t.taskToken ? 'Dừng lần thu thập này' : 'Vui lòng làm mới tiến trình rồi mới dừng'"
+                    @click="stopTask(t)">Dừng</UiButton>
+          <button v-if="!isActive(t)" type="button" class="task__close" title="Đóng" aria-label="Đóng tác vụ này"
                   @click="removeTask(t)">
             <UiIcon name="close" :size="14"/>
           </button>
@@ -45,15 +45,15 @@
           <span class="task__bar-ok" :style="{ width: `${barPart(t, t.done)}%` }"/>
           <span class="task__bar-fail" :style="{ width: `${barPart(t, t.failed)}%` }"/>
         </div>
-        <p v-if="t.status === 'stopping'" class="task__msg task__msg--ok">正在停止，等待在途页完成；已采集数据保留。</p>
-        <p v-else-if="t.status === 'stopped'" class="task__msg task__msg--ok">{{ t.message || '本次采集已停止，已采集数据保留；不支持恢复，可重新发起采集。' }}</p>
+        <p v-if="t.status === 'stopping'" class="task__msg task__msg--ok">Đang dừng, chờ các trang đang xử lý hoàn tất; dữ liệu đã thu thập sẽ được giữ lại.</p>
+        <p v-else-if="t.status === 'stopped'" class="task__msg task__msg--ok">{{ t.message || 'Lần thu thập này đã dừng, dữ liệu đã thu thập được giữ lại; không hỗ trợ khôi phục, bạn có thể bắt đầu thu thập lại.' }}</p>
         <p v-else-if="t.message && t.status !== 'success'" class="task__msg">{{ t.message }}</p>
-        <p v-else-if="t.status === 'success'" class="task__msg task__msg--ok">采集完成, 几秒后自动关闭</p>
+        <p v-else-if="t.status === 'success'" class="task__msg task__msg--ok">Thu thập hoàn tất, sẽ tự động đóng sau vài giây</p>
       </article>
     </section>
 
-    <div class="admin-list-head"><span class="admin-list-head__title">采集站列表<span class="admin-list-head__count">共 {{ siteList.length }} 个</span></span></div>
-    <UiTable :columns="columns" :data="siteList" row-key="id" :loading="loading" empty-text="还没有采集站，点击「添加采集站」开始配置">
+    <div class="admin-list-head"><span class="admin-list-head__title">Danh sách trang thu thập<span class="admin-list-head__count">Tổng {{ siteList.length }} trang</span></span></div>
+    <UiTable :columns="columns" :data="siteList" row-key="id" :loading="loading" empty-text="Chưa có trang thu thập nào, nhấn “Thêm trang thu thập” để bắt đầu cấu hình">
       <template #cell-name="{ row }">
         <span class="site-name">{{ row.name }}</span>
       </template>
@@ -67,10 +67,10 @@
         <UiTag>{{ typeText(row.collectType) }}</UiTag>
       </template>
       <template #cell-grade="{ row }">
-        <UiTag :type="row.grade == 0 ? 'accent' : 'default'">{{ row.grade == 0 ? '采集主站' : '附属站点' }}</UiTag>
+        <UiTag :type="row.grade == 0 ? 'accent' : 'default'">{{ row.grade == 0 ? 'Trang thu thập chính' : 'Trang phụ' }}</UiTag>
       </template>
       <template #cell-interval="{ row }">
-        <span class="admin-mono">{{ row.interval > 0 ? `${row.interval} ms` : '无限制' }}</span>
+        <span class="admin-mono">{{ row.interval > 0 ? `${row.interval} ms` : 'Không giới hạn' }}</span>
       </template>
       <template #cell-syncPictures="{ row }">
         <UiSwitch v-model="row.syncPictures" :disabled="row.grade == 1" @change="changeSourceState(row)"/>
@@ -83,162 +83,162 @@
       </template>
       <template #cell-actions="{ row }">
         <span class="admin-actions">
-          <UiButton circle size="sm" variant="success" icon="play" title="开始采集" :disabled="siteBusy(row.id)" @click="startTask(row)"><span class="admin-action-label">采集</span></UiButton>
-          <UiButton circle size="sm" icon="layers" title="分类映射" @click="openMapping(row)"><span class="admin-action-label">映射</span></UiButton>
-          <UiButton circle size="sm" icon="edit" title="编辑" @click="openEdit(row.id)"><span class="admin-action-label">编辑</span></UiButton>
-          <UiButton circle size="sm" variant="danger" icon="delete" title="删除" @click="delSourceSite(row)"><span class="admin-action-label">删除</span></UiButton>
+          <UiButton circle size="sm" variant="success" icon="play" title="Bắt đầu thu thập" :disabled="siteBusy(row.id)" @click="startTask(row)"><span class="admin-action-label">Thu thập</span></UiButton>
+          <UiButton circle size="sm" icon="layers" title="Ánh xạ danh mục" @click="openMapping(row)"><span class="admin-action-label">Ánh xạ</span></UiButton>
+          <UiButton circle size="sm" icon="edit" title="Chỉnh sửa" @click="openEdit(row.id)"><span class="admin-action-label">Chỉnh sửa</span></UiButton>
+          <UiButton circle size="sm" variant="danger" icon="delete" title="Xoá" @click="delSourceSite(row)"><span class="admin-action-label">Xoá</span></UiButton>
         </span>
       </template>
     </UiTable>
 
     <div class="admin-toolbar">
-      <p class="subtle tip">只有采集主站可以开启图片同步; 「采集方式」决定单站采集的时间范围。</p>
+      <p class="subtle tip">Chỉ trang thu thập chính mới có thể bật đồng bộ hình ảnh; “Phương thức thu thập” quyết định khoảng thời gian thu thập của từng trang.</p>
     </div>
     <details class="collect-danger">
-      <summary>危险操作<span>清空片库与重新采集</span></summary>
+      <summary>Thao tác nguy hiểm<span>Xoá sạch thư viện phim và thu thập lại</span></summary>
       <div class="collect-danger__body">
-        <p>以下操作会清空影片数据。切换主站时，请先确认旧片库处理方式与分类映射。</p>
+        <p>Các thao tác dưới đây sẽ xoá sạch dữ liệu phim. Khi chuyển trang chính, vui lòng xác nhận cách xử lý thư viện phim cũ và ánh xạ danh mục trước.</p>
         <div class="admin-toolbar__group">
-          <UiButton variant="danger" icon="delete" @click="openDanger('clear')">清空影片</UiButton>
-          <UiButton variant="danger" icon="refresh" @click="openDanger('zero')">清空并重新采集</UiButton>
+          <UiButton variant="danger" icon="delete" @click="openDanger('clear')">Xoá sạch phim</UiButton>
+          <UiButton variant="danger" icon="refresh" @click="openDanger('zero')">Xoá sạch và thu thập lại</UiButton>
         </div>
       </div>
     </details>
 
     <!-- 添加 / 修改采集站 -->
-    <UiDialog v-model="siteDialog.open" :title="siteDialog.isEdit ? '修改资源站信息' : '添加采集站点'" width="620px">
-      <UiField label="资源名称 *">
+    <UiDialog v-model="siteDialog.open" :title="siteDialog.isEdit ? 'Sửa thông tin trang nguồn' : 'Thêm trang thu thập'" width="620px">
+      <UiField label="Tên nguồn *">
         <label class="ui-control" :class="{ 'collect-control--invalid': siteErrors.name }">
-          <input ref="siteNameInput" v-model="site.name" class="ui-control__native" placeholder="输入采集站名称"
-                 aria-label="资源名称" aria-required="true" :aria-invalid="!!siteErrors.name"
+          <input ref="siteNameInput" v-model="site.name" class="ui-control__native" placeholder="Nhập tên trang thu thập"
+                 aria-label="Tên nguồn" aria-required="true" :aria-invalid="!!siteErrors.name"
                  :aria-describedby="siteErrors.name ? 'collect-name-error' : undefined"
                  @input="site.name.trim() && (siteErrors.name = '')"/>
         </label>
         <p v-if="siteErrors.name" id="collect-name-error" class="collect-field-error" role="alert">{{ siteErrors.name }}</p>
       </UiField>
-      <UiField label="接口地址 *">
+      <UiField label="Địa chỉ giao diện *">
         <label class="ui-control" :class="{ 'collect-control--invalid': siteErrors.uri }">
-          <input ref="siteUriInput" v-model="site.uri" class="ui-control__native" placeholder="资源采集链接, 本站只采集综合资源或 m3u8 资源"
-                 aria-label="接口地址" aria-required="true" :aria-invalid="!!siteErrors.uri"
+          <input ref="siteUriInput" v-model="site.uri" class="ui-control__native" placeholder="Liên kết thu thập nguồn, trang này chỉ thu thập nguồn tổng hợp hoặc nguồn m3u8"
+                 aria-label="Địa chỉ giao diện" aria-required="true" :aria-invalid="!!siteErrors.uri"
                  :aria-describedby="siteErrors.uri ? 'collect-uri-error' : undefined"
                  @input="site.uri.trim() && (siteErrors.uri = '')"/>
         </label>
         <p v-if="siteErrors.uri" id="collect-uri-error" class="collect-field-error" role="alert">{{ siteErrors.uri }}</p>
       </UiField>
-      <UiField label="间隔时长" hint="单次采集请求的时间间隔, 0 为不限制">
+      <UiField label="Khoảng thời gian giãn cách" hint="Khoảng cách giữa các yêu cầu thu thập, 0 nghĩa là không giới hạn">
         <UiNumber v-model="site.interval" :min="0" :step="100" unit="ms"/>
       </UiField>
-      <UiField label="接口类型">
+      <UiField label="Loại giao diện">
         <UiRadioGroup v-model="site.resultModel" :options="resultModels"/>
       </UiField>
-      <UiField label="资源类型">
+      <UiField label="Loại nguồn">
         <UiRadioGroup v-model="site.collectType" :options="collectTypes"/>
       </UiField>
-      <UiField label="站点权重" hint="同一时间只能有一个采集主站">
+      <UiField label="Trọng số trang" hint="Tại một thời điểm chỉ có thể có một trang thu thập chính">
         <UiRadioGroup v-model="site.grade" :options="grades" @change="restrict"/>
       </UiField>
-      <UiField label="图片同步" hint="仅主站可开启">
-        <UiSwitch v-model="site.syncPictures" :disabled="site.grade != 0" active-text="开启" inactive-text="关闭"/>
+      <UiField label="Đồng bộ hình ảnh" hint="Chỉ trang chính mới bật được">
+        <UiSwitch v-model="site.syncPictures" :disabled="site.grade != 0" active-text="Bật" inactive-text="Tắt"/>
       </UiField>
-      <UiField label="是否启用">
-        <UiSwitch v-model="site.state" active-text="启用" inactive-text="禁用"/>
+      <UiField label="Có bật hay không">
+        <UiSwitch v-model="site.state" active-text="Bật" inactive-text="Tắt"/>
       </UiField>
       <template #footer>
-        <UiButton :loading="busy.test" @click="apiTest">测试接口</UiButton>
+        <UiButton :loading="busy.test" @click="apiTest">Kiểm tra giao diện</UiButton>
         <span class="grow"/>
-        <UiButton @click="siteDialog.open = false">取消</UiButton>
-        <UiButton variant="primary" :loading="busy.save" @click="saveSite">{{ siteDialog.isEdit ? '保存' : '添加' }}</UiButton>
+        <UiButton @click="siteDialog.open = false">Huỷ</UiButton>
+        <UiButton variant="primary" :loading="busy.save" @click="saveSite">{{ siteDialog.isEdit ? 'Lưu' : 'Thêm' }}</UiButton>
       </template>
     </UiDialog>
 
     <!-- 一键采集 -->
-    <UiDialog v-model="batch.open" title="多资源站一键采集" width="480px">
-      <UiField label="执行站点">
+    <UiDialog v-model="batch.open" title="Thu thập một chạm nhiều trang nguồn" width="480px">
+      <UiField label="Trang thực thi">
         <UiSelect v-model="batch.ids" :options="options" label-key="name" value-key="id" multiple :max-tags="3"
-                  placeholder="选择要采集的站点"/>
+                  placeholder="Chọn trang cần thu thập"/>
       </UiField>
-      <UiField label="采集时长" hint="采集最近 x 小时更新的影片, 负数表示采集全部">
-        <UiNumber v-model="batch.time" :step="1" unit="小时"/>
+      <UiField label="Thời lượng thu thập" hint="Thu thập phim được cập nhật trong x giờ gần nhất, số âm nghĩa là thu thập tất cả">
+        <UiNumber v-model="batch.time" :step="1" unit="giờ"/>
       </UiField>
       <template #footer>
-        <UiButton @click="batch.open = false">取消</UiButton>
-        <UiButton variant="primary" :disabled="!batch.ids.length" @click="startBatchCollect">确认执行</UiButton>
+        <UiButton @click="batch.open = false">Huỷ</UiButton>
+        <UiButton variant="primary" :disabled="!batch.ids.length" @click="startBatchCollect">Xác nhận thực thi</UiButton>
       </template>
     </UiDialog>
 
     <!-- 采集站分类映射 -->
-    <UiDialog v-model="mapping.open" :title="`分类映射 · ${mapping.name}`" width="760px">
-      <div v-if="mapping.loading" class="map-empty subtle">正在获取采集站分类…</div>
+    <UiDialog v-model="mapping.open" :title="`Ánh xạ danh mục · ${mapping.name}`" width="760px">
+      <div v-if="mapping.loading" class="map-empty subtle">Đang lấy danh mục của trang thu thập…</div>
       <template v-else-if="mapping.data">
         <p v-if="mapping.data.warning" class="map-note map-note--warn">{{ mapping.data.warning }}</p>
         <p v-if="mapping.data.grade == 1" class="map-note">
-          该站是<b>附属站点</b>, 只采集播放地址, 影片分类以主站为准, 因此只有「不采集」设置生效。
+          Trang này là <b>trang phụ</b>, chỉ thu thập địa chỉ phát, danh mục phim lấy theo trang chính, vì vậy chỉ cài đặt “Không thu thập” mới có hiệu lực.
         </p>
         <template v-else>
           <p v-if="!mapping.data.local.length" class="map-note map-note--warn">
-            本站还没有影视分类。可以直接用该采集站的分类初始化本站分类, 之后再按需调整映射。
+            Trang này chưa có danh mục phim. Bạn có thể dùng ngay danh mục của trang thu thập đó để khởi tạo danh mục của trang này, sau đó điều chỉnh ánh xạ theo nhu cầu.
           </p>
           <p v-else class="map-note">
-            「自动匹配」按名称对应本站分类 (如「动作」「动作片」视为同一分类)。没有匹配到本站分类、或对应本站分类已隐藏的,
-            该分类影片不会入库。设为「不采集」的一级分类, 其下所有子分类都不采集。
+            “Khớp tự động” đối chiếu theo tên với danh mục của trang này (ví dụ “Hành động” và “Phim hành động” được coi là cùng một danh mục). Nếu không khớp được danh mục nào của trang này, hoặc danh mục tương ứng đã bị ẩn,
+            phim thuộc danh mục đó sẽ không được lưu vào kho. Danh mục cấp một được đặt “Không thu thập” thì toàn bộ danh mục con bên dưới cũng không thu thập.
           </p>
         </template>
-        <p v-if="!mapping.data.saved" class="map-note subtle">该站还没有保存过映射, 当前为自动匹配结果, 保存后按分类逐个采集。</p>
+        <p v-if="!mapping.data.saved" class="map-note subtle">Trang này chưa từng lưu ánh xạ, hiện đang là kết quả khớp tự động, sau khi lưu sẽ thu thập theo từng danh mục.</p>
 
         <div v-if="mapping.data.remote.length" class="map-toolbar">
-          <span class="subtle">共 {{ mapping.data.remote.length }} 个分类, 采集 {{ collectCount }} 个</span>
+          <span class="subtle">Tổng {{ mapping.data.remote.length }} danh mục, thu thập {{ collectCount }} danh mục</span>
           <span class="grow"/>
-          <UiButton size="sm" @click="setAllSkip(false)">全部采集</UiButton>
-          <UiButton size="sm" @click="setAllSkip(true)">全部不采集</UiButton>
+          <UiButton size="sm" @click="setAllSkip(false)">Thu thập tất cả</UiButton>
+          <UiButton size="sm" @click="setAllSkip(true)">Không thu thập tất cả</UiButton>
         </div>
         <UiTable :columns="mapColumns" :data="mapping.data.remote" row-key="remoteId" max-height="52vh"
-                 empty-text="采集站没有返回分类">
+                 empty-text="Trang thu thập không trả về danh mục nào">
           <template #cell-remoteName="{ row }">
             <span class="map-name" :class="{ 'map-name--child': isChild(row), 'is-off': isOff(row) }">
               {{ row.remoteName }}
               <span class="admin-mono subtle map-id">#{{ row.remoteId }}</span>
-              <UiTag v-if="row.new" type="info">新增</UiTag>
+              <UiTag v-if="row.new" type="info">Thêm mới</UiTag>
             </span>
           </template>
           <template #cell-localId="{ row }">
-            <span v-if="mapping.data!.grade == 1" class="subtle">以主站为准</span>
-            <span v-else-if="!row.leaf" class="subtle">按子分类映射</span>
+            <span v-if="mapping.data!.grade == 1" class="subtle">Lấy theo trang chính</span>
+            <span v-else-if="!row.leaf" class="subtle">Ánh xạ theo danh mục con</span>
             <span v-else class="map-local">
               <UiSelect v-model="row.localId" :options="rowOptions(row)" size="sm" filterable :disabled="isOff(row)"/>
-              <UiTag v-if="!isOff(row) && unmapped(row)" type="warning">不入库</UiTag>
+              <UiTag v-if="!isOff(row) && unmapped(row)" type="warning">Không lưu vào kho</UiTag>
             </span>
           </template>
           <template #cell-skip="{ row }">
-            <UiSwitch v-if="parentSkipped(row)" :model-value="true" disabled title="上级分类已设为不采集"/>
+            <UiSwitch v-if="parentSkipped(row)" :model-value="true" disabled title="Danh mục cấp trên đã được đặt không thu thập"/>
             <UiSwitch v-else v-model="row.skip"/>
           </template>
         </UiTable>
       </template>
-      <div v-else class="map-empty subtle">{{ mapping.error || '暂无数据' }}</div>
+      <div v-else class="map-empty subtle">{{ mapping.error || 'Chưa có dữ liệu' }}</div>
       <template #footer>
         <UiButton v-if="mapping.data && mapping.data.grade == 0 && !mapping.data.local.length" icon="layers"
-                  :loading="mapping.initing" @click="initLocalCategory">用该站分类初始化本站分类</UiButton>
+                  :loading="mapping.initing" @click="initLocalCategory">Dùng danh mục của trang đó để khởi tạo danh mục của trang này</UiButton>
         <span class="grow"/>
-        <UiButton @click="mapping.open = false">取消</UiButton>
+        <UiButton @click="mapping.open = false">Huỷ</UiButton>
         <UiButton variant="primary" :loading="mapping.saving" :disabled="!mapping.data?.remote.length"
-                  @click="saveMapping">保存映射</UiButton>
+                  @click="saveMapping">Lưu ánh xạ</UiButton>
       </template>
     </UiDialog>
 
     <!-- 危险操作: 需要输入密码 -->
-    <UiDialog v-model="danger.open" :title="danger.mode === 'clear' ? '清除所有影视数据' : '清除影片数据并重新采集'"
+    <UiDialog v-model="danger.open" :title="danger.mode === 'clear' ? 'Xoá toàn bộ dữ liệu phim' : 'Xoá dữ liệu phim và thu thập lại'"
               width="460px" @close="danger.password = ''">
       <p class="danger-tip">
-        {{ danger.mode === 'clear' ? '将删除全部已采集的影片, 此操作不可恢复。' : '将删除全部已采集的影片, 然后从启用的采集站重新全量采集。' }}
+        {{ danger.mode === 'clear' ? 'Sẽ xoá toàn bộ phim đã thu thập, thao tác này không thể hoàn tác.' : 'Sẽ xoá toàn bộ phim đã thu thập, sau đó thu thập lại toàn bộ từ các trang thu thập đã bật.' }}
       </p>
       <form id="danger-form" @submit.prevent="runDanger">
-        <UiField label="确认密码">
-          <UiInput v-model="danger.password" type="password" autocomplete="current-password" placeholder="输入当前账户密码"/>
+        <UiField label="Xác nhận mật khẩu">
+          <UiInput v-model="danger.password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu tài khoản hiện tại"/>
         </UiField>
       </form>
       <template #footer>
-        <UiButton @click="danger.open = false">取消</UiButton>
-        <UiButton variant="danger" native-type="submit" form="danger-form">确认执行</UiButton>
+        <UiButton @click="danger.open = false">Huỷ</UiButton>
+        <UiButton variant="danger" native-type="submit" form="danger-form">Xác nhận thực thi</UiButton>
       </template>
     </UiDialog>
   </div>
@@ -255,34 +255,34 @@ import {
 import type { UiColumn } from '@/components/ui'
 
 const columns: UiColumn[] = [
-  { key: 'name', label: '资源名称' },
-  { key: 'uri', label: '资源站', minWidth: '200px' },
-  { key: 'resultModel', label: '数据类型', align: 'center' },
-  { key: 'collectType', label: '资源类型', align: 'center' },
-  { key: 'grade', label: '站点权重', align: 'center' },
-  { key: 'interval', label: '采集间隔', align: 'center' },
-  { key: 'syncPictures', label: '同步图片', align: 'center' },
-  { key: 'state', label: '启用', align: 'center' },
-  { key: 'cd', label: '采集方式', minWidth: '120px' },
-  { key: 'actions', label: '操作', align: 'center' },
+  { key: 'name', label: 'Tên nguồn' },
+  { key: 'uri', label: 'Trang nguồn', minWidth: '200px' },
+  { key: 'resultModel', label: 'Loại dữ liệu', align: 'center' },
+  { key: 'collectType', label: 'Loại nguồn', align: 'center' },
+  { key: 'grade', label: 'Trọng số trang', align: 'center' },
+  { key: 'interval', label: 'Giãn cách thu thập', align: 'center' },
+  { key: 'syncPictures', label: 'Đồng bộ hình ảnh', align: 'center' },
+  { key: 'state', label: 'Bật', align: 'center' },
+  { key: 'cd', label: 'Phương thức thu thập', minWidth: '120px' },
+  { key: 'actions', label: 'Thao tác', align: 'center' },
 ]
 
 const collectDuration = [
-  { value: 24, label: '采集今日' },
-  { value: 24 * 7, label: '采集本周' },
-  { value: -1, label: '采集全部' },
+  { value: 24, label: 'Thu thập hôm nay' },
+  { value: 24 * 7, label: 'Thu thập tuần này' },
+  { value: -1, label: 'Thu thập tất cả' },
 ]
 const resultModels = [
   { label: 'JSON', value: 0 },
   { label: 'XML', value: 1 },
 ]
-const COLLECT_TYPES = ['视频', '文章', '演员', '角色', '网站']
+const COLLECT_TYPES = ['Video', 'Bài viết', 'Diễn viên', 'Nhân vật', 'Trang web']
 const collectTypes = COLLECT_TYPES.map((label, value) => ({ label, value, disabled: value !== 0 }))
 const grades = [
-  { label: '主站点', value: 0 },
-  { label: '附属站点', value: 1 },
+  { label: 'Trang chính', value: 0 },
+  { label: 'Trang phụ', value: 1 },
 ]
-const typeText = (t: number) => COLLECT_TYPES[t] ?? '未知'
+const typeText = (t: number) => COLLECT_TYPES[t] ?? 'Không rõ'
 
 const loading = ref(false)
 const siteList = ref<any[]>([])
@@ -328,12 +328,12 @@ type Task = {
   total: number, done: number, failed: number, skipped: number, message: string, startAt: number, endAt: number,
 }
 const STATUS: Record<string, { text: string, tag: 'accent' | 'success' | 'warning' | 'danger' }> = {
-  running: { text: '采集中', tag: 'accent' },
-  stopping: { text: '正在停止', tag: 'warning' },
-  stopped: { text: '已停止', tag: 'accent' },
-  success: { text: '已完成', tag: 'success' },
-  partial: { text: '部分失败', tag: 'warning' },
-  failed: { text: '失败', tag: 'danger' },
+  running: { text: 'Đang thu thập', tag: 'accent' },
+  stopping: { text: 'Đang dừng', tag: 'warning' },
+  stopped: { text: 'Đã dừng', tag: 'accent' },
+  success: { text: 'Đã hoàn tất', tag: 'success' },
+  partial: { text: 'Thất bại một phần', tag: 'warning' },
+  failed: { text: 'Thất bại', tag: 'danger' },
 }
 const tasks = ref<Task[]>([])
 const isActive = (t: Task) => t.status === 'running' || t.status === 'stopping'
@@ -354,7 +354,7 @@ let lastRunning = new Set<string>()
 // 首次轮询前就结束也能提醒；排除启动前的旧任务，兼容旧进度的 startAt。
 const started = new Map<string, { since: number, previousKey?: string }>()
 
-const hourText = (h: number) => (h < 0 ? '全量采集' : `最近 ${h} 小时`)
+const hourText = (h: number) => (h < 0 ? 'Thu thập toàn bộ' : `${h} giờ gần nhất`)
 const percent = (t: Task) => (t.total > 0 ? Math.min(100, Math.round(((t.done + t.failed) / t.total) * 100)) : 0)
 const barPart = (t: Task, n: number) => (t.total > 0 ? Math.min(100, (n / t.total) * 100) : 0)
 const elapsed = (t: Task) => {
@@ -370,10 +370,10 @@ const notifyFinished = (list: Task[]) => {
     if (fresh) started.delete(t.id)
     if (isActive(t)) continue
     if (!fresh && !lastRunning.has(taskKey(t))) continue
-    if (t.status === 'success') toast.success(`「${t.name}」采集完成, 共 ${t.done} 页`, 4000)
-    else if (t.status === 'stopped') toast.info(`「${t.name}」本次采集已停止，已采集数据保留`, 4000)
-    else if (t.status === 'partial') toast.warning(`「${t.name}」采集完成, ${t.failed} 页失败`, 6000)
-    else toast.error(`「${t.name}」采集失败: ${t.message}`, 8000)
+    if (t.status === 'success') toast.success(`“${t.name}” thu thập hoàn tất, tổng ${t.done} trang`, 4000)
+    else if (t.status === 'stopped') toast.info(`“${t.name}” lần thu thập này đã dừng, dữ liệu đã thu thập được giữ lại`, 4000)
+    else if (t.status === 'partial') toast.warning(`“${t.name}” thu thập hoàn tất, ${t.failed} trang thất bại`, 6000)
+    else toast.error(`“${t.name}” thu thập thất bại: ${t.message}`, 8000)
   }
   lastRunning = new Set(list.filter(isActive).map(taskKey))
 }
@@ -395,13 +395,13 @@ const fetchProgress = () => {
 const stopTask = async (t: Task) => {
   const key = taskKey(t)
   if (t.status !== 'running' || stopPending.value.has(key)) return
-  if (!t.taskToken) return toast.warning('缺少任务标识，请刷新进度后再停止')
+  if (!t.taskToken) return toast.warning('Thiếu mã định danh tác vụ, vui lòng làm mới tiến trình rồi mới dừng')
   stopPending.value.add(key)
   try {
     if (!(await confirm({
-      title: '停止本次采集',
-      message: `确认停止「${t.name}」本次采集？已采集数据将保留，停止需等待在途页完成。本次任务停止后不能恢复，可重新发起采集；不会禁用站点，也不影响未来定时采集。`,
-      confirmText: '停止本次采集', danger: true,
+      title: 'Dừng lần thu thập này',
+      message: `Xác nhận dừng lần thu thập này của “${t.name}”? Dữ liệu đã thu thập sẽ được giữ lại, việc dừng cần chờ các trang đang xử lý hoàn tất. Tác vụ này sau khi dừng không thể khôi phục, bạn có thể bắt đầu thu thập lại; thao tác này không tắt trang và không ảnh hưởng các lần thu thập định kỳ sau này.`,
+      confirmText: 'Dừng lần thu thập này', danger: true,
     }))) return
     const current = tasks.value.find((x) => sameTask(x, t))
     if (!current || current.status !== 'running') return
@@ -415,7 +415,7 @@ const stopTask = async (t: Task) => {
     ++progressVersion
     const latest = tasks.value.find((x) => sameTask(x, t))
     if (latest?.status === 'running') latest.status = 'stopping'
-    toast.info('已提交停止请求，等待在途页完成')
+    toast.info('Đã gửi yêu cầu dừng, đang chờ các trang đang xử lý hoàn tất')
     watchProgress()
   } catch {
     // 网络失败也刷新进度，停止请求可能已由后端接收。
@@ -429,7 +429,7 @@ const stopTask = async (t: Task) => {
 const removeTask = (t: Task) => {
   const current = tasks.value.find((x) => sameTask(x, t))
   if (!current || isActive(current)) return
-  if (!t.taskToken) return toast.warning('缺少任务标识，请刷新进度后再关闭')
+  if (!t.taskToken) return toast.warning('Thiếu mã định danh tác vụ, vui lòng làm mới tiến trình rồi mới đóng')
   ApiGet('/manage/spider/progress/del', { id: t.id, taskToken: t.taskToken }).then((resp: any) => {
     if (resp.code !== 0) return toast.error(resp.msg)
     ++progressVersion
@@ -491,9 +491,9 @@ type MappingData = {
   remote: RemoteRule[], local: LocalCategory[],
 }
 const mapColumns: UiColumn[] = [
-  { key: 'remoteName', label: '采集站分类', minWidth: '180px' },
-  { key: 'localId', label: '本站分类', minWidth: '260px' },
-  { key: 'skip', label: '不采集', align: 'center' },
+  { key: 'remoteName', label: 'Danh mục trang thu thập', minWidth: '180px' },
+  { key: 'localId', label: 'Danh mục trang này', minWidth: '260px' },
+  { key: 'skip', label: 'Không thu thập', align: 'center' },
 ]
 const mapping = reactive({
   open: false, id: '', name: '', loading: false, saving: false, initing: false, error: '',
@@ -520,8 +520,8 @@ const rowOptions = (r: RemoteRule) => {
     const local = mapping.data?.local ?? []
     const auto = localById.value.get(r.autoId)
     list = [
-      { value: 0, label: auto ? `自动匹配: ${auto.label}${auto.show ? '' : ' (已隐藏)'}` : '自动匹配: 未匹配到' },
-      ...local.map((c) => ({ value: c.id, label: c.show ? c.label : `${c.label} (已隐藏)` })),
+      { value: 0, label: auto ? `Khớp tự động: ${auto.label}${auto.show ? '' : ' (đã ẩn)'}` : 'Khớp tự động: không khớp được' },
+      ...local.map((c) => ({ value: c.id, label: c.show ? c.label : `${c.label} (đã ẩn)` })),
     ]
     optionCache.set(r.remoteId, list)
   }
@@ -578,7 +578,7 @@ const changeSourceState = (row: any) => {
 }
 
 const delSourceSite = async (row: any) => {
-  if (!(await confirm({ title: '删除采集站', message: `确认删除采集站「${row.name}」?`, danger: true, confirmText: '删除' }))) return
+  if (!(await confirm({ title: 'Xoá trang thu thập', message: `Xác nhận xoá trang thu thập “${row.name}”?`, danger: true, confirmText: 'Xoá' }))) return
   ApiGet('/manage/collect/del', { id: row.id }).then((resp: any) => {
     if (toast.result(resp)) getCollectList()
   })
@@ -626,8 +626,8 @@ const apiTest = () => {
 }
 
 const saveSite = () => {
-  siteErrors.name = site.value.name.trim() ? '' : '请输入采集站名称'
-  siteErrors.uri = site.value.uri.trim() ? '' : '请输入采集接口地址'
+  siteErrors.name = site.value.name.trim() ? '' : 'Vui lòng nhập tên trang thu thập'
+  siteErrors.uri = site.value.uri.trim() ? '' : 'Vui lòng nhập địa chỉ giao diện thu thập'
   if (siteErrors.name || siteErrors.uri) {
     const input = siteErrors.name ? siteNameInput.value : siteUriInput.value
     input?.focus()
@@ -661,7 +661,7 @@ const openBatch = () => {
 const startBatchCollect = async () => {
   const ids = [...batch.ids]
   if (!ids.length) return
-  if (ids.some(siteBusy)) return toast.warning('所选站点有正在采集或停止中的任务，请等待结束后再试')
+  if (ids.some(siteBusy)) return toast.warning('Trang đã chọn có tác vụ đang thu thập hoặc đang dừng, vui lòng chờ kết thúc rồi thử lại')
   ids.forEach((id) => starting.value.add(id))
   try {
     const resp = await ApiPost('/manage/spider/start', { ids, time: batch.time, batch: true })
@@ -688,7 +688,7 @@ const openDanger = (mode: 'clear' | 'zero') => {
 }
 
 const runDanger = () => {
-  if (!danger.password) return toast.error('操作失败, 请输入账户密码')
+  if (!danger.password) return toast.error('Thao tác thất bại, vui lòng nhập mật khẩu tài khoản')
   const url = danger.mode === 'clear' ? '/manage/spider/clear' : '/manage/spider/zero'
   ApiGet(url, { password: danger.password }).then((resp: any) => {
     if (toast.result(resp)) {

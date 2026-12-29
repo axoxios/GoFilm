@@ -3,10 +3,10 @@
     <div class="shell rank__inner">
       <header class="rank__head">
         <div class="rank__heading">
-          <span class="eyebrow" lang="en">Charts</span>
-          <h1 class="display-md">热度排行榜</h1>
+          <span class="eyebrow" >Bảng xếp hạng</span>
+          <h1 class="display-md">Bảng xếp hạng độ phổ biến</h1>
         </div>
-        <div class="segmented" role="group" aria-label="榜单时间范围">
+        <div class="segmented" role="group" aria-label="Khoảng thời gian bảng xếp hạng">
           <button
               v-for="p in periods"
               :key="p.value"
@@ -28,7 +28,7 @@
             :hits="hitsOf(i)"
         />
       </div>
-      <EmptyState v-else text="暂无榜单数据"/>
+      <EmptyState v-else text="Chưa có dữ liệu bảng xếp hạng"/>
 
       <Pagination :current="data.page.current" :page-count="data.page.pageCount" @change="goPage"/>
     </div>
@@ -46,8 +46,8 @@ import EmptyState from '@/components/common/EmptyState.vue'
 const router = useRouter()
 
 const periods = [
-  { label: '本周', value: 'week' },
-  { label: '本月', value: 'month' }
+  { label: 'Tuần này', value: 'week' },
+  { label: 'Tháng này', value: 'month' }
 ]
 
 const data = reactive({

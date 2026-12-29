@@ -1,5 +1,5 @@
 <template>
-  <section class="hero shell" aria-label="精选影片">
+  <section class="hero shell" aria-label="Phim nổi bật">
     <div class="hero__stage" @mouseenter="paused = true" @mouseleave="paused = false" @focusin="paused = true" @focusout="paused = false">
       <div class="hero__art" aria-hidden="true">
         <div v-for="(b, i) in banners" v-show="i === active" :key="b.id || i" class="hero__slide">
@@ -8,7 +8,7 @@
       </div>
       <div v-if="current" class="hero__info">
         <div class="hero__tags">
-          <span class="hero__selection">精选影片</span>
+          <span class="hero__selection">Phim nổi bật</span>
           <span v-if="current.year">{{ current.year }}</span>
           <span v-if="current.cName" class="line-1">{{ current.cName }}</span>
         </div>
@@ -18,19 +18,19 @@
         <div class="hero__actions">
           <RouterLink class="btn btn-primary" :to="{ path: '/vod/play', query: { id: String(current.mid), sid: 0, ep: 0 } }">
             <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 5l11 7-11 7z"/></svg>
-            立即观看
+            Xem ngay
           </RouterLink>
-          <RouterLink class="btn btn-ghost" :to="{ path: '/vod/detail', query: { id: String(current.mid) } }">查看详情 <span aria-hidden="true">↗</span></RouterLink>
+          <RouterLink class="btn btn-ghost" :to="{ path: '/vod/detail', query: { id: String(current.mid) } }">Xem chi tiết <span aria-hidden="true">↗</span></RouterLink>
         </div>
       </div>
       <div v-if="banners.length > 1" class="hero__switcher">
         <span class="hero__count" aria-hidden="true">{{ String(active + 1).padStart(2, '0') }} <span>/ {{ String(banners.length).padStart(2, '0') }}</span></span>
-        <div class="hero__thumbs" role="group" aria-label="选择精选影片">
+        <div class="hero__thumbs" role="group" aria-label="Chọn phim nổi bật">
           <button v-for="(b, i) in banners" :key="b.id || i" type="button" class="hero__thumb" :class="{ 'is-active': i === active }" :aria-label="b.name" :aria-pressed="i === active" @click="select(i)">
             <img v-if="b.poster || b.picture" :src="b.poster || b.picture" :data-fallback="b.picture" alt="" @load="onImgLoad" @error="onImgError"/>
           </button>
         </div>
-        <button class="hero__pause" type="button" :aria-label="autoPlay ? '暂停轮播' : '继续轮播'" @click="autoPlay = !autoPlay">{{ autoPlay ? 'Ⅱ' : '▶' }}</button>
+        <button class="hero__pause" type="button" :aria-label="autoPlay ? 'Tạm dừng trình chiếu' : 'Tiếp tục trình chiếu'" @click="autoPlay = !autoPlay">{{ autoPlay ? 'Ⅱ' : '▶' }}</button>
       </div>
     </div>
   </section>

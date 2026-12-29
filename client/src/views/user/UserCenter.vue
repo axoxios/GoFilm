@@ -12,18 +12,18 @@
       </div>
       <dl class="center__stats">
         <div class="center__stat">
-          <dt>我的收藏</dt>
-          <dd>{{ stats.favorites }}<span>部</span></dd>
+          <dt>Yêu thích của tôi</dt>
+          <dd>{{ stats.favorites }}<span>phim</span></dd>
         </div>
         <div class="center__stat">
-          <dt>观看记录</dt>
-          <dd>{{ stats.history }}<span>部</span></dd>
+          <dt>Lịch sử xem</dt>
+          <dd>{{ stats.history }}<span>phim</span></dd>
         </div>
       </dl>
     </header>
 
     <div class="center__body">
-      <nav class="center__nav" aria-label="个人中心">
+      <nav class="center__nav" aria-label="Trung tâm cá nhân">
         <RouterLink
             v-for="item in navs"
             :key="item.to"
@@ -53,25 +53,25 @@ import UiIcon from '@/components/ui/UiIcon.vue'
 const route = useRoute()
 
 const navs = [
-  { label: '个人资料', to: '/me', icon: 'settings' },
-  { label: '账号安全', to: '/me/security', icon: 'lock' },
-  { label: '我的收藏', to: '/me/favorites', icon: 'film' },
-  { label: '观看记录', to: '/me/history', icon: 'clock' },
+  { label: 'Hồ sơ cá nhân', to: '/me', icon: 'settings' },
+  { label: 'Bảo mật tài khoản', to: '/me/security', icon: 'lock' },
+  { label: 'Yêu thích của tôi', to: '/me/favorites', icon: 'film' },
+  { label: 'Lịch sử xem', to: '/me/history', icon: 'clock' },
 ]
 
 const stats = reactive({ favorites: 0, history: 0 })
 
 const user = computed(() => authState.user)
-const displayName = computed(() => user.value?.nickName || user.value?.userName || '未登录')
+const displayName = computed(() => user.value?.nickName || user.value?.userName || 'Chưa đăng nhập')
 const initial = computed(() => displayName.value.slice(0, 1).toUpperCase())
-const roleLabel = computed(() => (user.value?.role === 'admin' ? '管理员' : '普通会员'))
+const roleLabel = computed(() => (user.value?.role === 'admin' ? 'Quản trị viên' : 'Thành viên thường'))
 const greeting = computed(() => {
   const hour = new Date().getHours()
-  if (hour < 6) return '夜深了'
-  if (hour < 11) return '早上好'
-  if (hour < 14) return '中午好'
-  if (hour < 18) return '下午好'
-  return '晚上好'
+  if (hour < 6) return 'Đã khuya rồi'
+  if (hour < 11) return 'Chào buổi sáng'
+  if (hour < 14) return 'Chào buổi trưa'
+  if (hour < 18) return 'Chào buổi chiều'
+  return 'Chào buổi tối'
 })
 
 // 收藏与观看记录的总数用于顶部统计, 只取分页信息, 不拉取列表

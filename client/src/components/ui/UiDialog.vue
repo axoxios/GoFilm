@@ -6,7 +6,7 @@
                  :aria-label="title" tabindex="-1">
           <header class="ui-dialog__head">
             <h3 class="ui-dialog__title">{{ title }}</h3>
-            <button type="button" class="ui-dialog__close" aria-label="关闭" @click="close">
+            <button type="button" class="ui-dialog__close" aria-label="Đóng" @click="close">
               <UiIcon name="close" :size="16"/>
             </button>
           </header>

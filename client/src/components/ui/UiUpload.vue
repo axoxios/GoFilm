@@ -10,7 +10,7 @@
     <div class="ui-upload__trigger" role="button" tabindex="0" @click="inputRef?.click()"
          @keydown.enter.prevent="inputRef?.click()" @keydown.space.prevent="inputRef?.click()">
       <slot>
-        <UiButton icon="upload" :loading="loading">上传</UiButton>
+        <UiButton icon="upload" :loading="loading">Tải lên</UiButton>
       </slot>
     </div>
   </div>

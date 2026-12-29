@@ -15,7 +15,7 @@ export interface Page<T> { list: T[]; paging: Paging }
 async function data<T>(request: Promise<unknown>): Promise<T> {
   const response = await request as { code: number; data: T; msg?: string }
   if (response?.code !== 0) {
-    const message = response?.msg || '操作失败，请重试'
+    const message = response?.msg || 'Thao tác thất bại, vui lòng thử lại'
     toast.error(message)
     throw new Error(message)
   }
@@ -49,5 +49,5 @@ export const mediaTime = (seconds: number) => {
 export const mediaDate = (value?: string) => {
   if (!value) return ''
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString('zh-CN')
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false })
 }

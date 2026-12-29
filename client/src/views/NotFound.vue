@@ -2,11 +2,11 @@
   <div class="nf">
     <div class="shell nf__inner">
       <span class="eyebrow">404</span>
-      <h1 class="display-xl nf__title">页面走丢了</h1>
-      <p class="nf__text">你访问的页面不存在, 或者已经被移除。</p>
+      <h1 class="display-xl nf__title">Trang đã bị lạc mất</h1>
+      <p class="nf__text">Trang bạn truy cập không tồn tại hoặc đã bị gỡ bỏ.</p>
       <div class="nf__actions">
-        <RouterLink class="btn btn-primary" to="/">回到首页</RouterLink>
-        <RouterLink class="btn btn-ghost" to="/search">搜索影片</RouterLink>
+        <RouterLink class="btn btn-primary" to="/">Về trang chủ</RouterLink>
+        <RouterLink class="btn btn-ghost" to="/search">Tìm kiếm phim</RouterLink>
       </div>
     </div>
   </div>

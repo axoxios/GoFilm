@@ -26,8 +26,8 @@ export function loadTurnstile(): Promise<TurnstileApi> {
       const script = document.createElement('script')
       script.src = TURNSTILE_SCRIPT
       script.async = true
-      script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile 未初始化')))
-      script.onerror = () => reject(new Error('Turnstile 脚本加载失败'))
+      script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile chưa được khởi tạo')))
+      script.onerror = () => reject(new Error('Tải tập lệnh Turnstile thất bại'))
       document.head.appendChild(script)
     })
     // 加载失败时清空缓存, 允许下次重新加载

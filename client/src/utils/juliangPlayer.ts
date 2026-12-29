@@ -57,7 +57,7 @@ export function withoutEpisodeNavigation(json: string, source: string): string {
   const boot = JSON.parse(json)
   if (!boot?.shareKey || boot.shareKey !== new URL(source).pathname.split('/')[2]
       || !Array.isArray(boot.navigation) || !Array.isArray(boot.sources) || !boot.sources.length) {
-    throw new Error('播放器配置与当前剧集不匹配')
+    throw new Error('Cấu hình trình phát không khớp với tập phim hiện tại')
   }
   const current = boot.unit && boot.navigation.find((item: { unitId?: string } | null) => item?.unitId === boot.unit)
   boot.navigation = current ? [current] : []
@@ -104,7 +104,7 @@ export function juliangProgress(source: string, userId?: number) {
     pending = undefined
     try {
       localStorage.setItem(key, JSON.stringify(Object.fromEntries(Object.entries(values).slice(-100))))
-    } catch { /* 隐私模式或存储空间不足时仍可播放 */ }
+    } catch { /* Chế độ riêng tư hoặc hết dung lượng lưu trữ vẫn phát được */ }
   }
   function receive(event: MessageEvent, frame: Window | null | undefined) {
     if (!frame || event.source !== frame || event.origin !== 'null' ||
@@ -119,12 +119,12 @@ export function juliangProgress(source: string, userId?: number) {
 }
 
 export async function loadJuliangShare(source: string, signal: AbortSignal, seconds = 0): Promise<string> {
-  if (!isJuliangShare(source, 'jlplayer')) throw new Error('无效播放页')
+  if (!isJuliangShare(source, 'jlplayer')) throw new Error('Trang phát không hợp lệ')
   const response = await fetch(source, { signal, credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' })
-  if (!response.ok) throw new Error('播放页加载失败')
+  if (!response.ok) throw new Error('Tải trang phát thất bại')
   const doc = new DOMParser().parseFromString(await response.text(), 'text/html')
   const boot = doc.querySelector('script#share-boot[type="application/json"]')
-  if (!boot?.textContent) throw new Error('未找到播放器配置')
+  if (!boot?.textContent) throw new Error('Không tìm thấy cấu hình trình phát')
   boot.textContent = withoutEpisodeNavigation(boot.textContent, source)
   // srcdoc 的相对路径默认指向本站，必须将脚本、样式和接口指回原播放站。
   const base = doc.createElement('base')
@@ -269,7 +269,7 @@ export async function loadJuliangShare(source: string, signal: AbortSignal, seco
         action.onclick = () => { jump.click(); bar.remove() }
         const close = document.createElement('button')
         close.textContent = '×'
-        close.setAttribute('aria-label', '关闭续播提示')
+        close.setAttribute('aria-label', 'Đóng gợi ý xem tiếp')
         close.onclick = () => bar.remove()
         bar.append(last.textContent, action, close)
         document.body.append(bar)

@@ -1,58 +1,58 @@
 <template>
   <div class="page">
-    <UiPageHead title="用户管理"/>
+    <UiPageHead title="Quản lý người dùng"/>
     <form class="panel admin-filters admin-filters--users" @submit.prevent="search">
-      <UiInput v-model="filters.keyword" icon="search" placeholder="搜索用户名、昵称或邮箱" aria-label="用户搜索" clearable/>
-      <UiSelect v-model="filters.role" :options="roleOptions" placeholder="全部角色" aria-label="用户角色" clearable/>
-      <UiSelect v-model="filters.status" :options="statusOptions" placeholder="全部状态" aria-label="用户状态" clearable/>
+      <UiInput v-model="filters.keyword" icon="search" placeholder="Tìm tên người dùng, biệt danh hoặc email" aria-label="Tìm kiếm người dùng" clearable/>
+      <UiSelect v-model="filters.role" :options="roleOptions" placeholder="Tất cả vai trò" aria-label="Vai trò người dùng" clearable/>
+      <UiSelect v-model="filters.status" :options="statusOptions" placeholder="Tất cả trạng thái" aria-label="Trạng thái người dùng" clearable/>
       <div class="admin-filters__actions">
-        <UiButton variant="primary" icon="search" native-type="submit">查询</UiButton>
-        <UiButton @click="reset">重置</UiButton>
+        <UiButton variant="primary" icon="search" native-type="submit">Truy vấn</UiButton>
+        <UiButton @click="reset">Đặt lại</UiButton>
       </div>
     </form>
-    <div v-if="failed" class="admin-error" role="alert"><span>用户列表加载失败，请重试。</span><UiButton size="sm" @click="load">重新加载</UiButton></div>
-    <div class="admin-list-head"><span class="admin-list-head__title">用户列表<span class="admin-list-head__count">共 {{ page.total }} 人</span></span></div>
-    <UiTable :columns="columns" :data="list" row-key="id" :loading="loading" empty-text="没有符合条件的用户">
+    <div v-if="failed" class="admin-error" role="alert"><span>Tải danh sách người dùng thất bại, vui lòng thử lại.</span><UiButton size="sm" @click="load">Tải lại</UiButton></div>
+    <div class="admin-list-head"><span class="admin-list-head__title">Danh sách người dùng<span class="admin-list-head__count">Tổng {{ page.total }} người</span></span></div>
+    <UiTable :columns="columns" :data="list" row-key="id" :loading="loading" empty-text="Không có người dùng nào phù hợp">
       <template #cell-userName="{ row }">
-        <strong>{{ row.userName }}</strong><span v-if="row.id === authState.user?.id" class="subtle">（当前账号）</span>
+        <strong>{{ row.userName }}</strong><span v-if="row.id === authState.user?.id" class="subtle">(tài khoản hiện tại)</span>
       </template>
-      <template #cell-role="{ row }"><UiTag>{{ row.role === 'admin' ? '管理员' : '普通用户' }}</UiTag></template>
-      <template #cell-status="{ row }"><UiTag :type="row.status === 0 ? 'success' : 'danger'">{{ row.status === 0 ? '正常' : '已禁用' }}</UiTag></template>
+      <template #cell-role="{ row }"><UiTag>{{ row.role === 'admin' ? 'Quản trị viên' : 'Người dùng thường' }}</UiTag></template>
+      <template #cell-status="{ row }"><UiTag :type="row.status === 0 ? 'success' : 'danger'">{{ row.status === 0 ? 'Bình thường' : 'Đã tắt' }}</UiTag></template>
       <template #cell-createdAt="{ row }">{{ dateText(row.createdAt) }}</template>
       <template #cell-actions="{ row }">
         <span class="admin-actions">
-          <UiButton size="sm" @click="openEdit(row)">编辑</UiButton>
+          <UiButton size="sm" @click="openEdit(row)">Chỉnh sửa</UiButton>
           <UiButton size="sm" :variant="row.status === 0 ? 'danger' : 'success'" :loading="busy === row.id"
                     :disabled="busy !== null || (row.id === authState.user?.id && row.status === 0)"
-                    :title="row.id === authState.user?.id ? '不能禁用当前登录账号' : ''" @click="changeStatus(row)">
-            {{ row.status === 0 ? '禁用' : '启用' }}
+                    :title="row.id === authState.user?.id ? 'Không thể tắt tài khoản đang đăng nhập' : ''" @click="changeStatus(row)">
+            {{ row.status === 0 ? 'Tắt' : 'Bật' }}
           </UiButton>
           <UiButton size="sm" variant="danger" :disabled="busy !== null || row.id === authState.user?.id"
-                    :title="row.id === authState.user?.id ? '不能删除当前登录账号' : '删除用户'" @click="removeUser(row)">删除</UiButton>
+                    :title="row.id === authState.user?.id ? 'Không thể xoá tài khoản đang đăng nhập' : 'Xoá người dùng'" @click="removeUser(row)">Xoá</UiButton>
         </span>
       </template>
     </UiTable>
     <div class="admin-toolbar">
-      <span class="subtle">不能禁用或删除自身及最后一个可用管理员</span>
+      <span class="subtle">Không thể tắt hoặc xoá chính mình và quản trị viên khả dụng cuối cùng</span>
       <UiPagination v-model:current="page.current" v-model:page-size="page.pageSize" :total="page.total"
                     :page-sizes="[10, 20, 50]" jumper @change="load"/>
     </div>
-    <p class="admin-note">禁用用户将立即撤销登录凭证；重新启用后，用户需再次登录。</p>
+    <p class="admin-note">Tắt người dùng sẽ thu hồi ngay thông tin xác thực đăng nhập; sau khi bật lại, người dùng cần đăng nhập lại.</p>
 
-    <UiDialog v-model="edit.open" title="编辑用户" width="480px">
-      <UiField label="用户名"><UiInput :model-value="edit.userName" disabled/></UiField>
-      <UiField label="昵称" hint="最多 20 个字符，留空时使用用户名">
-        <UiInput v-model="edit.nickName" placeholder="显示名称"/>
+    <UiDialog v-model="edit.open" title="Chỉnh sửa người dùng" width="480px">
+      <UiField label="Tên người dùng"><UiInput :model-value="edit.userName" disabled/></UiField>
+      <UiField label="Biệt danh" hint="Tối đa 20 ký tự, để trống sẽ dùng tên người dùng">
+        <UiInput v-model="edit.nickName" placeholder="Tên hiển thị"/>
       </UiField>
-      <UiField label="邮箱" hint="可用于登录，不能与其它账号的用户名或邮箱重复">
-        <UiInput v-model="edit.email" placeholder="选填" clearable/>
+      <UiField label="Email" hint="Có thể dùng để đăng nhập, không được trùng với tên người dùng hoặc email của tài khoản khác">
+        <UiInput v-model="edit.email" placeholder="Không bắt buộc" clearable/>
       </UiField>
-      <UiField label="角色" :hint="editingSelf ? '不能修改当前登录账号的角色' : '管理员可进入后台并访问全部管理接口'">
+      <UiField label="Vai trò" :hint="editingSelf ? 'Không thể sửa vai trò của tài khoản đang đăng nhập' : 'Quản trị viên có thể vào trang quản trị và truy cập toàn bộ giao diện quản lý'">
         <UiRadioGroup v-model="edit.role" :options="editRoleOptions"/>
       </UiField>
       <template #footer>
-        <UiButton @click="edit.open = false">取消</UiButton>
-        <UiButton variant="primary" :loading="edit.loading" @click="saveEdit">保存</UiButton>
+        <UiButton @click="edit.open = false">Huỷ</UiButton>
+        <UiButton variant="primary" :loading="edit.loading" @click="saveEdit">Lưu</UiButton>
       </template>
     </UiDialog>
   </div>
@@ -70,16 +70,16 @@ import type { UiColumn, UiOption } from '@/components/ui'
 
 const columns: UiColumn[] = [
   { key: 'id', label: 'ID', width: '64px' },
-  { key: 'userName', label: '用户名', minWidth: '150px' },
-  { key: 'nickName', label: '昵称', minWidth: '120px' },
-  { key: 'email', label: '邮箱', minWidth: '180px' },
-  { key: 'role', label: '角色' },
-  { key: 'status', label: '状态' },
-  { key: 'createdAt', label: '注册时间', minWidth: '170px' },
-  { key: 'actions', label: '操作', align: 'center' },
+  { key: 'userName', label: 'Tên người dùng', minWidth: '150px' },
+  { key: 'nickName', label: 'Biệt danh', minWidth: '120px' },
+  { key: 'email', label: 'Email', minWidth: '180px' },
+  { key: 'role', label: 'Vai trò' },
+  { key: 'status', label: 'Trạng thái' },
+  { key: 'createdAt', label: 'Thời gian đăng ký', minWidth: '170px' },
+  { key: 'actions', label: 'Thao tác', align: 'center' },
 ]
-const roleOptions = [{ label: '管理员', value: 'admin' }, { label: '普通用户', value: 'member' }]
-const statusOptions = [{ label: '正常', value: 0 }, { label: '已禁用', value: 1 }]
+const roleOptions = [{ label: 'Quản trị viên', value: 'admin' }, { label: 'Người dùng thường', value: 'member' }]
+const statusOptions = [{ label: 'Bình thường', value: 0 }, { label: 'Đã tắt', value: 1 }]
 const filters = reactive({ keyword: '', role: '', status: '' as number | string })
 let applied = { ...filters }
 const page = reactive({ current: 1, pageSize: 10, total: 0, pageCount: 0 })
@@ -88,7 +88,7 @@ const loading = ref(false)
 const failed = ref(false)
 const busy = ref<number | null>(null)
 let sequence = 0
-const dateText = (value: string) => value ? new Date(value).toLocaleString('zh-CN', { hour12: false }) : '—'
+const dateText = (value: string) => value ? new Date(value).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false }) : '—'
 
 const load = async () => {
   const seq = ++sequence
@@ -101,7 +101,7 @@ const load = async () => {
     })
     if (seq !== sequence) return
     if (resp.code !== 0) {
-      toast.error(resp.msg || '用户列表加载失败')
+      toast.error(resp.msg || 'Tải danh sách người dùng thất bại')
       failed.value = true
       list.value = []
       page.total = 0
@@ -127,11 +127,11 @@ const search = () => { applied = { ...filters }; page.current = 1; void load() }
 const reset = () => { Object.assign(filters, { keyword: '', role: '', status: '' }); search() }
 const removeUser = async (user: ManagedUser) => {
   if (busy.value !== null || user.id === authState.user?.id) return
-  if (!(await confirm({ title: '删除用户', message: `确认永久删除用户「${user.userName}」？其评论、收藏、观看历史和登录凭证也会删除。`, danger: true, confirmText: '删除' }))) return
+  if (!(await confirm({ title: 'Xoá người dùng', message: `Xác nhận xoá vĩnh viễn người dùng “${user.userName}”? Bình luận, yêu thích, lịch sử xem và thông tin xác thực đăng nhập của người dùng này cũng sẽ bị xoá.`, danger: true, confirmText: 'Xoá' }))) return
   busy.value = user.id
   try {
     const resp = await deleteManagedUser(user.id)
-    if (toast.result(resp, '用户已删除')) await load()
+    if (toast.result(resp, 'Đã xoá người dùng')) await load()
   } catch {
     // 请求层已统一显示网络和鉴权错误。
   } finally {
@@ -143,13 +143,13 @@ const changeStatus = async (user: ManagedUser) => {
   if (busy.value !== null) return
   const disabling = user.status === 0
   if (disabling && user.id === authState.user?.id) return
-  const action = disabling ? '禁用' : '启用'
-  if (!(await confirm({ title: `${action}用户`, message: `确认${action}「${user.userName}」？${disabling ? '该用户将立即退出登录。' : '该用户需要重新登录。'}`, danger: disabling, confirmText: action }))) return
+  const action = disabling ? 'Tắt' : 'Bật'
+  if (!(await confirm({ title: `${action} người dùng`, message: `Xác nhận ${action} “${user.userName}”? ${disabling ? 'Người dùng này sẽ đăng xuất ngay lập tức.' : 'Người dùng này cần đăng nhập lại.'}`, danger: disabling, confirmText: action }))) return
   if (busy.value !== null) return
   busy.value = user.id
   try {
     const resp = await changeManagedUserStatus(user.id, disabling ? 1 : 0)
-    if (toast.result(resp, `已${action}用户`)) await load()
+    if (toast.result(resp, `Đã ${action} người dùng`)) await load()
   } catch {
     // 请求层已统一显示网络和鉴权错误。
   } finally {
@@ -163,8 +163,8 @@ onBeforeUnmount(() => { sequence++ })
 const edit = reactive({ open: false, loading: false, id: 0, userName: '', nickName: '', email: '', role: 'member' })
 const editingSelf = computed(() => edit.id === authState.user?.id)
 const editRoleOptions = computed<UiOption[]>(() => [
-  { label: '管理员', value: 'admin', disabled: editingSelf.value, hint: editingSelf.value ? '不能修改当前登录账号的角色' : '' },
-  { label: '普通用户', value: 'member', disabled: editingSelf.value, hint: editingSelf.value ? '不能修改当前登录账号的角色' : '' },
+  { label: 'Quản trị viên', value: 'admin', disabled: editingSelf.value, hint: editingSelf.value ? 'Không thể sửa vai trò của tài khoản đang đăng nhập' : '' },
+  { label: 'Người dùng thường', value: 'member', disabled: editingSelf.value, hint: editingSelf.value ? 'Không thể sửa vai trò của tài khoản đang đăng nhập' : '' },
 ])
 const openEdit = (user: ManagedUser) => {
   if (busy.value !== null) return
@@ -180,7 +180,7 @@ const saveEdit = async () => {
     const resp = await updateManagedUser({
       id: edit.id, nickName: edit.nickName.trim(), email: edit.email.trim(), role: edit.role,
     })
-    if (toast.result(resp, '用户信息已更新')) {
+    if (toast.result(resp, 'Đã cập nhật thông tin người dùng')) {
       edit.open = false
       await load()
     }

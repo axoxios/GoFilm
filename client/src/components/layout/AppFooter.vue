@@ -119,7 +119,6 @@ onMounted(() => {
   min-width: 6rem;
 }
 
-/* 分类多时按两列排, 不再用空标题凑第二栏 */
 .footer__links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

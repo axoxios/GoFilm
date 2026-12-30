@@ -1,10 +1,4 @@
-/* ---------------------------------------------------------------
-   自建 UI 组件的全局样式
-   - .ui-btn 同时被 UiButton 组件和 confirm() 弹窗使用
-   - toast / confirm / viewer 由 JS 直接挂到 body, 不能用 scoped 样式
-   --------------------------------------------------------------- */
 
-/* 按钮 */
 .ui-btn {
     --btn-h: 36px;
     display: inline-flex;
@@ -109,7 +103,6 @@
     }
 }
 
-/* 消息提示 */
 .ui-toast-host {
     position: fixed;
     top: 18px;
@@ -175,7 +168,6 @@
     background: var(--accent);
 }
 
-/* 确认弹窗 */
 .ui-confirm {
     position: fixed;
     inset: 0;
@@ -228,7 +220,6 @@
     margin-top: 1.3rem;
 }
 
-/* 图片预览 */
 .ui-viewer {
     position: fixed;
     inset: 0;
@@ -307,7 +298,6 @@
     }
 }
 
-/* 输入类控件的共同外观: UiInput / UiSelect / UiNumber / UiDateRange */
 .ui-control {
     display: flex;
     align-items: center;
@@ -370,7 +360,6 @@
     color: var(--accent);
 }
 
-/* 下拉浮层 (UiSelect 传送到 body 后使用) */
 .ui-popper {
     position: fixed;
     z-index: 9800;

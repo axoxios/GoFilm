@@ -31,7 +31,6 @@
       </template>
     </UiTable>
 
-    <!-- 创建任务 -->
     <UiDialog v-model="addOpen" title="Tạo tác vụ định kỳ" width="600px">
       <UiField label="Chu kỳ tác vụ" hint="Biểu thức Cron (gồm giây), ví dụ: 0 */20 * * * ? nghĩa là thực thi mỗi 20 phút">
         <UiInput v-model="addForm.spec" placeholder="0 */20 * * * ?"/>
@@ -58,7 +57,6 @@
       </template>
     </UiDialog>
 
-    <!-- 修改任务: 周期和类型创建后不可修改 -->
     <UiDialog v-model="editOpen" title="Sửa tác vụ định kỳ" width="600px">
       <UiField label="Mã định danh tác vụ">
         <span class="admin-mono field-text">{{ editForm.id }}</span>

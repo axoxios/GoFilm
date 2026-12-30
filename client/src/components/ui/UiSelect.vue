@@ -74,10 +74,6 @@ import UiIcon from './UiIcon.vue'
 
 defineOptions({ inheritAttrs: false })
 
-/*
-  下拉选择: 单选/多选, 本地筛选(filterable), 远程搜索(remote, 防抖后触发 search 事件)
-  浮层传送到 body 并按触发器位置 fixed 定位, 放在表格单元格或弹窗内也不会被裁切
-*/
 const props = withDefaults(defineProps<{
   modelValue: any
   ariaLabel?: string
@@ -280,7 +276,6 @@ onBeforeUnmount(closeMenu)
   font-size: 12.5px;
 }
 
-/* 可搜索下拉内嵌的输入框不能撑高控件, 否则会比 UiInput/UiButton 高出一截 */
 .ui-select__value {
   display: flex;
   flex-wrap: wrap;

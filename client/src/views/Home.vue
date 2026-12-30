@@ -1,7 +1,6 @@
 <template>
   <div class="home">
     <HeroBanner v-if="data.banners.length" :banners="data.banners"/>
-    <!-- 没有海报时为固定顶栏让出位置 -->
     <div v-else class="home__spacer"/>
 
     <section v-if="!data.loaded" class="shell home__loading" aria-busy="true" aria-label="Đang tải phim">
@@ -16,21 +15,18 @@
         <Marquee :text="noticeText"/>
       </div>
 
-      <!-- 正在热播 -->
       <section class="shell section home__first-section">
         <SectionHeader title="Đang thịnh hành" eyebrow="Thịnh hành" to="/rank"/>
         <PosterRail v-if="data.trending.length" :list="data.trending"/>
         <EmptyState v-else text="Chưa có phim đang thịnh hành"/>
       </section>
 
-      <!-- 最新上架 -->
       <section class="shell section">
         <SectionHeader title="Mới lên sóng" eyebrow="Mới nhất" to="/vod/type/1"/>
         <PosterRail v-if="data.newArrivals.length" :list="data.newArrivals"/>
         <EmptyState v-else text="Chưa có phim mới lên sóng"/>
       </section>
 
-      <!-- 热度排行 -->
       <section class="shell section">
         <SectionHeader title="Xếp hạng độ phổ biến" eyebrow="Bảng xếp hạng">
           <template #chips>
@@ -59,7 +55,6 @@
         <EmptyState v-else text="Chưa có dữ liệu bảng xếp hạng"/>
       </section>
 
-      <!-- 专题合集 -->
       <section class="shell section" v-if="data.topics.length">
         <SectionHeader title="Chủ đề" eyebrow="Chủ đề" to="/topic"/>
         <div class="bento" :class="{ 'bento--featured': data.topics.length >= 4 }">
@@ -77,7 +72,6 @@
         </div>
       </section>
 
-      <!-- 按一级分类的影片栏 -->
       <section v-for="block in data.content" :key="block.nav.id" class="shell section">
         <SectionHeader
             v-if="block.nav.show"
@@ -204,14 +198,12 @@ onMounted(() => {
   .home__skeleton:nth-child(n+4) { display: none; }
 }
 
-/* 榜单 */
 .rank-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: clamp(16px, 3vw, 40px);
 }
 
-/* 专题合集 */
 .bento {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));

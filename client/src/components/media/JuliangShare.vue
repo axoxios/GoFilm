@@ -1,5 +1,4 @@
 <template>
-  <!-- 第三方脚本只在独立的 opaque origin 中执行，禁止添加 allow-same-origin。 -->
   <iframe v-if="html" ref="frame" sandbox="allow-scripts" :srcdoc="html" class="share-frame"
           title="Trình phát Juliang" allow="autoplay *; fullscreen *; picture-in-picture *" allowfullscreen/>
   <div v-else class="share-status" role="status">

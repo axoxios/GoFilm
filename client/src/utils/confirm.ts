@@ -1,9 +1,3 @@
-/*
-  确认弹窗, 替代 ElMessageBox.confirm
-  用法: if (await confirm({ title: '删除', message: '确认删除?' , danger: true })) { ... }
-  点击确认 resolve(true), 取消/遮罩/Esc resolve(false), 不会 reject
-  样式见 styles/ui.css 的 .ui-confirm
-*/
 interface ConfirmOptions {
     title?: string
     message: string

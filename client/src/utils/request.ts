@@ -3,10 +3,6 @@ import { toast } from './toast'
 import { router } from '../router/router'
 import { clearAuthToken, getToken, setToken } from './token'
 
-/*
-  对 axios 做简单的封装处理
-  顶部进度条代替原来的全屏 loading, 避免页面闪动
-*/
 
 let progressEl: HTMLDivElement | null = null
 let pending = 0

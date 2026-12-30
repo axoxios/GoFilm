@@ -8,12 +8,6 @@ export const PLAYER_URL_PLACEHOLDER = '{url}'
 
 const parseQuery = (source: string) => new URLSearchParams({ url: source, autoplay: '1' }).toString()
 
-/*
-  按站点配置生成 iframe 播放页地址:
-  1. 配置含 {url} 占位时按模板替换;
-  2. 只填域名时按 <域名>/parse?url=... 拼装;
-  3. 未配置时使用内置的巨量解析入口。
-*/
 export function buildPlayerUrl(source: string, playFrom: string, playerUrl = '', entry = 0): string {
   let parsed: URL
   try { parsed = new URL(source) } catch { return '' }
@@ -54,7 +48,6 @@ export function withoutEpisodeNavigation(json: string, source: string): string {
   }
   const current = boot.unit && boot.navigation.find((item: { unitId?: string } | null) => item?.unitId === boot.unit)
   boot.navigation = current ? [current] : []
-  // ONNX Runtime 动态导入 WASM 模块时不会沿用 srcdoc 的 <base>。
   if (typeof boot.assetBase === 'string' && /^\/(?!\/)/.test(boot.assetBase)) {
     boot.assetBase = new URL(boot.assetBase, source).href
   }

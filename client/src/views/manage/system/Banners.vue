@@ -40,7 +40,6 @@
     </UiTable>
 
     <UiDialog v-model="dialog.open" :title="dialog.isEdit ? 'Sửa thông tin banner' : 'Thêm banner'" width="720px">
-      <!-- 绑定影片: 搜索后一键带入影片信息 -->
       <div class="bind">
         <UiField label="Liên kết phim" hint="Nhập tên phim để tìm, sau khi chọn nhấn “Đưa thông tin phim vào” để ghi đè tên, danh mục, ảnh bìa, năm và trạng thái bên dưới">
           <div class="admin-inline">

@@ -1,8 +1,3 @@
-/*
-  轻量消息提示, 替代 ElMessage
-  用法: toast.success('保存成功') / toast.error(resp.msg)
-  样式见 styles/ui.css 的 .ui-toast
-*/
 type ToastType = 'success' | 'error' | 'warning' | 'info'
 
 let host: HTMLDivElement | null = null

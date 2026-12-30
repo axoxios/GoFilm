@@ -1,4 +1,3 @@
-/* 后台专用工作台样式：不改前台的排版与组件外观。 */
 .manage-home,
 body:has(.manage-home) .ui-dialog,
 body:has(.manage-home) .ui-confirm,
@@ -11,12 +10,10 @@ body:has(.manage-home) .ui-popper {
     font-size: 14px;
     line-height: 1.6;
 }
-/* 保留金色系，浅色强调色略加深，让小字号按钮文字达到 4.5:1。 */
 :root:not([data-mode="dark"]) .manage-home,
 :root:not([data-mode="dark"]) body:has(.manage-home) :is(.ui-dialog, .ui-confirm, .ui-popper) {
     --accent: #946A16;
 }
-/* 暗色下提高语义色亮度，保证状态标签与危险操作可读。 */
 [data-mode="dark"] .manage-home,
 [data-mode="dark"] body:has(.manage-home) :is(.ui-dialog, .ui-confirm, .ui-popper) {
     --success: #71C99C;
@@ -25,7 +22,6 @@ body:has(.manage-home) .ui-popper {
     --info: #8BB5EF;
 }
 [data-mode="dark"] body:has(.manage-home) :is(.ui-btn--success, .ui-btn--danger):hover:not(:disabled) { color: var(--accent-ink); }
-/* 浮层被 Teleport 到 body，用后台容器存在性限定，不污染前台。 */
 body:has(.manage-home) .ui-dialog { align-items: center; padding: 24px 16px; }
 body:has(.manage-home) .ui-dialog__box { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); border-radius: 14px; }
 body:has(.manage-home) .ui-dialog__head,

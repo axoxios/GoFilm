@@ -26,10 +26,6 @@
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import UiIcon from './UiIcon.vue'
 
-/*
-  弹窗: v-model 控制显隐, Esc/右上角/点击遮罩关闭, 关闭时触发 close
-  多个弹窗叠加时后打开的层级更高, Esc 只关闭最上层
-*/
 const props = withDefaults(defineProps<{
   modelValue: boolean
   title?: string

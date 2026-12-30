@@ -34,10 +34,6 @@ import { computed } from 'vue'
 import UiIcon from './UiIcon.vue'
 import UiSelect from './UiSelect.vue'
 
-/*
-  后台分页, 替代 el-pagination
-  页码或每页条数变化后触发 change(current, pageSize), 由页面重新拉取数据
-*/
 const props = withDefaults(defineProps<{
   current: number
   pageSize?: number

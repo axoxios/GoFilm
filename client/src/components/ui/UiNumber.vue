@@ -18,9 +18,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-/*
-  数字输入: 失焦/回车时按 min/max 收敛, 并对齐到 step 的整数倍(等价于 el-input-number 的 step-strictly)
-*/
 const props = withDefaults(defineProps<{
   modelValue: number
   min?: number

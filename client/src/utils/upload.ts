@@ -1,9 +1,6 @@
 import { ApiPost } from './request'
 import { toast } from './toast'
 
-/*
-  上传单张图片到 /manage/file/upload, 成功返回图片访问地址, 失败返回 null(已提示错误)
-*/
 const uploadImage = async (file: File): Promise<string | null> => {
     if (!file.type.startsWith('image/')) {
         toast.error('Chỉ có thể tải lên tệp hình ảnh')

@@ -1,7 +1,3 @@
-/*
-  Cloudflare Turnstile 人机校验组件
-  使用 explicit 模式按需加载官方脚本, 由页面自己决定何时渲染、重置与移除
-*/
 export const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
 
 export interface TurnstileApi {

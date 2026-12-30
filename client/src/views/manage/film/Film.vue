@@ -186,7 +186,6 @@ const ONGOING_KEYWORDS = [
   'ending soon', 'airing', 'on air', 'to be continued', 'tbc',
 ]
 
-// Dùng ranh giới thủ công vì \b trong JS không hỗ trợ chữ cái tiếng Việt có dấu
 const BOUNDARY_START = '(?:^|[\\s([{\\-–—:,;|/])'
 const BOUNDARY_END = '(?=$|[\\s)\\]}\\-–—:,;|/])'
 

@@ -16,7 +16,6 @@
       <p>Juliang mặc định thu thập trang phát đầy đủ của jlplayer, hỗ trợ chuyển luồng phát thủ công. Sau khi chuyển trang chính, ID phim từ nguồn thượng nguồn sẽ khác trang cũ, vui lòng xác nhận cách xử lý thư viện phim cũ và ánh xạ danh mục trước khi bật thu thập; đừng chạy ngay “Xoá sạch và thu thập lại”. Phạm vi tăng dần từ 1–168 giờ, khuyến nghị 24 giờ.</p>
     </details>
 
-    <!-- 采集任务进度 -->
     <section v-if="tasks.length" class="tasks" aria-label="Tiến trình tác vụ thu thập">
       <header class="tasks__head">
         <h2 class="tasks__title">Tác vụ thu thập</h2>
@@ -105,7 +104,6 @@
       </div>
     </details>
 
-    <!-- 添加 / 修改采集站 -->
     <UiDialog v-model="siteDialog.open" :title="siteDialog.isEdit ? 'Sửa thông tin trang nguồn' : 'Thêm trang thu thập'" width="620px">
       <UiField label="Tên nguồn *">
         <label class="ui-control" :class="{ 'collect-control--invalid': siteErrors.name }">
@@ -151,7 +149,6 @@
       </template>
     </UiDialog>
 
-    <!-- 一键采集 -->
     <UiDialog v-model="batch.open" title="Thu thập một chạm nhiều trang nguồn" width="480px">
       <UiField label="Trang thực thi">
         <UiSelect v-model="batch.ids" :options="options" label-key="name" value-key="id" multiple :max-tags="3"
@@ -166,7 +163,6 @@
       </template>
     </UiDialog>
 
-    <!-- 采集站分类映射 -->
     <UiDialog v-model="mapping.open" :title="`Ánh xạ danh mục · ${mapping.name}`" width="760px">
       <div v-if="mapping.loading" class="map-empty subtle">Đang lấy danh mục của trang thu thập…</div>
       <template v-else-if="mapping.data">
@@ -225,7 +221,6 @@
       </template>
     </UiDialog>
 
-    <!-- 危险操作: 需要输入密码 -->
     <UiDialog v-model="danger.open" :title="danger.mode === 'clear' ? 'Xoá toàn bộ dữ liệu phim' : 'Xoá dữ liệu phim và thu thập lại'"
               width="460px" @close="danger.password = ''">
       <p class="danger-tip">

@@ -41,7 +41,6 @@ onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <style scoped>
-/* 公告始终连续向右滚动；展开后可静态阅读全文。 */
 .marquee {
   display: flex;
   align-items: flex-start;

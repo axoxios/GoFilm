@@ -1,9 +1,3 @@
-/*
-  图片全屏预览, 替代 ElImageViewer
-  用法: Preview(['a.jpg', 'b.jpg'], 1)
-  支持 左右切换(按钮/方向键)、Esc 或点击遮罩关闭
-  样式见 styles/ui.css 的 .ui-viewer
-*/
 let viewer: HTMLDivElement | null = null
 let onKey: ((e: KeyboardEvent) => void) | null = null
 

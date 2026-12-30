@@ -1,6 +1,5 @@
 const fmt = {
     dateFormat(dateStamp: number, format: string = 'dd/mm/YYYY HH:MM:SS') {
-        // Hiển thị theo giờ Việt Nam (Asia/Ho_Chi_Minh), dateStamp tính bằng mili giây
         const parts = new Intl.DateTimeFormat('vi-VN', {
             timeZone: 'Asia/Ho_Chi_Minh', hourCycle: 'h23',
             year: 'numeric', month: '2-digit', day: '2-digit',

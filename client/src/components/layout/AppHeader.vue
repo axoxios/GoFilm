@@ -78,7 +78,6 @@
             </svg>
           </button>
 
-          <!-- 已登录: 用户菜单 -->
           <div v-if="user" class="user" @mouseenter="userMenu = true" @mouseleave="userMenu = false">
             <button class="user__btn" type="button" :aria-expanded="userMenu" @click="userMenu = !userMenu">
               <span class="user__avatar">{{ initial }}</span>
@@ -100,7 +99,6 @@
             </Transition>
           </div>
 
-          <!-- 未登录: 前台登录 / 注册 -->
           <RouterLink v-else class="btn btn-primary btn-sm login"
                       :to="{ path: '/login', query: { redirect: route.fullPath } }">
             <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
@@ -241,7 +239,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* 页首无底板、描边和模糊，滚动后才凸显磨玻璃导航。 */
 .topbar {
   position: fixed;
   inset: 0 0 auto 0;
@@ -370,7 +367,6 @@ onBeforeUnmount(() => {
   transform: rotate(180deg);
 }
 
-/* 子分类下拉: 按钮下方的玻璃面板, 两列 */
 .dropdown {
   position: absolute;
   top: calc(100% + 10px);
@@ -392,7 +388,6 @@ onBeforeUnmount(() => {
   background: rgb(18 16 13 / .9);
 }
 
-/* 鼠标从按钮移到面板时的桥接区域 */
 .dropdown::before {
   content: "";
   position: absolute;
@@ -493,7 +488,6 @@ onBeforeUnmount(() => {
   margin-left: .25rem;
 }
 
-/* 用户菜单 */
 .user {
   position: relative;
   margin-left: .25rem;
@@ -564,7 +558,6 @@ onBeforeUnmount(() => {
   transform: translateY(-4px);
 }
 
-/* 抽屉 */
 .drawer-mask {
   position: fixed;
   inset: 0;

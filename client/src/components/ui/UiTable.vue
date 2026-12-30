@@ -40,11 +40,6 @@
 import { computed, ref } from 'vue'
 import type { UiColumn } from './types'
 
-/*
-  数据表格, 替代 el-table
-  - columns 描述列; 单元格默认显示 row[key], 自定义内容用具名插槽 #cell-<key>="{ row, index }"
-  - sortable 列点击表头在当前页内本地排序(升序 → 降序 → 取消), 与原 el-table 的 sortable 行为一致
-*/
 const props = withDefaults(defineProps<{
   columns: UiColumn[]
   data: any[]
@@ -205,7 +200,6 @@ tbody tr:hover td {
   transition: opacity .2s var(--ease);
 }
 
-/* 窄屏: 每行折成卡片, 表头文字移到单元格前 */
 @media (max-width: 720px) {
   thead {
     display: none;

@@ -71,7 +71,6 @@ const remarkText = computed(() => {
     return y > 0 && x >= 0 && x <= y
   }
 
-  // Bản sao chỉ dùng để so khớp (không dùng chỉ số để cắt ngược lại chuỗi gốc r)
   const s = r
     .toLowerCase()
     .replace(
@@ -104,7 +103,6 @@ const remarkText = computed(() => {
   const hit = (re: string) => new RegExp(`${B}(?:${re})${E}`).test(s)
   const hasEnd = hit('end|hoàn tất|hoan tat|hoàn thành|hoan thanh|trọn bộ|tron bo|đủ bộ|du bo|đã kết thúc')
 
-  // 1. Hoàn thành kèm tiến độ X/Y (x === y) hoặc tổng số đơn vị
   const fullRatio = s.match(
     new RegExp(`${B}(?:full|hoàn tất|hoan tat|hoàn thành|hoan thanh|trọn bộ|tron bo|đủ bộ|du bo|đã kết thúc)${SEP}*(\\d+)\\s*/\\s*(\\d+)${E}`)
   )
@@ -119,11 +117,9 @@ const remarkText = computed(() => {
     return `Full ${fullUnit[1]}/${fullUnit[1]}`
   }
 
-  // 2. Gộp mùa + tập (vd: S01E05, SS2 E12)
   const se = s.match(new RegExp(`${B}ss?(\\d{1,2})\\s*[-–—]?\\s*(?:ep?|tập|tap)\\s*(\\d+(?:\\.\\d+)?)${E}`))
   if (se) return `S${se[1]}E${se[2]}`
 
-  // 3. Tập cuối & đơn vị phát sóng kèm số
   if (hit('(?:tập|tap|kỳ|ky|chương|chuong|hồi|hoi)\\s*cuối')) return 'Tập cuối'
 
   const unitLabels: Record<string, string> = {
@@ -164,7 +160,6 @@ const remarkText = computed(() => {
     if (ratioOk && !isBadBefore && !isBadAfter) return `Số ${num}`
   }
 
-  // 4. Phần / Mùa / Season / Part / SS / S
   const seasonLabels: Record<string, string> = {
     phần: 'Phần', phan: 'Phần', part: 'Phần',
     mùa: 'Mùa', mua: 'Mùa', season: 'Mùa',
@@ -175,7 +170,6 @@ const remarkText = computed(() => {
   const ss = s.match(new RegExp(`${B}(ss|s)\\s*(\\d{1,2})${E}`))
   if (ss) return `${ss[1].toUpperCase()}${ss[2]}`
 
-  // 5. Trạng thái (ưu tiên trailer/teaser/sắp chiếu trước full)
   const statusMap: [string, string][] = [
     ['trailer', 'Trailer'],
     ['teaser', 'Teaser'],
@@ -190,15 +184,12 @@ const remarkText = computed(() => {
     if (hit(pattern)) return label
   }
 
-  // 6. Tiến độ X/Y đứng riêng
   const ratio = s.match(new RegExp(`${B}(\\d+)\\s*/\\s*(\\d+)${E}`))
   if (ratio && isValidRatio(ratio[1], ratio[2])) return `${ratio[1]}/${ratio[2]}`
 
-  // 7. Chất lượng kèm độ phân giải
   const hd = s.match(new RegExp(`${B}(full\\s*[-–—]?\\s*hd|fhd|hd)\\s*(\\d{3,4}p)${E}`))
   if (hd) return `${hd[1] === 'hd' ? 'HD' : 'FHD'} ${hd[2]}`
 
-  // 8. Âm thanh / phụ đề -> trạng thái chiếu -> chất lượng
   const qualityMap: [string, string][] = [
     ['lồng tiếng|long tieng', 'Lồng tiếng'],
     ['thuyết minh|thuyet minh', 'Thuyết minh'],

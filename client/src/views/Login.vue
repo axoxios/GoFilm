@@ -1,6 +1,5 @@
 <template>
   <div class="auth">
-    <!-- 左侧: 海报墙 -->
     <aside class="auth__art" aria-hidden="true">
       <div class="auth__wall">
         <div v-for="(col, ci) in columns" :key="ci" class="auth__col" :class="`auth__col--${ci}`">
@@ -15,7 +14,6 @@
       </div>
     </aside>
 
-    <!-- 右侧: 表单 -->
     <main class="auth__panel">
       <div class="auth__top">
         <RouterLink class="auth__brand" to="/">
@@ -250,7 +248,6 @@ onMounted(() => {
   background: var(--bg);
 }
 
-/* 海报墙 */
 .auth__art {
   position: relative;
   overflow: hidden;
@@ -342,7 +339,6 @@ onMounted(() => {
   color: var(--fg-muted);
 }
 
-/* 表单区域 */
 .auth__panel {
   display: flex;
   flex-direction: column;

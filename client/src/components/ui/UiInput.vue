@@ -38,10 +38,6 @@
 import { computed, ref } from 'vue'
 import UiIcon from './UiIcon.vue'
 
-/*
-  文本输入: text / password / textarea
-  number 修饰: 传 number 时把输入值转成数字(空串保持空串)
-*/
 const props = withDefaults(defineProps<{
   modelValue?: string | number | null
   type?: 'text' | 'password' | 'textarea'

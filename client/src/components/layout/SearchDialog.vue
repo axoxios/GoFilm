@@ -28,7 +28,6 @@
           </div>
 
           <div class="sd__body">
-            <!-- 未输入: 大家都在搜 -->
             <template v-if="!kw">
               <p v-if="hot.length" class="sd__label">
                 <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
@@ -54,7 +53,6 @@
               <p v-else class="sd__empty">Nhập tên phim hoặc diễn viên để bắt đầu tìm kiếm</p>
             </template>
 
-            <!-- 输入后: 实时结果 -->
             <template v-else>
               <p v-if="loading && !results.length" class="sd__empty">Đang tìm kiếm…</p>
               <p v-else-if="!results.length" class="sd__empty">Không tìm thấy phim nào liên quan đến “{{ kw }}”</p>

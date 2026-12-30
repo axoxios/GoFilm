@@ -15,14 +15,9 @@
 <script setup lang="ts">
 import UiIcon from './UiIcon.vue'
 
-/*
-  时间范围, 替代 el-date-picker type=datetimerange
-  对外的值与原来一致: ['YYYY-MM-DD HH:mm:ss', 'YYYY-MM-DD HH:mm:ss'], 未选完整时为 []
-*/
 const props = defineProps<{ modelValue: string[] }>()
 const emit = defineEmits<{ (e: 'update:modelValue', v: string[]): void }>()
 
-// 'YYYY-MM-DD HH:mm:ss' <-> 'YYYY-MM-DDTHH:mm:ss'
 const toLocal = (v?: string) => (v ? v.replace(' ', 'T') : '')
 const fromLocal = (v: string) => {
   if (!v) return ''

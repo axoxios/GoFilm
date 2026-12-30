@@ -50,11 +50,6 @@ import { confirm } from '@/utils/confirm'
 import { UiButton, UiField, UiNumber, UiPageHead, UiRadioGroup, UiSwitch, UiTag } from '@/components/ui'
 import type { UiOption } from '@/components/ui'
 
-/*
-  工具: 批量热度
-  名称按行拆分并去重, 后端先精确匹配影片名, 没有精确命中时退回模糊匹配,
-  模糊命中多个候选时不修改, 由管理员改用全名重新提交
-*/
 interface HitsResultItem {
   name: string
   status: 'updated' | 'similar' | 'ambiguous' | 'missing'

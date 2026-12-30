@@ -1,9 +1,5 @@
 import { ApiGet } from '@/utils/request'
 
-/*
-  站点配置: 前台多个页面(首页公告、播放器地址)都要读, 短时共享请求;
-  后台保存后调用 refreshSiteConfig 让缓存失效
-*/
 export interface SiteConfig {
   siteName?: string
   domain?: string

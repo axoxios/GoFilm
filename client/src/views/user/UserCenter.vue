@@ -1,6 +1,5 @@
 <template>
   <div class="shell center">
-    <!-- 顶部身份卡: 头像、昵称与收藏/观看统计 -->
     <header class="center__head">
       <div class="center__identity">
         <span class="center__avatar" aria-hidden="true">{{ initial }}</span>
@@ -98,7 +97,6 @@ watch(() => route.path, loadStats)
   padding-top: 1.25rem;
 }
 
-/* 身份卡 */
 .center__head {
   display: flex;
   flex-wrap: wrap;
@@ -196,7 +194,6 @@ watch(() => route.path, loadStats)
   color: var(--fg-subtle);
 }
 
-/* 左侧导航 + 右侧内容 */
 .center__body {
   display: grid;
   grid-template-columns: 208px minmax(0, 1fr);
@@ -270,7 +267,6 @@ watch(() => route.path, loadStats)
   }
 }
 
-/* 窄屏上四项平铺会溢出, 改为两列网格一次显示完整 */
 @media (max-width: 560px) {
   .center__nav {
     display: grid;

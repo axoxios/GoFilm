@@ -43,7 +43,6 @@
     </div>
 
     <div class="browse__body">
-      <!-- 左侧筛选 -->
       <aside class="filters">
         <button class="filters__toggle" type="button" :aria-expanded="filtersOpen" aria-controls="browse-filters" @click="filtersOpen = !filtersOpen">
           Bộ lọc
@@ -70,7 +69,6 @@
         </div>
       </aside>
 
-      <!-- 右侧影片 -->
       <section class="browse__main">
         <template v-if="list.length">
           <div v-if="view === 'grid'" class="grid">
@@ -260,7 +258,6 @@ watch(() => route.fullPath, () => {
   color: var(--fg-subtle);
 }
 
-/* 排序栏 */
 .sortbar {
   display: flex;
   align-items: center;
@@ -323,7 +320,6 @@ watch(() => route.fullPath, () => {
   color: var(--fg);
 }
 
-/* 排序栏 chip: 保持胶囊外观与触控高度 */
 .sortbar .chip {
   min-height: 44px;
   height: auto;
@@ -350,7 +346,6 @@ watch(() => route.fullPath, () => {
   font-weight: 600;
 }
 
-/* 左侧筛选: 选项等宽成列, 文字左对齐, 选中项用浅金底色 */
 .filters__chips .chip {
   display: block;
   width: 100%;
@@ -384,7 +379,6 @@ watch(() => route.fullPath, () => {
   outline-offset: 2px;
 }
 
-/* 左右结构: 左侧筛选加宽, 右侧海报网格随之收窄 */
 .browse__body {
   display: grid;
   grid-template-columns: 288px minmax(0, 1fr);
@@ -405,7 +399,6 @@ watch(() => route.fullPath, () => {
   display: none;
 }
 
-/* 标签独占一列, 各分组的标签列宽度一致, 选项按列对齐 */
 .filters__group {
   display: grid;
   grid-template-columns: 2.75rem minmax(0, 1fr);
@@ -440,7 +433,6 @@ watch(() => route.fullPath, () => {
   gap: 1.4rem .9rem;
 }
 
-/* 列表模式 */
 .rows {
   display: flex;
   flex-direction: column;
@@ -525,7 +517,6 @@ watch(() => route.fullPath, () => {
     padding-right: 0;
   }
 
-  /* 收起状态下筛选平铺, 标签列与选项列一并放宽 */
   .filters__group {
     grid-template-columns: 3.25rem minmax(0, 1fr);
     gap: .5rem .75rem;

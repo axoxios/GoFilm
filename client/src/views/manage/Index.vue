@@ -66,9 +66,6 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { ApiGet } from '@/utils/request'
 import { UiButton, UiIcon, UiPageHead, UiTag } from '@/components/ui'
 
-/*
-  后台首页: 只调用现有的列表接口汇总数量, 不新增后端接口
-*/
 const loading = ref(false)
 const site = ref<Record<string, any>>({})
 const sites = ref<any[]>([])

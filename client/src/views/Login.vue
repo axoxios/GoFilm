@@ -127,14 +127,12 @@ const showPwd = ref(false)
 const form = reactive({ userName: '', email: '', password: '', confirm: '' })
 const siteName = ref('GoFilm')
 const posters = ref<string[]>([])
-// Cloudflare Turnstile: 站点密钥由后台下发, 私有密钥只在服务端
 const turnstileSiteKey = ref('')
 const turnstileHost = ref<HTMLElement | null>(null)
 const turnstileToken = ref('')
 let turnstileApi: TurnstileApi | null = null
 let turnstileWidget = ''
 
-// 海报墙分 3 列, 每列首尾相接用于无缝滚动
 const columns = computed(() => {
   const list = posters.value
   if (!list.length) return [[], [], []] as string[][]
@@ -147,7 +145,6 @@ const hideImg = (e: Event) => ((e.target as HTMLImageElement).style.visibility =
 
 const redirectTarget = () => {
   const r = String(route.query.redirect || '/')
-  // 只允许站内相对地址, 且前台登录不跳进后台
   return r.startsWith('/') && !r.startsWith('//') && !r.startsWith('/admin') ? r : '/'
 }
 
@@ -155,7 +152,6 @@ const switchMode = (mode: 'login' | 'register') => {
   router.replace({ path: mode === 'login' ? '/login' : '/register', query: route.query })
 }
 
-// 只有注册页且后台配置了站点密钥时才挂载人机校验组件
 const mountCaptcha = async () => {
   const host = turnstileHost.value
   if (!host || !turnstileSiteKey.value) return
@@ -167,7 +163,6 @@ const mountCaptcha = async () => {
       return
     }
   }
-  // 等待脚本期间可能已经切回登录页
   if (!host.isConnected) return
   turnstileToken.value = ''
   turnstileWidget = turnstileApi.render(host, {
@@ -187,7 +182,6 @@ const clearCaptcha = () => {
   turnstileToken.value = ''
 }
 
-// Turnstile 令牌只能使用一次, 提交失败后需要重新验证
 const resetCaptcha = () => {
   turnstileToken.value = ''
   if (turnstileApi && turnstileWidget) {
@@ -224,7 +218,6 @@ const submit = () => {
       if (isRegister.value) resetCaptcha()
       return
     }
-    // token 已由请求拦截器从响应头写入 localStorage
     if (!getToken()) return toast.error('Không nhận được thông tin xác thực đăng nhập, vui lòng thử lại')
     setUser(resp.data)
     toast.success(isRegister.value ? 'Đăng ký thành công, đã tự động đăng nhập' : 'Đăng nhập thành công')
@@ -236,7 +229,6 @@ onMounted(() => {
   ApiGet('/config/basic').then((resp: any) => {
     if (resp?.code !== 0) return
     if (resp.data?.siteName) siteName.value = resp.data.siteName
-    // 站点密钥可公开, 后台未配置时为空, 注册页就不加载人机校验
     turnstileSiteKey.value = String(resp.data?.turnstileSiteKey || '')
   })
   ApiGet('/index').then((resp: any) => {

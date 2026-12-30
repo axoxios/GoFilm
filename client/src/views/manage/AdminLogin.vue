@@ -47,7 +47,6 @@ const redirectTarget = () => {
 const submit = () => {
   if (!form.userName || !form.password) return toast.error('Tên người dùng và mật khẩu không được để trống')
   loading.value = true
-  // /login 只接受管理员账户, 普通用户会返回「没有后台管理权限」
   ApiPost('/login', { userName: form.userName, password: form.password }).then((resp: any) => {
     if (resp?.code !== 0) {
       toast.error(resp?.msg || 'Đăng nhập thất bại')

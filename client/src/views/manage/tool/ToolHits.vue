@@ -120,7 +120,6 @@ const run = async () => {
     })
     if (toast.result(resp, 'Hoàn tất xử lý độ phổ biến')) result.value = resp.data
   } catch {
-    // 请求层已统一显示网络和鉴权错误。
   } finally {
     loading.value = false
   }

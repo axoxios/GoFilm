@@ -72,7 +72,6 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import UiIcon from './UiIcon.vue'
 
-// 下拉菜单通过 Teleport 渲染，外部属性应落在 combobox 触发器上。
 defineOptions({ inheritAttrs: false })
 
 /*
@@ -129,7 +128,6 @@ const values = computed<any[]>(() => {
 const hasValue = computed(() => values.value.length > 0)
 const isSelected = (it: any) => values.value.some((v) => v === valueOf(it))
 
-// 远程模式下当前选中项可能已不在 options 里, 缓存一份已选项用于回显
 const known = new Map<any, any>()
 watch(() => props.options, (list) => (list || []).forEach((it) => known.set(valueOf(it), it)), { immediate: true })
 const selectedItems = computed(() => values.value.map((v) => known.get(v)).filter(Boolean))
@@ -263,7 +261,6 @@ const onKey = (e: KeyboardEvent) => {
       closeMenu()
       break
   }
-  // 输入框和外层都绑定了 keydown, 避免同一次按键处理两遍
   e.stopPropagation()
 }
 

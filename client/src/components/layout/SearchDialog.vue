@@ -133,7 +133,6 @@ const metaOf = (m: any) =>
 
 const hideImg = (e: Event) => ((e.target as HTMLImageElement).style.opacity = '0')
 
-// 静默请求: 搜索无结果时后端返回失败码, 不弹 toast、不显示顶部进度条
 const quietGet = (url: string, params: any) =>
     fetch(`/api${url}?${new URLSearchParams(params)}`).then((r) => r.json()).catch(() => null)
 

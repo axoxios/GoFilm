@@ -46,7 +46,7 @@ Image được phát hành thông qua [GitHub Actions](./.github/workflows/publi
 
 ## Các thay đổi chính so với bản gốc (upstream)
 
-- Làm lại frontend và trang quản trị Vue bằng các component và giao diện (theme) tự xây dựng; tổ chức lại mục nổi bật trên trang chủ, bảng xếp hạng, chuyên đề và bộ lọc kho phim.
+- Làm lại frontend và trang quản trị Vue bằng các component và giao diện (theme) tự xây dựng; tổ chức lại mục nổi bật trên trang chủ, bảng xếp hạng, chủ đề và bộ lọc kho phim.
 - Chuyển cơ sở dữ liệu sang dùng PostgreSQL ở môi trường production và SQLite khi phát triển cục bộ; Redis (tùy chọn) chỉ lưu bộ nhớ đệm dữ liệu nóng công khai có giới hạn bộ nhớ, không thay thế cơ sở dữ liệu.
 - Tích hợp nguồn thu thập tài nguyên và trình phát từ Juliang, bổ sung đăng ký tài khoản, lịch sử xem, yêu thích và bình luận theo từng tập.
 - Dịch vụ Go trực tiếp phục vụ frontend và `/api`, phát hành image qua GitHub Container Registry; Docker Compose chỉ quản lý app và PostgreSQL, còn reverse proxy do máy chủ tự cấu hình.

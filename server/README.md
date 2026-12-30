@@ -125,7 +125,7 @@ Khi khởi động, `plugin/SystemInit/DatabaseInIt.go` sẽ tự động tạo 
 | files | Thông tin hình ảnh đã tải lên và đồng bộ |
 | picture_queue | Hàng đợi hình ảnh chờ đồng bộ về máy cục bộ |
 | failure_records | Bản ghi lỗi thu thập dữ liệu để thử lại sau |
-| topics | Bộ sưu tập chuyên đề |
+| topics | Chủ đề |
 
 > Các trường chính của bảng `search`
 
@@ -184,8 +184,8 @@ Tìm kiếm toàn văn sử dụng `LIKE` để khớp với `name` / `sub_title
 | Lọc danh mục phim | /filmClassifySearch | client/src/views/Browse.vue | GET | `Pid` (int, ID danh mục cấp 1)<br>`Category` (int, ID danh mục cấp 2)<br>`Plot` / `Area` / `Language` / `Year` (string)<br>`Sort` (string, cách sắp xếp) |
 | Bảng xếp hạng độ phổ biến | /rank | client/src/views/Rank.vue | GET | `period` (`week` \| `month`)<br>`current` / `pageSize` |
 | Top bảng xếp hạng | /rank/top | client/src/views/Home.vue | GET | `period` (`week` \| `month`)<br>`limit` |
-| Danh sách chuyên đề | /topic/list | client/src/views/Topic.vue | GET | Không có |
-| Chi tiết chuyên đề | /topic/detail | client/src/views/TopicDetail.vue | GET | `id` (int, ID chuyên đề) |
+| Danh sách chủ đề | /topic/list | client/src/views/Topic.vue | GET | Không có |
+| Chi tiết chủ đề | /topic/detail | client/src/views/TopicDetail.vue | GET | `id` (int, ID chủ đề) |
 | Đăng nhập quản trị | /login | client/src/views/manage/AdminLogin.vue | POST | `userName` / `password`, chỉ dành cho vai trò `admin`; thành công sẽ trả token trong header phản hồi `new-token` |
 | Đăng nhập người dùng | /user/login | client/src/views/Login.vue | POST | `userName` (tên đăng nhập hoặc email) / `password` |
 | Đăng ký người dùng | /user/register | client/src/views/Login.vue | POST | `userName` (3-20 ký tự) / `email` (không bắt buộc) / `password` (6-32 ký tự), đăng nhập ngay sau khi thành công |
@@ -201,7 +201,7 @@ Toàn bộ `/api/manage/*` đều yêu cầu đăng nhập bằng tài khoản q
 | --- | --- | --- |
 | Cấu hình trang | `GET /config/basic` · `POST /config/basic/update` · `GET /config/basic/reset` | Tên trang, tên miền, Logo, SEO, thông báo trang chủ (`notice`), công tắc bảo trì |
 | Áp phích (Banner) | `GET /banner/list` · `GET /banner/find` · `POST /banner/add` · `POST /banner/update` · `GET /banner/del` | Carousel Hero trên trang chủ |
-| Chuyên đề | `GET /topic/list` · `GET /topic/find` · `POST /topic/add` · `POST /topic/update` · `GET /topic/del` | Bộ sưu tập chuyên đề |
+| Chủ đề | `GET /topic/list` · `GET /topic/find` · `POST /topic/add` · `POST /topic/update` · `GET /topic/del` | Chủ đề |
 | Người dùng | `GET /user/info` | Người dùng đang đăng nhập |
 | Trang thu thập | `GET /collect/list` · `GET /collect/find` · `POST /collect/test` · `POST /collect/add` · `POST /collect/update` · `POST /collect/change` · `GET /collect/del` · `GET /collect/options` | Quản lý trang nguồn tài nguyên |
 | Bản ghi lỗi | `GET /collect/record/list` · `GET /collect/record/retry` · `GET /collect/record/retry/all` · `GET /collect/record/clear/done` · `GET /collect/record/clear/all` | Thử lại các mục thu thập thất bại |

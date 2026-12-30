@@ -52,7 +52,7 @@
             </Transition>
           </div>
           <RouterLink class="nav__link" active-class="is-active" to="/rank">Xếp hạng</RouterLink>
-          <RouterLink class="nav__link" active-class="is-active" to="/topic">Chuyên đề</RouterLink>
+          <RouterLink class="nav__link" active-class="is-active" to="/topic">Chủ đề</RouterLink>
         </nav>
 
         <div class="topbar__right">
@@ -94,7 +94,7 @@
                             @click="userMenu = false">Trang quản trị</RouterLink>
                 <RouterLink class="dropdown__item" to="/me" @click="userMenu = false">Cài đặt tài khoản</RouterLink>
                 <RouterLink class="dropdown__item" to="/me/history" @click="userMenu = false">Lịch sử xem</RouterLink>
-                <RouterLink class="dropdown__item" to="/me/favorites" @click="userMenu = false">Yêu thích của tôi</RouterLink>
+                <RouterLink class="dropdown__item" to="/me/favorites" @click="userMenu = false">Yêu thích</RouterLink>
                 <button class="dropdown__item" type="button" @click="logout">Đăng xuất</button>
               </div>
             </Transition>
@@ -131,13 +131,13 @@
               @click="drawer = false"
           >{{ n.name }}</RouterLink>
           <RouterLink class="drawer__link" to="/rank" @click="drawer = false">Xếp hạng</RouterLink>
-          <RouterLink class="drawer__link" to="/topic" @click="drawer = false">Chuyên đề</RouterLink>
+          <RouterLink class="drawer__link" to="/topic" @click="drawer = false">Chủ đề</RouterLink>
           <RouterLink v-if="!user" class="drawer__link" :to="{ path: '/login', query: { redirect: route.fullPath } }"
                       @click="drawer = false">Đăng nhập / Đăng ký</RouterLink>
           <template v-else>
             <RouterLink class="drawer__link" to="/me" @click="drawer = false">Cài đặt tài khoản</RouterLink>
             <RouterLink class="drawer__link" to="/me/history" @click="drawer = false">Lịch sử xem</RouterLink>
-            <RouterLink class="drawer__link" to="/me/favorites" @click="drawer = false">Yêu thích của tôi</RouterLink>
+            <RouterLink class="drawer__link" to="/me/favorites" @click="drawer = false">Yêu thích</RouterLink>
             <button class="drawer__link" type="button" @click="logout">Đăng xuất</button>
           </template>
         </nav>
@@ -170,9 +170,7 @@ const scrolled = ref(false)
 const isHome = computed(() => route.path === '/' || route.path === '/index')
 const activePid = computed(() => (route.path.startsWith('/vod/type/') ? String(route.params.pid ?? '') : ''))
 const isDark = computed(() => globalState?.isDark ?? false)
-// 全站页首融入背景，滚动后才显示玻璃底板。
 const floating = computed(() => scrolled.value)
-// 播放区始终为深色；日间模式的页首导航也使用浅色文字，滚动后恢复全局主题。
 const navbarMode = computed(() => route.path === '/vod/play' && !floating.value ? 'dark' : undefined)
 const user = computed(() => (getToken() ? authState.user : null))
 const initial = computed(() => (user.value?.nickName || user.value?.userName || '?').slice(0, 1).toUpperCase())
@@ -184,7 +182,6 @@ const openMenu = (id: number) => {
   if (closeTimer) clearTimeout(closeTimer)
   activeMenu.value = id
 }
-// 稍作延迟, 鼠标从按钮移到下拉面板的间隙不会关闭
 const closeMenu = () => {
   closeTimer = setTimeout(() => (activeMenu.value = null), 120)
 }
@@ -204,7 +201,6 @@ const onScroll = () => {
   scrolled.value = window.scrollY > 8
 }
 
-// ⌘K / Ctrl+K 打开搜索
 const onKey = (e: KeyboardEvent) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
@@ -218,8 +214,6 @@ onMounted(() => {
   window.addEventListener('keydown', onKey)
   loadSiteConfig().then(config => { site.value = config })
   loadNavCategories().then(categories => { navs.value = categories })
-  // 有 token 时刷新一次用户信息(角色可能已变更)
-  // 静默请求, token 失效时只清理本地登录态, 不弹提示也不跳转
   const token = getToken()
   if (token?.value) {
     fetch('/api/user/info', { headers: { [token.key]: token.value } })

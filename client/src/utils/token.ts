@@ -27,16 +27,13 @@ const readJSON = <T>(key: string): T | null => {
     }
 }
 
-// 响应式的登录状态, 头部用户菜单等处直接读取
 const authState = reactive<{ user: AuthUser | null }>({ user: readJSON<AuthUser>(USER_KEY) })
 
-// 将 token 存储到 localStorage 中
 const setToken = (token: string) => {
     const auth = { key: 'auth-token', value: token }
     localStorage.setItem(TOKEN_KEY, JSON.stringify(auth))
 }
 
-// 获取 localStorage 中的 token 信息
 const getToken = (): { key: string, value: string } | null => readJSON(TOKEN_KEY)
 
 const setUser = (user: AuthUser | null) => {
@@ -47,7 +44,6 @@ const setUser = (user: AuthUser | null) => {
 
 const isAdmin = () => !!getToken() && authState.user?.role === 'admin'
 
-// 删除 localStorage 中的 token 与用户信息
 const clearAuthToken = () => {
     localStorage.removeItem(TOKEN_KEY)
     setUser(null)

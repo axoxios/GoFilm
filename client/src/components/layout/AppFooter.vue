@@ -28,7 +28,7 @@
             <h4 class="footer__h">Khám phá</h4>
             <div class="footer__links footer__links--single">
               <RouterLink class="footer__link" to="/rank">Bảng xếp hạng</RouterLink>
-              <RouterLink class="footer__link" to="/topic">Bộ sưu tập chuyên đề</RouterLink>
+              <RouterLink class="footer__link" to="/topic">Chủ đề</RouterLink>
               <RouterLink class="footer__link" to="/search">Tìm kiếm phim</RouterLink>
             </div>
           </div>

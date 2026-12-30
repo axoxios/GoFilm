@@ -38,7 +38,6 @@ import { computed, ref, watch } from 'vue'
 const props = defineProps<{
   item: Record<string, any>
   width?: string
-  // 元信息是否附带分类名(片库页: 年份 · 地区 · 分类)
   showClass?: boolean
 }>()
 
@@ -50,7 +49,6 @@ const score = computed(() => {
   return Number.isFinite(s) ? s : 0
 })
 
-// 状态角标: 优先展示更新状态, 过长时压缩为集数
 const remarkText = computed(() => {
   const r = String(props.item?.remarks ?? '').trim()
   if (!r) return ''

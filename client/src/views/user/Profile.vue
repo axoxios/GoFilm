@@ -107,7 +107,6 @@ const save = () => {
 }
 
 onMounted(() => {
-  // 先用本地缓存的登录信息填充, 再用接口返回的最新资料校正
   apply(authState.user)
   ApiGet('/user/info').then((resp: any) => {
     if (resp?.code !== 0) return

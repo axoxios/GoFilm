@@ -8,7 +8,6 @@ import { clearAuthToken, getToken, setToken } from './token'
   顶部进度条代替原来的全屏 loading, 避免页面闪动
 */
 
-// ---------------------------------- 顶部进度条 ----------------------------------
 let progressEl: HTMLDivElement | null = null
 let pending = 0
 let hideTimer: ReturnType<typeof setTimeout> | null = null
@@ -54,7 +53,6 @@ const service = axios.create({
   timeout: 80000,
 })
 
-// 请求拦截
 service.interceptors.request.use((config: any) => {
   startProgress()
   const token = getToken()
@@ -67,7 +65,6 @@ service.interceptors.request.use((config: any) => {
   return Promise.reject(error)
 })
 
-// 响应拦截
 service.interceptors.response.use((response) => {
   finishProgress()
   const token = response.headers['new-token']

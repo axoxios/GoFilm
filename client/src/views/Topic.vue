@@ -2,8 +2,8 @@
   <div class="topic">
     <div class="shell topic__inner">
       <header class="topic__head">
-        <span class="eyebrow">Chuyên đề</span>
-        <h1 class="display-md">Bộ sưu tập chuyên đề</h1>
+        <span class="eyebrow">Chủ đề</span>
+        <h1 class="display-md">Chủ đề</h1>
       </header>
 
       <div v-if="list.length" class="topic__grid">
@@ -14,7 +14,7 @@
           <span class="tile__count">{{ t.total }} phim</span>
         </RouterLink>
       </div>
-      <EmptyState v-else text="Chưa có bộ sưu tập chuyên đề, bạn có thể thêm trong trang quản trị"/>
+      <EmptyState v-else text="Chưa có chủ đề, bạn có thể thêm trong trang quản trị"/>
     </div>
   </div>
 </template>

@@ -21,7 +21,6 @@ const props = defineProps<{
   disabled?: boolean
 }>()
 
-// change 在 v-model 更新之后触发, 回调里读到的已是新值
 const emit = defineEmits<{
   (e: 'update:modelValue', v: boolean): void
   (e: 'change', v: boolean): void

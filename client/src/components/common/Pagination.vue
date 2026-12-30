@@ -37,7 +37,6 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{ (e: 'change', page: number): void }>()
 
-// 生成带省略号的分页序列
 const pages = computed<(number | string)[]>(() => {
   const total = props.pageCount
   const cur = props.current

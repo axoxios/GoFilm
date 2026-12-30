@@ -45,7 +45,6 @@ const emit = defineEmits<{
 const boxRef = ref<HTMLElement>()
 const zIndex = ref(3000)
 
-// 全局弹窗栈: 记录打开顺序, 用于层级与 Esc 处理
 const stack: number[] = ((window as any).__uiDialogStack ||= [])
 const seq = ((window as any).__uiDialogSeq ||= { n: 3000 })
 const myId = ++seq.n
@@ -54,7 +53,6 @@ const close = () => {
   emit('update:modelValue', false)
 }
 
-// 只有在遮罩上按下并抬起才算点击遮罩, 避免在输入框里拖选文字到外面时误关
 let downOnMask = false
 const onMaskDown = () => (downOnMask = true)
 const onMaskUp = () => {

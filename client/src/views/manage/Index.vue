@@ -87,14 +87,14 @@ const stats = computed(() => [
     to: '/admin/collect/index',
   },
   { label: 'Bản ghi chờ thử lại', value: counts.failures, sub: 'Thu thập thất bại, chờ xử lý', icon: 'warning', to: '/admin/collect/record' },
-  { label: 'Banner trang chủ', value: counts.banners, sub: `Bộ sưu tập chuyên đề: ${counts.topics ?? '—'}`, icon: 'image', to: '/admin/system/banners' },
+  { label: 'Banner trang chủ', value: counts.banners, sub: `Chủ đề: ${counts.topics ?? '—'}`, icon: 'image', to: '/admin/system/banners' },
 ])
 
 const shortcuts = [
   { label: 'Thu thập một chạm', to: '/admin/collect/index', icon: 'send' },
   { label: 'Thêm phim', to: '/admin/film/add', icon: 'plus' },
   { label: 'Cấu hình trang', to: '/admin/system/webSite', icon: 'edit' },
-  { label: 'Bộ sưu tập chuyên đề', to: '/admin/system/topic', icon: 'layers' },
+  { label: 'Chủ đề', to: '/admin/system/topic', icon: 'layers' },
   { label: 'Tải hình ảnh lên', to: '/admin/file/upload', icon: 'upload' },
   { label: 'Kế hoạch phát triển', to: '/admin/plan', icon: 'clock' },
 ]

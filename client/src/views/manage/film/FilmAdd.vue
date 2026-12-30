@@ -142,7 +142,6 @@ import { uploadImage } from '@/utils/upload'
 import { Preview } from '@/utils/preview'
 import { UiButton, UiField, UiInput, UiPageHead, UiSelect, UiUpload } from '@/components/ui'
 
-// 字段名与后端 FilmDetailVo 的 json tag 保持一致
 const blankForm = () => ({
   id: '', mid: '', sourceId: '', revision: 0,
   cid: '0',
@@ -315,7 +314,6 @@ const saveEdit = async () => {
     const resp: any = await ApiPost('/manage/film/update', { ...f, dbId: f.dbId || '0', hits: f.hits || '0', addTime: f.addTime || '0' })
     if (toast.result(resp)) await loadFilm()
   } catch {
-    // 网络层统一展示错误；发生冲突时保留表单，由用户决定是否重新加载。
   } finally { saving.value = false }
 }
 const submitFilm = () => isEdit.value ? saveEdit() : addFilm()

@@ -172,63 +172,63 @@ func BannerDel(c *gin.Context) {
 	system.Failed("Xóa thông tin banner thất bại", c)
 }
 
-// ------------------------------------------------------ Bộ sưu tập chuyên đề ------------------------------------------------------
+// ------------------------------------------------------ Bộ sưu tập chủ đề ------------------------------------------------------
 
-// TopicManageList danh sách bộ sưu tập chuyên đề (kèm số phim liên quan)
+// TopicManageList danh sách bộ sưu tập chủ đề (kèm số phim liên quan)
 func TopicManageList(c *gin.Context) {
-	system.Success(system.GetTopics(), "Lấy danh sách chuyên đề thành công", c)
+	system.Success(system.GetTopics(), "Lấy danh sách chủ đề thành công", c)
 }
 
 // TopicFind 获取ID对应的专题信息
 func TopicFind(c *gin.Context) {
 	id, err := strconv.Atoi(c.Query("id"))
 	if err != nil {
-		system.Failed("Lấy thông tin chuyên đề thất bại, ID không hợp lệ", c)
+		system.Failed("Lấy thông tin chủ đề thất bại, ID không hợp lệ", c)
 		return
 	}
 	topic := system.GetTopicById(uint(id))
 	if topic == nil {
-		system.Failed("Thông tin chuyên đề không tồn tại", c)
+		system.Failed("Thông tin chủ đề không tồn tại", c)
 		return
 	}
-	system.Success(topic, "Lấy thông tin chuyên đề thành công", c)
+	system.Success(topic, "Lấy thông tin chủ đề thành công", c)
 }
 
 // TopicAdd 添加专题
 func TopicAdd(c *gin.Context) {
 	var t system.Topic
 	if err := c.ShouldBindJSON(&t); err != nil {
-		system.Failed("Tham số chuyên đề không hợp lệ", c)
+		system.Failed("Tham số chủ đề không hợp lệ", c)
 		return
 	}
 	if len(t.Name) <= 0 {
-		system.Failed("Tên chuyên đề không được để trống", c)
+		system.Failed("Tên chủ đề không được để trống", c)
 		return
 	}
 	t.ID = 0
 	if err := system.SaveTopic(t); err != nil {
-		system.Failed(fmt.Sprint("Thêm chuyên đề thất bại: ", err), c)
+		system.Failed(fmt.Sprint("Thêm chủ đề thất bại: ", err), c)
 		return
 	}
-	system.SuccessOnlyMsg("Thêm chuyên đề thành công", c)
+	system.SuccessOnlyMsg("Thêm chủ đề thành công", c)
 }
 
 // TopicUpdate 更新专题
 func TopicUpdate(c *gin.Context) {
 	var t system.Topic
 	if err := c.ShouldBindJSON(&t); err != nil {
-		system.Failed("Tham số chuyên đề không hợp lệ", c)
+		system.Failed("Tham số chủ đề không hợp lệ", c)
 		return
 	}
 	if t.ID == 0 || len(t.Name) <= 0 {
-		system.Failed("Cập nhật chuyên đề thất bại, tham số chưa đầy đủ", c)
+		system.Failed("Cập nhật chủ đề thất bại, tham số chưa đầy đủ", c)
 		return
 	}
 	if err := system.SaveTopic(t); err != nil {
-		system.Failed(fmt.Sprint("Cập nhật chuyên đề thất bại: ", err), c)
+		system.Failed(fmt.Sprint("Cập nhật chủ đề thất bại: ", err), c)
 		return
 	}
-	system.SuccessOnlyMsg("Cập nhật chuyên đề thành công", c)
+	system.SuccessOnlyMsg("Cập nhật chủ đề thành công", c)
 }
 
 // TopicDel 删除专题
@@ -239,10 +239,10 @@ func TopicDel(c *gin.Context) {
 		return
 	}
 	if err := system.DelTopic(uint(id)); err != nil {
-		system.Failed(fmt.Sprint("Xóa chuyên đề thất bại: ", err), c)
+		system.Failed(fmt.Sprint("Xóa chủ đề thất bại: ", err), c)
 		return
 	}
-	system.SuccessOnlyMsg("Xóa chuyên đề thành công", c)
+	system.SuccessOnlyMsg("Xóa chủ đề thành công", c)
 }
 
 // ------------------------------------------------------ Kiểm tra tham số ------------------------------------------------------

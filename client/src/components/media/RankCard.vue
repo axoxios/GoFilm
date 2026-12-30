@@ -43,7 +43,6 @@ const heat = computed(() => {
 })
 
 const location = computed(() => {
-  // 榜单接口返回 mid，片库列表返回 id。
   const id = props.item.mid ?? props.item.id
   return id ? { path: '/vod/detail', query: { id: String(id) } } : undefined
 })

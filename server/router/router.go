@@ -35,7 +35,7 @@ func SetupRouter() *gin.Engine {
 	api.GET(`/searchFilm`, controller.SearchFilm)
 	api.GET(`/filmClassify`, controller.FilmClassify)
 	api.GET(`/filmClassifySearch`, controller.FilmTagSearch)
-	// bảng xếp hạng độ phổ biến và bộ sưu tập chuyên đề
+	// bảng xếp hạng độ phổ biến và bộ sưu tập chủ đề
 	api.GET(`/rank`, controller.RankList)
 	api.GET(`/rank/top`, controller.RankTop)
 	api.GET(`/topic/list`, controller.TopicList)
@@ -87,7 +87,7 @@ func SetupRouter() *gin.Engine {
 			banner.GET(`/del`, controller.BannerDel)
 		}
 
-		// liên quan đến bộ sưu tập chuyên đề
+		// liên quan đến bộ sưu tập chủ đề
 		topic := manageRoute.Group(`/topic`)
 		{
 			topic.GET(`/list`, controller.TopicManageList)

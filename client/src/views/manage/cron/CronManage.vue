@@ -116,7 +116,6 @@ const modelOptions = [
   { label: 'Cập nhật tuỳ chỉnh', value: 1, hint: 'Chỉ thực thi tác vụ thu thập của trang được chỉ định' },
   { label: 'Thử thu thập lại', value: 2, hint: 'Thử lại các bản ghi thu thập thất bại' },
 ]
-// 后端对未执行过的任务返回 Go 的零值时间 0001-01-01, 显示为「尚未执行」
 const timeText = (t?: string) => (!t || t.startsWith('0001-') ? 'Chưa thực thi' : t)
 const modelText = (m: number) => modelOptions.find((o) => o.value === m)?.label ?? 'Không rõ'
 

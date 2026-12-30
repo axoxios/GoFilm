@@ -1,10 +1,10 @@
 <template>
   <div class="page">
-    <UiPageHead eyebrow="Chuyên đề" title="Bộ sưu tập chuyên đề" desc="Gom phim theo loạt, giá trị sắp xếp càng nhỏ càng ở phía trước">
-      <UiButton variant="primary" icon="plus" @click="openEdit()">Thêm chuyên đề mới</UiButton>
+    <UiPageHead eyebrow="Chủ đề" title="Bộ sưu tập chủ đề" desc="Gom phim theo loạt, giá trị sắp xếp càng nhỏ càng ở phía trước">
+      <UiButton variant="primary" icon="plus" @click="openEdit()">Thêm chủ đề mới</UiButton>
     </UiPageHead>
 
-    <UiTable :columns="columns" :data="list" row-key="id" :loading="loading" empty-text="Chưa có dữ liệu chuyên đề">
+    <UiTable :columns="columns" :data="list" row-key="id" :loading="loading" empty-text="Chưa có dữ liệu chủ đề">
       <template #cell-cover="{ row }">
         <img v-if="row.cover" class="admin-thumb tp-cover" :src="row.cover" alt="" loading="lazy"
              @click="Preview([row.cover])"/>
@@ -25,8 +25,8 @@
       </template>
     </UiTable>
 
-    <UiDialog v-model="dialog" :title="form.id ? 'Chỉnh sửa chuyên đề' : 'Thêm chuyên đề mới'" width="600px">
-      <UiField label="Tên chuyên đề">
+    <UiDialog v-model="dialog" :title="form.id ? 'Chỉnh sửa chủ đề' : 'Thêm chủ đề mới'" width="600px">
+      <UiField label="Tên chủ đề">
         <UiInput v-model="form.name" placeholder="Ví dụ: Loạt phim hành động"/>
       </UiField>
       <UiField label="Ảnh bìa">
@@ -49,7 +49,7 @@
         <UiInput v-model="form.mids" type="textarea" :rows="3" placeholder="Ví dụ: 12345,23456"/>
       </UiField>
       <UiField label="Mô tả">
-        <UiInput v-model="form.remark" type="textarea" :rows="2" placeholder="Mô tả chuyên đề"/>
+        <UiInput v-model="form.remark" type="textarea" :rows="2" placeholder="Mô tả chủ đề"/>
       </UiField>
       <template #footer>
         <UiButton @click="dialog = false">Huỷ</UiButton>
@@ -72,7 +72,7 @@ import type { UiColumn } from '@/components/ui'
 const columns: UiColumn[] = [
   { key: 'id', label: 'ID', width: '64px' },
   { key: 'cover', label: 'Ảnh bìa', align: 'center' },
-  { key: 'name', label: 'Tên chuyên đề', minWidth: '140px' },
+  { key: 'name', label: 'Tên chủ đề', minWidth: '140px' },
   { key: 'sort', label: 'Sắp xếp', align: 'center', sortable: true },
   { key: 'total', label: 'Số phim', align: 'center', sortable: true },
   { key: 'remark', label: 'Mô tả', minWidth: '200px' },
@@ -114,10 +114,9 @@ const openEdit = (row?: any) => {
 }
 
 const save = () => {
-  if (!form.name.trim()) return toast.error('Tên chuyên đề không được để trống')
+  if (!form.name.trim()) return toast.error('Tên chủ đề không được để trống')
   const url = form.id ? '/manage/topic/update' : '/manage/topic/add'
   saving.value = true
-  // 统一成英文逗号分隔并去重
   const mids = [...new Set(parseMids(form.mids))].join(',')
   ApiPost(url, { ...form, mids }).then((resp: any) => {
     if (toast.result(resp, 'Lưu thành công')) {
@@ -128,7 +127,7 @@ const save = () => {
 }
 
 const remove = async (row: any) => {
-  if (!(await confirm({ title: 'Xoá chuyên đề', message: `Xác nhận xoá chuyên đề “${row.name}”?`, danger: true, confirmText: 'Xoá' }))) return
+  if (!(await confirm({ title: 'Xoá chủ đề', message: `Xác nhận xoá chủ đề “${row.name}”?`, danger: true, confirmText: 'Xoá' }))) return
   ApiGet('/manage/topic/del', { id: row.id }).then((resp: any) => {
     if (toast.result(resp, 'Xoá thành công')) load()
   })
@@ -143,7 +142,6 @@ const onUpload = async (file: File) => {
   if (url) form.cover = url
 }
 
-// ---------------------------- 搜索添加影片 ----------------------------
 const pickIds = ref<string[]>([])
 const pickerKey = ref(0)
 const filmOptions = ref<any[]>([])
@@ -170,7 +168,7 @@ const appendFilms = () => {
   const added = pickIds.value.filter((id) => !mids.includes(id))
   form.mids = [...mids, ...added].join(',')
   if (added.length) toast.success(`Đã thêm ${added.length} phim`)
-  else toast.warning('Phim đã chọn đã có trong chuyên đề')
+  else toast.warning('Phim đã chọn đã có trong chủ đề')
   pickIds.value = []
 }
 

@@ -40,7 +40,6 @@ test('Địa chỉ trình phát cấu hình ở trang quản trị hỗ trợ m�
   assert.equal(byOrigin.origin, 'https://my.example')
   assert.equal(byOrigin.pathname, '/parse')
   assert.equal(byOrigin.searchParams.get('url'), source)
-  // 配置异常时回退到内置入口, 完整播放页仍然直出
   assert.equal(new URL(buildPlayerUrl(source, 'jlm3u8', 'javascript:alert(1)')).origin, JULIANG_PLAYER_ORIGINS[0])
   assert.equal(buildPlayerUrl(source, 'jlplayer', 'https://my.example/play?u={url}'), source)
 })

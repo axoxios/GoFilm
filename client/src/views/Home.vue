@@ -20,7 +20,7 @@
       <section class="shell section home__first-section">
         <SectionHeader title="Đang thịnh hành" eyebrow="Thịnh hành" to="/rank"/>
         <PosterRail v-if="data.trending.length" :list="data.trending"/>
-        <EmptyState v-else text="Chưa có phim đang thịnh hành, vui lòng hoàn tất thu thập trong trang quản trị trước"/>
+        <EmptyState v-else text="Chưa có phim đang thịnh hành"/>
       </section>
 
       <!-- 最新上架 -->
@@ -61,7 +61,7 @@
 
       <!-- 专题合集 -->
       <section class="shell section" v-if="data.topics.length">
-        <SectionHeader title="Bộ sưu tập chuyên đề" eyebrow="Chuyên đề" to="/topic"/>
+        <SectionHeader title="Chủ đề" eyebrow="Chủ đề" to="/topic"/>
         <div class="bento" :class="{ 'bento--featured': data.topics.length >= 4 }">
           <RouterLink
               v-for="t in data.topics.slice(0, 4)"
@@ -175,7 +175,6 @@ const loadIndex = async () => {
     data.trending = d.trending || []
     data.newArrivals = d.newArrivals || []
     data.topics = d.topics || []
-    // 周榜与热播共用同一批影片，按字符串 ID 匹配，兼容旧首页缓存。
     const rank = d.rank || []
     const weekly = rank.map((row: any) => data.trending.find(m => m.id === row.mid))
     if (weekly.every(Boolean)) data.rank = weekly

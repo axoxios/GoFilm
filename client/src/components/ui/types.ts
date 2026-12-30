@@ -1,4 +1,3 @@
-// 自建 UI 组件的公共类型
 export interface UiColumn {
     key: string
     label: string

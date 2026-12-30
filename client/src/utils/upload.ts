@@ -19,7 +19,6 @@ const uploadImage = async (file: File): Promise<string | null> => {
         }
         toast.error(resp?.msg || 'Tải lên thất bại')
     } catch {
-        // 网络错误已由请求拦截器提示
     }
     return null
 }

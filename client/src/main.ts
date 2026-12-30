@@ -7,7 +7,6 @@ import {router} from "./router/router";
 
 const app = createApp(App)
 
-// 引入路由
 app.use(router)
 
 app.mount('#app')

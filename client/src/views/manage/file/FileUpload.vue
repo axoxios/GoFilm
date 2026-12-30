@@ -44,7 +44,6 @@ import { Preview } from '@/utils/preview'
 import { UiIcon, UiPageHead, UiPagination, UiUpload } from '@/components/ui'
 
 const photoWall = ref<any[]>([])
-// 每页数量由后端固定为 39
 const page = reactive({ current: 1, pageSize: 39, pageCount: 0, total: 0 })
 const pendingCount = ref(0)
 
@@ -59,7 +58,6 @@ const getPhotoPage = () => {
   })
 }
 
-// 多个文件逐个上传, 全部完成后刷新一次
 const onFile = async (file: File) => {
   pendingCount.value++
   await uploadImage(file)

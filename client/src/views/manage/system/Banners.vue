@@ -161,7 +161,6 @@ const openAdd = () => {
 }
 
 const openEdit = (row: any) => {
-  // 复制一份再编辑, 取消时不影响列表
   banner.value = { ...blankBanner(), ...row }
   resetBind()
   dialog.isEdit = true
@@ -202,7 +201,6 @@ const onUpload = async (file: File, field: 'poster' | 'picture') => {
   if (url) banner.value[field] = url
 }
 
-// ---------------------------- 影片绑定 ----------------------------
 const filmId = ref<any>('')
 const film = ref<any>(null)
 const filmOptions = ref<any[]>([])
@@ -217,7 +215,6 @@ const searchFilm = (keyword: string) => {
   const seq = ++searchSeq
   searching.value = true
   ApiGet('/searchFilm', { keyword, current: 1 }).then((resp: any) => {
-    // 只采用最后一次搜索的结果
     if (seq !== searchSeq) return
     filmOptions.value = resp.code === 0 ? resp.data?.list || [] : []
   }).finally(() => {

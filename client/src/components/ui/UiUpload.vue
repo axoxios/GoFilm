@@ -45,7 +45,6 @@ const emitFiles = (files: FileList | null | undefined) => {
 const onPick = (e: Event) => {
   const el = e.target as HTMLInputElement
   emitFiles(el.files)
-  // 清空以便重复选择同一个文件
   el.value = ''
 }
 

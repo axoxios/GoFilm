@@ -18,7 +18,6 @@ declare global {
 
 let pending: Promise<TurnstileApi> | null = null
 
-// 脚本只插入一次, 并发调用共用同一个 Promise
 export function loadTurnstile(): Promise<TurnstileApi> {
   if (window.turnstile) return Promise.resolve(window.turnstile)
   if (!pending) {
@@ -30,7 +29,6 @@ export function loadTurnstile(): Promise<TurnstileApi> {
       script.onerror = () => reject(new Error('Tải tập lệnh Turnstile thất bại'))
       document.head.appendChild(script)
     })
-    // 加载失败时清空缓存, 允许下次重新加载
     pending.catch(() => {
       pending = null
     })

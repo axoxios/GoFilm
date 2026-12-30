@@ -290,12 +290,10 @@ const options = ref<any[]>([])
 const busy = reactive({ test: false, save: false })
 const hasMaster = computed(() => siteList.value.some((s) => s.grade == 0 && s.state))
 
-// ---------------------------- 列表 ----------------------------
 const getCollectList = () => {
   loading.value = true
   ApiGet('/manage/collect/list').then((resp: any) => {
     if (resp.code === 0) {
-      // 保留用户已选的采集方式, 刷新列表时不重置
       const prev = new Map(siteList.value.map((s) => [s.id, s.cd]))
       siteList.value = (resp.data || []).map((item: any) => ({ ...item, cd: prev.get(item.id) ?? 24 }))
     } else {
@@ -315,13 +313,11 @@ const startTask = async (row: any) => {
       await fetchProgress()
     }
   } catch {
-    // 请求层已提示网络错误
   } finally {
     starting.value.delete(row.id)
   }
 }
 
-// ---------------------------- 采集进度 ----------------------------
 type Task = {
   id: string, taskToken?: string, name: string, hour: number,
   status: 'running' | 'stopping' | 'stopped' | 'success' | 'partial' | 'failed', stage: string,
@@ -337,7 +333,6 @@ const STATUS: Record<string, { text: string, tag: 'accent' | 'success' | 'warnin
 }
 const tasks = ref<Task[]>([])
 const isActive = (t: Task) => t.status === 'running' || t.status === 'stopping'
-// 有 token 时绝不降级到 startAt，避免同一秒重开任务时混淆轮次。
 const taskKey = (t: Task) => JSON.stringify([t.id, t.taskToken ? 'token' : 'startAt', t.taskToken || t.startAt])
 const sameTask = (a: Task, b: Task) => taskKey(a) === taskKey(b)
 const starting = ref(new Set<string>())
@@ -349,9 +344,7 @@ let pollTimer: ReturnType<typeof setTimeout> | null = null
 let pollGeneration = 0
 let progressVersion = 0
 let disposed = false
-// 记录上一轮仍在执行的任务轮次，用于判断任务何时结束并弹出提醒。
 let lastRunning = new Set<string>()
-// 首次轮询前就结束也能提醒；排除启动前的旧任务，兼容旧进度的 startAt。
 const started = new Map<string, { since: number, previousKey?: string }>()
 
 const hourText = (h: number) => (h < 0 ? 'Thu thập toàn bộ' : `${h} giờ gần nhất`)
@@ -388,7 +381,6 @@ const fetchProgress = () => {
     now.value = Date.now()
     list.forEach(scheduleAutoClose)
   }).catch(() => {
-    // 请求层已提示网络错误；保留当前任务，下一轮继续刷新。
   })
 }
 
@@ -411,21 +403,18 @@ const stopTask = async (t: Task) => {
       watchProgress()
       return
     }
-    // 使停止前发出的进度响应失效；只更新本轮，绝不覆盖新任务或终态。
     ++progressVersion
     const latest = tasks.value.find((x) => sameTask(x, t))
     if (latest?.status === 'running') latest.status = 'stopping'
     toast.info('Đã gửi yêu cầu dừng, đang chờ các trang đang xử lý hoàn tất')
     watchProgress()
   } catch {
-    // 网络失败也刷新进度，停止请求可能已由后端接收。
     watchProgress()
   } finally {
     stopPending.value.delete(key)
   }
 }
 
-// 关闭已结束的任务进度；无 token 的旧进度不发送不安全的站点级删除请求。
 const removeTask = (t: Task) => {
   const current = tasks.value.find((x) => sameTask(x, t))
   if (!current || isActive(current)) return
@@ -435,11 +424,9 @@ const removeTask = (t: Task) => {
     ++progressVersion
     tasks.value = tasks.value.filter((x) => !sameTask(x, t))
   }).catch(() => {
-    // 请求层已提示网络错误
   })
 }
 
-// 仅成功任务自动关闭；停止、失败或部分失败的任务保留，由用户手动关闭。
 const AUTO_CLOSE_MS = 5000
 const autoClose = new Map<string, ReturnType<typeof setTimeout>>()
 const scheduleAutoClose = (t: Task) => {
@@ -452,7 +439,6 @@ const scheduleAutoClose = (t: Task) => {
   }, wait))
 }
 
-// 有任务执行时每 2 秒刷新一次进度, 全部结束后停止轮询
 const watchProgress = (ids: string[] = []) => {
   if (disposed) return
   const generation = ++pollGeneration
@@ -468,7 +454,6 @@ const watchProgress = (ids: string[] = []) => {
       pollTimer = runningCount.value > 0 ? setTimeout(tick, 2000) : null
     })
   }
-  // 稍作延迟, 让后台任务先登记进度
   pollTimer = setTimeout(tick, 400)
 }
 
@@ -480,7 +465,6 @@ onBeforeUnmount(() => {
   autoClose.forEach((timer) => clearTimeout(timer))
 })
 
-// ---------------------------- 分类映射 ----------------------------
 type RemoteRule = {
   remoteId: number, remotePid: number, remoteName: string, localId: number, skip: boolean,
   autoId: number, leaf: boolean, new: boolean,
@@ -499,7 +483,6 @@ const mapping = reactive({
   open: false, id: '', name: '', loading: false, saving: false, initing: false, error: '',
   data: null as MappingData | null,
 })
-// 每行的下拉选项在加载时生成一次, 避免每次渲染重新创建
 const optionCache = new Map<number, { value: number, label: string }[]>()
 
 const byRemoteId = computed(() => new Map((mapping.data?.remote ?? []).map((r) => [r.remoteId, r])))
@@ -507,7 +490,6 @@ const localById = computed(() => new Map((mapping.data?.local ?? []).map((c) => 
 const isChild = (r: RemoteRule) => r.remotePid !== 0 && r.remotePid !== r.remoteId && byRemoteId.value.has(r.remotePid)
 const parentSkipped = (r: RemoteRule) => isChild(r) && !!byRemoteId.value.get(r.remotePid)?.skip
 const isOff = (r: RemoteRule) => r.skip || parentSkipped(r)
-// 主站末级分类没有对应到可见的本站分类时, 影片不会入库
 const unmapped = (r: RemoteRule) => {
   const c = localById.value.get(r.localId || r.autoId)
   return !c || !c.show
@@ -584,7 +566,6 @@ const delSourceSite = async (row: any) => {
   })
 }
 
-// ---------------------------- 添加 / 修改 ----------------------------
 const blankSite = () => ({
   id: '', name: '', uri: '', resultModel: 0, grade: 1, collectType: 0, syncPictures: false, state: false, interval: 0,
 })
@@ -615,7 +596,6 @@ const openEdit = (id: string) => {
   })
 }
 
-// 只有主站点才能开启图片同步
 const restrict = () => {
   site.value.syncPictures = site.value.syncPictures && site.value.grade == 0
 }
@@ -645,7 +625,6 @@ const saveSite = () => {
   }).finally(() => (busy.save = false))
 }
 
-// ---------------------------- 一键采集 ----------------------------
 const batch = reactive({ open: false, ids: [] as string[], time: 0 })
 
 const openBatch = () => {
@@ -672,13 +651,11 @@ const startBatchCollect = async () => {
       await fetchProgress()
     }
   } catch {
-    // 请求层已提示网络错误
   } finally {
     ids.forEach((id) => starting.value.delete(id))
   }
 }
 
-// ---------------------------- 清空 / 重新采集 ----------------------------
 const danger = reactive({ open: false, mode: 'clear' as 'clear' | 'zero', password: '' })
 
 const openDanger = (mode: 'clear' | 'zero') => {
@@ -701,7 +678,6 @@ const runDanger = () => {
 
 onMounted(() => {
   getCollectList()
-  // 进入页面时恢复展示仍在执行或刚结束的采集任务
   watchProgress()
 })
 </script>

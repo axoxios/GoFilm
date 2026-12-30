@@ -8,17 +8,15 @@ const fmt = {
         }).formatToParts(new Date(dateStamp))
         const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
         const opt = {
-            "Y+": part('year'),    // Năm
-            "m+": part('month'),   // Tháng
-            "d+": part('day'),     // Ngày
-            "H+": part('hour'),    // Giờ
-            "M+": part('minute'),  // Phút
-            "S+": part('second')   // Giây
+            "Y+": part('year'),
+            "m+": part('month'),
+            "d+": part('day'),
+            "H+": part('hour'),
+            "M+": part('minute'),
+            "S+": part('second')
         };
         for (let k in opt) {
-            // 正则匹配对应的 opt key
             let r = new RegExp("(" + k + ")").exec(format);
-            // 如果有匹配成功项
             if (r) {
                 format = format.replace(r[1], (r[1].length == 1) ? (opt[k as keyof typeof opt]) : (opt[k as keyof typeof opt].padStart(r[1].length, "0")))
             }
@@ -37,7 +35,6 @@ const fmt = {
     }
 }
 
-// 采集简介只作为文本展示，不向页面注入远端 HTML。
 export const plainText = (value: unknown): string => {
     const document = new DOMParser().parseFromString(String(value ?? ''), 'text/html')
     document.querySelectorAll('script, style, iframe, object').forEach(node => node.remove())

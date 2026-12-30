@@ -55,7 +55,6 @@ import { buildPlayerUrl, isJuliangShare, matchingProgress } from '@/utils/julian
 import { loadSiteConfig } from '@/utils/siteConfig'
 const route = useRoute(); const router = useRouter()
 const theater = ref(false)
-// 后台可配置的播放器地址, 为空时使用内置的巨量解析入口
 const playerUrl = ref<string>()
 const reportOpen = ref(false)
 const reportText = ref('')
@@ -64,7 +63,6 @@ const loaded = ref(false); const activeSource = ref<string | number>(''); const 
 let loadSeq = 0
 const sources = computed<any[]>(() => Array.isArray(detail.value.list) ? detail.value.list : [])
 const currentPlayFrom = computed(() => sources.value.find(s => String(s.id) === String(activeSource.value))?.playFrom || '')
-// 解析线路等后台配置就绪再加载，避免先把片源发往默认解析站。
 const iframeSrc = computed(() => buildPlayerUrl(currentUrl.value, currentPlayFrom.value, playerUrl.value))
 const currentEpisodes = computed<any[]>(() => { const s = sources.value.find((x) => String(x.id) === String(activeSource.value)) || sources.value[0]; return Array.isArray(s?.linkList) ? s.linkList : [] })
 const description = computed(() => plainText(detail.value.content))
@@ -106,7 +104,6 @@ const saveServerHistory = () => {
   if (!isLoggedIn() || !playingEntry || playingUser !== authState.user?.id) return historyWrites
   const entry = { ...playingEntry }
   const owner = playingUser
-  // 串行保存快照，防止旧集的慢请求覆盖新集记录。
   historyWrites = historyWrites.catch(() => undefined).then(async () => {
     if (!isLoggedIn() || owner !== authState.user?.id) return
     try { await mediaApi.saveHistory(entry) } catch { /* Lưu bản ghi thất bại không làm gián đoạn việc phát */ }

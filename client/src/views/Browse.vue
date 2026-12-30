@@ -142,7 +142,6 @@ const setView = (v: 'grid' | 'list') => {
   } catch { /* 无痕模式等不可写时忽略 */ }
 }
 
-// 排序项与后端 parseSortOrder 支持的字段一致
 const sorts = [
   { name: 'Cập nhật gần đây', value: 'update_stamp' },
   { name: 'Mới lên sóng', value: 'release_stamp' },

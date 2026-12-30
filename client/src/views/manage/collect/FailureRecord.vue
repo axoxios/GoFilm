@@ -121,7 +121,6 @@ const collectRecover = (id: number) => {
   })
 }
 
-// 批量操作统一走确认弹窗
 const runConfirmed = async (title: string, message: string, url: string, danger = false) => {
   if (!(await confirm({ title, message, confirmText: 'Thực thi', danger }))) return
   ApiGet(url).then((resp: any) => {

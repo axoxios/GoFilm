@@ -133,7 +133,6 @@ const removeUser = async (user: ManagedUser) => {
     const resp = await deleteManagedUser(user.id)
     if (toast.result(resp, 'Đã xoá người dùng')) await load()
   } catch {
-    // 请求层已统一显示网络和鉴权错误。
   } finally {
     busy.value = null
   }
@@ -151,7 +150,6 @@ const changeStatus = async (user: ManagedUser) => {
     const resp = await changeManagedUserStatus(user.id, disabling ? 1 : 0)
     if (toast.result(resp, `Đã ${action} người dùng`)) await load()
   } catch {
-    // 请求层已统一显示网络和鉴权错误。
   } finally {
     busy.value = null
   }
@@ -159,7 +157,6 @@ const changeStatus = async (user: ManagedUser) => {
 onMounted(load)
 onBeforeUnmount(() => { sequence++ })
 
-// 编辑昵称、邮箱与角色: 角色不能修改当前登录账号, 也不能降级最后一个可用管理员(服务端校验)
 const edit = reactive({ open: false, loading: false, id: 0, userName: '', nickName: '', email: '', role: 'member' })
 const editingSelf = computed(() => edit.id === authState.user?.id)
 const editRoleOptions = computed<UiOption[]>(() => [
@@ -185,7 +182,6 @@ const saveEdit = async () => {
       await load()
     }
   } catch {
-    // 请求层已统一显示网络和鉴权错误。
   } finally {
     edit.loading = false
   }

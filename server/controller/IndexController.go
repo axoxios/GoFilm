@@ -207,22 +207,22 @@ func RankTop(c *gin.Context) {
 		"Lấy dữ liệu bảng xếp hạng thành công", c)
 }
 
-// TopicList danh sách bộ sưu tập chuyên đề
+// TopicList danh sách bộ sưu tập chủ đề
 func TopicList(c *gin.Context) {
-	system.Success(system.GetTopics(), "Lấy danh sách chuyên đề thành công", c)
+	system.Success(system.GetTopics(), "Lấy danh sách chủ đề thành công", c)
 }
 
-// TopicDetail chi tiết bộ sưu tập chuyên đề
+// TopicDetail chi tiết bộ sưu tập chủ đề
 func TopicDetail(c *gin.Context) {
 	id, err := strconv.Atoi(c.Query("id"))
 	if err != nil {
-		system.Failed("Tham số không hợp lệ, định dạng ID chuyên đề không đúng", c)
+		system.Failed("Tham số không hợp lệ, định dạng ID chủ đề không đúng", c)
 		return
 	}
 	topic := system.GetTopicById(uint(id))
 	if topic == nil {
-		system.Failed("Chuyên đề không tồn tại", c)
+		system.Failed("Chủ đề không tồn tại", c)
 		return
 	}
-	system.Success(topic, "Lấy chi tiết chuyên đề thành công", c)
+	system.Success(topic, "Lấy chi tiết chủ đề thành công", c)
 }

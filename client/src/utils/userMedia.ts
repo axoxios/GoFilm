@@ -11,7 +11,6 @@ export interface FavoriteEntry { mid: string | number; movie?: MovieBasicInfo; c
 export interface CommentEntry { id: string | number; userId: string | number; nickName: string; content: string; createdAt: string }
 export interface Page<T> { list: T[]; paging: Paging }
 
-// Transport failures are toasted by request.ts; application failures are handled here.
 async function data<T>(request: Promise<unknown>): Promise<T> {
   const response = await request as { code: number; data: T; msg?: string }
   if (response?.code !== 0) {

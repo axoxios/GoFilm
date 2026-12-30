@@ -80,7 +80,6 @@ const updateBasicConfig = () => {
   saving.value = true
   ApiPost('/manage/config/basic/update', site.value).then((resp: any) => {
     if (toast.result(resp)) {
-      // 前台缓存的站点配置立即失效, 播放页下次打开使用新地址
       refreshSiteConfig()
       getBasicInfo()
     }

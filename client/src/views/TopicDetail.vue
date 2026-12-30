@@ -1,18 +1,18 @@
 <template>
   <div class="topic-detail">
     <div class="shell topic-detail__inner">
-      <RouterLink class="topic-detail__back" to="/topic">← Quay lại danh sách chuyên đề</RouterLink>
+      <RouterLink class="topic-detail__back" to="/topic">← Quay lại danh sách chủ đề</RouterLink>
 
       <header class="topic-detail__head">
-        <span class="eyebrow">Chuyên đề</span>
-        <h1 class="display-md">{{ topic.name || 'Chuyên đề' }}</h1>
+        <span class="eyebrow">Chủ đề</span>
+        <h1 class="display-md">{{ topic.name || 'Chủ đề' }}</h1>
         <p v-if="topic.remark" class="topic-detail__remark">{{ topic.remark }}</p>
       </header>
 
       <div v-if="topic.list && topic.list.length" class="topic-detail__grid">
         <PosterCard v-for="m in topic.list" :key="m.id" :item="m"/>
       </div>
-      <EmptyState v-else text="Chuyên đề này chưa có phim"/>
+      <EmptyState v-else text="Chủ đề này chưa có phim"/>
     </div>
   </div>
 </template>

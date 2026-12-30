@@ -126,10 +126,8 @@ const advancedOpen = ref(false)
 const advancedCount = computed(() => [params.plot, params.area, params.language, dateGroup.value.some(Boolean)].filter(Boolean).length)
 const classId = ref(0)
 const options = reactive<Record<string, any[]>>({ class: [], Plot: [], Area: [], Language: [], year: [], remarks: [] })
-// 每个一级分类对应的 剧情/地区/语言 选项, key 为一级分类 id
 let tags: Record<string, any> = {}
 
-// 切换分类时同步 pid/cid, 一级分类变化时刷新联动的 剧情/地区/语言 选项
 const changeClass = (value: any) => {
   const c = options.class.find((item) => item.id == value)
   if (!c) {
@@ -181,7 +179,6 @@ const runBatch = async (action: 'delete' | 'reset_hits' | 'add_hits') => {
       getFilmPage()
     }
   } catch {
-    // 请求层已统一显示网络和鉴权错误。
   } finally {
     batchLoading.value = false
   }

@@ -76,7 +76,6 @@ const loading = ref(false)
 const classTree = ref<any[]>([])
 const expanded = reactive(new Set<number>())
 
-// 树形数据摊平成行: 一级分类后紧跟已展开的二级分类
 const rows = computed(() => {
   const out: any[] = []
   classTree.value.forEach((p) => {
@@ -144,7 +143,6 @@ const delClass = async (row: any) => {
 
 const resetFilmClass = async () => {
   if (!(await confirm({ title: 'Đặt lại thông tin danh mục', message: 'Sẽ lấy lại danh mục từ trang thu thập chính đã bật, ghi đè danh mục hiện tại (bao gồm tên và cài đặt hiển thị), có tiếp tục không?', danger: true, confirmText: 'Đặt lại' }))) return
-  // 后端异步采集分类, 稍后再刷新列表
   ApiGet('/manage/spider/class/cover').then((resp: any) => {
     if (toast.result(resp)) setTimeout(getFilmClassTree, 3000)
   })

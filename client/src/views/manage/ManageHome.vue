@@ -76,7 +76,7 @@ const groups = [
     { label: 'Thông tin phim', path: '/admin/film', icon: 'film' },
     { label: 'Danh mục phim', path: '/admin/film/class', icon: 'folder' },
     { label: 'Thêm phim', path: '/admin/film/add', icon: 'plus' },
-    { label: 'Bộ sưu tập chuyên đề', path: '/admin/system/topic', icon: 'layers' },
+    { label: 'Chủ đề', path: '/admin/system/topic', icon: 'layers' },
     { label: 'Quản lý banner', path: '/admin/system/banners', icon: 'image' }
   ] },
   { title: 'Thu thập và tác vụ', items: [
@@ -106,7 +106,6 @@ const logout = () => {
   })
 }
 
-// 保留现有密码校验与服务端接口。
 const pwd = reactive({ open: false, loading: false, password: '', newPassword: '', confirm: '' })
 const resetPwd = () => Object.assign(pwd, { loading: false, password: '', newPassword: '', confirm: '' })
 const changePassword = () => {

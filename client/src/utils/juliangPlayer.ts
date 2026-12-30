@@ -1,11 +1,9 @@
-// 巨量官方解析入口；后台未配置播放器地址时使用，备用入口只替换播放器域名，不修改片源地址。
 export const JULIANG_PLAYER_ORIGINS = [
   'https://jimaoys99.com',
   'https://jimaoys97.com',
   'https://jimaoys95.com',
 ] as const
 
-// 自定义播放器地址中的片源占位符
 export const PLAYER_URL_PLACEHOLDER = '{url}'
 
 const parseQuery = (source: string) => new URLSearchParams({ url: source, autoplay: '1' }).toString()
@@ -20,10 +18,8 @@ export function buildPlayerUrl(source: string, playFrom: string, playerUrl = '',
   let parsed: URL
   try { parsed = new URL(source) } catch { return '' }
   if (!['https:', 'http:'].includes(parsed.protocol)) return ''
-  // jlplayer 是完整播放页，不能再当作视频地址套一层解析。
   if (playFrom === 'jlplayer') return source
   const template = playerUrl.trim()
-  // 只接受 http(s) 地址, 后台配置异常时回退到内置入口, 避免 iframe 加载非预期协议
   if (/^https?:\/\//i.test(template)) {
     if (template.includes(PLAYER_URL_PLACEHOLDER)) {
       return template.split(PLAYER_URL_PLACEHOLDER).join(encodeURIComponent(source))
@@ -39,7 +35,6 @@ export function juliangPlayerUrl(source: string, playFrom: string, entry = 0): s
   return buildPlayerUrl(source, playFrom, '', entry)
 }
 
-// 仅处理巨量的完整分享页，普通 m3u8 解析和其他站点保持原有流程。
 export function isJuliangShare(source: string, playFrom: string): boolean {
   if (playFrom !== 'jlplayer') return false
   try {
@@ -51,8 +46,6 @@ export function isJuliangShare(source: string, playFrom: string): boolean {
   }
 }
 
-// 弹幕匹配和封面简介需要当前集的季、集等信息。仅保留当前集，播放器就无其他集可切换或连播。
-// 保留 shareKey，避免播放器再次匹配整部剧；sources 中的所有线路原样保留。
 export function withoutEpisodeNavigation(json: string, source: string): string {
   const boot = JSON.parse(json)
   if (!boot?.shareKey || boot.shareKey !== new URL(source).pathname.split('/')[2]
@@ -72,7 +65,6 @@ const progressMessage = 'gofilm:jl-progress'
 const validSeconds = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 && value < 10_000_000
 
-// 从观看记录进入时，只有同一影片、线路和集数可以复用服务端进度。
 export function matchingProgress(history: { mid: string | number; sourceId: string; episodeIndex: number; progress: number; duration: number } | null,
                                  mid: string, sourceId: string, episode: number) {
   if (!history || String(history.mid) !== mid || history.sourceId !== sourceId || history.episodeIndex !== episode ||
@@ -80,7 +72,6 @@ export function matchingProgress(history: { mid: string | number; sourceId: stri
   return { progress: history.progress, duration: history.duration }
 }
 
-// 每个账号保留最近 100 集。只接收当前沙箱的秒数，不允许播放器指定本站存储键。
 export function juliangProgress(source: string, userId?: number) {
   const key = 'gofilm.jl.progress.' + (userId ?? 'guest')
   const episode = new URL(source).pathname.split('/')[2]
@@ -126,11 +117,9 @@ export async function loadJuliangShare(source: string, signal: AbortSignal, seco
   const boot = doc.querySelector('script#share-boot[type="application/json"]')
   if (!boot?.textContent) throw new Error('Không tìm thấy cấu hình trình phát')
   boot.textContent = withoutEpisodeNavigation(boot.textContent, source)
-  // srcdoc 的相对路径默认指向本站，必须将脚本、样式和接口指回原播放站。
   const base = doc.createElement('base')
   base.href = source
   const { resumeKey } = JSON.parse(boot.textContent)
-  // srcdoc 为隔离源。只对当前分享站的已知接口做适配，不改变媒体、CDN 或其他站点的请求。
   const api = doc.createElement('script')
   const site = /^jimaoys(95|97|99)\.com$/.exec(new URL(source).hostname)?.[1]
   const apiBase = site ? new URL('/api/jlplayer/' + site + '/', window.location.origin).href : ''
@@ -207,7 +196,6 @@ export async function loadJuliangShare(source: string, signal: AbortSignal, seco
     })()
   `
   doc.head.prepend(api)
-  // 仅还原 Artplayer 的当前集时间。第三方设置和 sessionStorage 仍局限于沙箱。
   const resumeId = typeof resumeKey === 'string' ? resumeKey : ''
   const storage = doc.createElement('script')
   storage.textContent = `
@@ -244,8 +232,6 @@ export async function loadJuliangShare(source: string, signal: AbortSignal, seco
     }
   `
   if (seconds >= 5 && resumeId) {
-    // 分享页的封面会遮挡 Artplayer 计时关闭的续播层。复用原生跳转事件和时间换算，
-    // 将提示留在封面上方，直到用户选择跳转、关闭或自行开始播放。
     const style = doc.createElement('style')
     style.textContent = `
       .art-auto-playback { display: none !important }

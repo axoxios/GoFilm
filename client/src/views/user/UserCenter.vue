@@ -12,7 +12,7 @@
       </div>
       <dl class="center__stats">
         <div class="center__stat">
-          <dt>Yêu thích của tôi</dt>
+          <dt>Yêu thích</dt>
           <dd>{{ stats.favorites }}<span>phim</span></dd>
         </div>
         <div class="center__stat">
@@ -55,7 +55,7 @@ const route = useRoute()
 const navs = [
   { label: 'Hồ sơ cá nhân', to: '/me', icon: 'settings' },
   { label: 'Bảo mật tài khoản', to: '/me/security', icon: 'lock' },
-  { label: 'Yêu thích của tôi', to: '/me/favorites', icon: 'film' },
+  { label: 'Yêu thích', to: '/me/favorites', icon: 'film' },
   { label: 'Lịch sử xem', to: '/me/history', icon: 'clock' },
 ]
 
@@ -74,7 +74,6 @@ const greeting = computed(() => {
   return 'Chào buổi tối'
 })
 
-// 收藏与观看记录的总数用于顶部统计, 只取分页信息, 不拉取列表
 const loadStats = () => {
   ApiGet('/user/favorites', { current: 1, pageSize: 1 }).then((resp: any) => {
     if (resp?.code === 0) stats.favorites = Number(resp.data?.paging?.total ?? 0)
@@ -86,7 +85,6 @@ const loadStats = () => {
 
 onMounted(() => {
   loadStats()
-  // 用接口返回的最新资料校正本地缓存的登录信息, 昵称等改动切换页面后仍然生效
   ApiGet('/user/info').then((resp: any) => {
     if (resp?.code === 0 && resp.data) setUser(resp.data)
   }).catch(() => undefined)

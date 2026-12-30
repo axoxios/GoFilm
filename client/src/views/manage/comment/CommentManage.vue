@@ -110,7 +110,6 @@ const search = () => {
     keyword: filters.keyword.trim(),
     userId: filters.userId.trim() ? Number(filters.userId) : undefined,
     mid: mid || undefined,
-    // 后端沿用零基集数索引，后台界面显示为第一集、第二集。
     episode: filters.episode.trim() ? Number(filters.episode) - 1 : undefined,
   }
   page.current = 1
@@ -127,7 +126,6 @@ const remove = async (comment: ManagedComment) => {
     const resp = await deleteManagedComment(comment.id)
     if (toast.result(resp, 'Đã xoá bình luận')) await load()
   } catch {
-    // 请求层已统一显示网络和鉴权错误。
   } finally {
     busy.value = null
   }

@@ -2,7 +2,7 @@
   <section class="media">
     <header class="media__head">
       <div>
-        <h2 class="media__title">{{ isHistory ? 'Lịch sử xem' : 'Yêu thích của tôi' }}</h2>
+        <h2 class="media__title">{{ isHistory ? 'Lịch sử xem' : 'Yêu thích' }}</h2>
         <p class="media__desc">{{ isHistory ? 'Tiếp tục xem từ tiến trình lần trước.' : 'Tất cả phim yêu thích của bạn đều ở đây.' }}</p>
       </div>
       <button v-if="isHistory && items.length" class="btn btn-ghost btn-sm" type="button" @click="clearAll">Xoá toàn bộ lịch sử</button>

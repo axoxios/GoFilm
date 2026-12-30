@@ -50,12 +50,178 @@ const score = computed(() => {
 })
 
 const remarkText = computed(() => {
-  const r = String(props.item?.remarks ?? '').trim()
+  const raw = props.item?.remarks
+  if (typeof raw !== 'string' && !(typeof raw === 'number' && Number.isFinite(raw) && raw !== 0)) {
+    return ''
+  }
+
+  const r = String(raw).normalize('NFC').replace(/\s+/g, ' ').trim()
   if (!r) return ''
-  if (r.length <= 10) return r
-  const m = r.match(/(\d+)\s*(集|期)/)
-  if (m) return `${m[1]}${m[2]}`
-  return r.slice(0, 8) + '…'
+
+  const chars = Array.from(r)
+  if (chars.length <= 10) return r
+
+  const SEP = '[\\s,;|/\\\\()\\[\\]{}:.\\-–—·•+_~【】]'
+  const B = `(?:^|${SEP})`
+  const E = `(?=$|${SEP})`
+  const NUM = '\\d+(?:\\.\\d+)?(?:\\s*[-–—+]\\s*(?!19\\d{2}|20\\d{2})\\d+(?:\\.\\d+)?(?!\\s*/\\s*\\d)|\\s*/\\s*\\d+)?'
+  const isValidRatio = (a: string, b: string) => {
+    const x = Number(a)
+    const y = Number(b)
+    return y > 0 && x >= 0 && x <= y
+  }
+
+  // Bản sao chỉ dùng để so khớp (không dùng chỉ số để cắt ngược lại chuỗi gốc r)
+  const s = r
+    .toLowerCase()
+    .replace(
+      new RegExp(`${B}\\d{1,4}\\s*[/.-]\\s*\\d{1,2}\\s*[/.-]\\s*\\d{2,4}${E}`, 'g'),
+      ' '
+    )
+    .replace(
+      new RegExp(
+        `${B}((?:khởi chiếu|phát sóng|ra mắt|công chiếu|lịch chiếu|dự kiến|đã kết thúc|kết thúc|ngày|lúc|từ|đến)\\s*:?)\\s*\\d{1,2}\\s*[/.-]\\s*\\d{1,2}${E}`,
+        'g'
+      ),
+      ' $1 '
+    )
+    .replace(
+      new RegExp(
+        `${B}(?:chưa|không|chẳng|no|not)(?:\\s+(?:có|hề|được|đầy đủ|đủ|bản|phải))*\\s+(?:hoàn tất|hoan tat|hoàn thành|hoan thanh|trọn bộ|tron bo|đủ bộ|du bo|kết thúc|ket thuc|full(?:\\s*[-–—]?\\s*f?hd)?|end|cập nhật|cap nhat|chiếu|phát sóng|vietsub|viet\\s*sub|thuyết minh|thuyet minh|lồng tiếng|long tieng|phụ đề|tập\\s*\\d+|tap\\s*\\d+)${E}`,
+        'g'
+      ),
+      ' '
+    )
+    .replace(
+      /(\d)(?=(?:vietsub|viet\s*sub|thuyết\s*minh|lồng\s*tiếng|bản\s*đẹp|chính\s*thức|hoàn\s*tất|hoàn\s*thành|trọn\s*bộ|đủ\s*bộ|đang\s*chiếu|sắp\s*chiếu|cập\s*nhật|trailer|teaser|full|end|fhd|hd|cam|ts)(?![a-zà-ỹ]))/g,
+      '$1 '
+    )
+    .replace(
+      /(vietsub|thuyết\s*minh|lồng\s*tiếng|full|end|fhd|hd)(?=(?:tập|tap|kỳ|ky|chương|chuong|hồi|hoi|phần|phan|mùa|mua|ep|episode|season|part|ss|s\d)(?:[\s\d]|$))/g,
+      '$1 '
+    )
+
+  const hit = (re: string) => new RegExp(`${B}(?:${re})${E}`).test(s)
+  const hasEnd = hit('end|hoàn tất|hoan tat|hoàn thành|hoan thanh|trọn bộ|tron bo|đủ bộ|du bo|đã kết thúc')
+
+  // 1. Hoàn thành kèm tiến độ X/Y (x === y) hoặc tổng số đơn vị
+  const fullRatio = s.match(
+    new RegExp(`${B}(?:full|hoàn tất|hoan tat|hoàn thành|hoan thanh|trọn bộ|tron bo|đủ bộ|du bo|đã kết thúc)${SEP}*(\\d+)\\s*/\\s*(\\d+)${E}`)
+  )
+  if (fullRatio && isValidRatio(fullRatio[1], fullRatio[2]) && Number(fullRatio[1]) === Number(fullRatio[2])) {
+    return `Full ${fullRatio[1]}/${fullRatio[2]}`
+  }
+
+  const fullUnit = s.match(
+    new RegExp(`${B}(?:full|hoàn tất|hoan tat|hoàn thành|hoan thanh|trọn bộ|tron bo|đủ bộ|du bo|đã kết thúc)${SEP}*(\\d+)\\s*(?:tập|tap|ep|episode|kỳ|ky|chương|chuong|hồi|hoi)${E}`)
+  )
+  if (fullUnit && Number(fullUnit[1]) > 0) {
+    return `Full ${fullUnit[1]}/${fullUnit[1]}`
+  }
+
+  // 2. Gộp mùa + tập (vd: S01E05, SS2 E12)
+  const se = s.match(new RegExp(`${B}ss?(\\d{1,2})\\s*[-–—]?\\s*(?:ep?|tập|tap)\\s*(\\d+(?:\\.\\d+)?)${E}`))
+  if (se) return `S${se[1]}E${se[2]}`
+
+  // 3. Tập cuối & đơn vị phát sóng kèm số
+  if (hit('(?:tập|tap|kỳ|ky|chương|chuong|hồi|hoi)\\s*cuối')) return 'Tập cuối'
+
+  const unitLabels: Record<string, string> = {
+    tập: 'Tập', tap: 'Tập', ep: 'Tập', episode: 'Tập',
+    kỳ: 'Kỳ', ky: 'Kỳ',
+    chương: 'Chương', chuong: 'Chương',
+    hồi: 'Hồi', hoi: 'Hồi',
+  }
+
+  const ep = s.match(new RegExp(`${B}(tập|tap|ep|episode|kỳ|ky|chương|chuong|hồi|hoi)\\s*(${NUM})${E}`))
+  if (ep) {
+    const num = ep[2].replace(/\s+/g, '')
+    if (num.includes('/')) {
+      const [a, b] = num.split('/')
+      if (isValidRatio(a, b)) {
+        if (hasEnd && Number(a) === Number(b)) return `Full ${num}`
+        return `${unitLabels[ep[1]]} ${num}`
+      }
+    } else {
+      const label = `${unitLabels[ep[1]]} ${num}`
+      return hasEnd ? `${label} End` : label
+    }
+  }
+
+  const epRev = s.match(new RegExp(`${B}(\\d+(?:\\.\\d+)?)\\s*(tập|tap|kỳ|ky|chương|chuong|hồi|hoi)${E}`))
+  if (epRev) {
+    return hasEnd ? `Full ${epRev[1]}/${epRev[1]}` : `${epRev[1]} ${unitLabels[epRev[2]].toLowerCase()}`
+  }
+
+  const so = s.match(new RegExp(`${B}số\\s*(${NUM})${E}`))
+  if (so && so.index !== undefined) {
+    const num = so[1].replace(/\s+/g, '')
+    const ratioOk = !num.includes('/') || isValidRatio(...(num.split('/') as [string, string]))
+    const before = s.slice(0, so.index)
+    const after = s.slice(so.index + so[0].length)
+    const isBadBefore = new RegExp(`(?:^|${SEP})(?:mã|phim|top|hạng|thứ|đứng|xếp|chỉ|bảng)${SEP}*$`).test(before)
+    const isBadAfter = /^\s*(?:việt nam|thế giới|châu á|hàn quốc|trung quốc|nhật bản|âu mỹ|toàn cầu|phòng vé|rating|doanh thu|box office)/.test(after)
+    if (ratioOk && !isBadBefore && !isBadAfter) return `Số ${num}`
+  }
+
+  // 4. Phần / Mùa / Season / Part / SS / S
+  const seasonLabels: Record<string, string> = {
+    phần: 'Phần', phan: 'Phần', part: 'Phần',
+    mùa: 'Mùa', mua: 'Mùa', season: 'Mùa',
+  }
+  const season = s.match(new RegExp(`${B}(phần|phan|mùa|mua|season|part)\\s*(\\d+)${E}`))
+  if (season) return `${seasonLabels[season[1]]} ${season[2]}`
+
+  const ss = s.match(new RegExp(`${B}(ss|s)\\s*(\\d{1,2})${E}`))
+  if (ss) return `${ss[1].toUpperCase()}${ss[2]}`
+
+  // 5. Trạng thái (ưu tiên trailer/teaser/sắp chiếu trước full)
+  const statusMap: [string, string][] = [
+    ['trailer', 'Trailer'],
+    ['teaser', 'Teaser'],
+    ['sắp chiếu|sap chieu', 'Sắp chiếu'],
+    ['hoàn tất|hoan tat|hoàn thành|hoan thanh', 'Hoàn tất'],
+    ['trọn bộ|tron bo|đủ bộ|du bo', 'Trọn bộ'],
+    ['đã kết thúc|kết thúc|ket thuc', 'Kết thúc'],
+    ['end', 'End'],
+    ['full(?!\\s*[-–—_/]?\\s*(?:f?hd|[248]k|\\d{3,4}p|trailer|teaser|preview|cut|ver|version|ost|mv|album))', 'Full'],
+  ]
+  for (const [pattern, label] of statusMap) {
+    if (hit(pattern)) return label
+  }
+
+  // 6. Tiến độ X/Y đứng riêng
+  const ratio = s.match(new RegExp(`${B}(\\d+)\\s*/\\s*(\\d+)${E}`))
+  if (ratio && isValidRatio(ratio[1], ratio[2])) return `${ratio[1]}/${ratio[2]}`
+
+  // 7. Chất lượng kèm độ phân giải
+  const hd = s.match(new RegExp(`${B}(full\\s*[-–—]?\\s*hd|fhd|hd)\\s*(\\d{3,4}p)${E}`))
+  if (hd) return `${hd[1] === 'hd' ? 'HD' : 'FHD'} ${hd[2]}`
+
+  // 8. Âm thanh / phụ đề -> trạng thái chiếu -> chất lượng
+  const qualityMap: [string, string][] = [
+    ['lồng tiếng|long tieng', 'Lồng tiếng'],
+    ['thuyết minh|thuyet minh', 'Thuyết minh'],
+    ['viet\\s*sub', 'Vietsub'],
+    ['đang cập nhật|dang cap nhat', 'Cập nhật'],
+    ['đang chiếu|dang chieu', 'Đang chiếu'],
+    ['bản chính thức|chính thức', 'Chính thức'],
+    ['4k', '4K'],
+    ['2k', '2K'],
+    ['full\\s*[-–—]?\\s*hd|fhd', 'Full HD'],
+    ['1080p', '1080p'],
+    ['720p', '720p'],
+    ['bản đẹp|ban dep', 'Bản đẹp'],
+    ['hd', 'HD'],
+    ['cam', 'CAM'],
+    ['ts', 'TS'],
+    ['tc', 'TC'],
+  ]
+  for (const [pattern, label] of qualityMap) {
+    if (hit(pattern)) return label
+  }
+
+  return chars.slice(0, 8).join('').trimEnd() + '…'
 })
 
 const metaText = computed(() => {

@@ -116,7 +116,7 @@ const search = () => {
   void load()
 }
 const reset = () => { Object.assign(filters, { keyword: '', userId: '', mid: '', episode: '' }); search() }
-const showReports = () => { Object.assign(filters, { keyword: '[播放报错]', userId: '', mid: '', episode: '' }); search() }
+const showReports = () => { Object.assign(filters, { keyword: '[ERROR REPORT]', userId: '', mid: '', episode: '' }); search() }
 const remove = async (comment: ManagedComment) => {
   if (busy.value !== null) return
   if (!(await confirm({ title: 'Xoá bình luận', message: `Xác nhận xoá vĩnh viễn bình luận #${comment.id}? Thao tác này không thể hoàn tác.`, danger: true, confirmText: 'Xoá' }))) return

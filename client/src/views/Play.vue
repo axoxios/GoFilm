@@ -71,7 +71,7 @@ const sourceName = computed(() => sources.value.find(source => String(source.id)
 const submitReport = async () => {
   if (!isLoggedIn()) { toast.info('Đăng nhập để gửi báo lỗi'); return }
   if (!reportText.value.trim()) { toast.info('Vui lòng điền mô tả sự cố trước'); return }
-  const content = `[播放报错] ${sourceName.value} ${current.value.episode || ''}: ${reportText.value.trim()}`
+  const content = `[ERROR REPORT] ${sourceName.value} ${current.value.episode || ''}: ${reportText.value.trim()}`
   if (Array.from(content.trim()).length > 1000) { toast.info('Nội dung báo lỗi quá dài, vui lòng rút gọn mô tả (tối đa 1000 ký tự, bao gồm luồng phát và tập)'); return }
   reporting.value = true
   try {

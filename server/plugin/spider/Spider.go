@@ -123,7 +123,7 @@ func CollectCategory(s *system.FilmSource) error {
 				if child == nil || child.Category == nil || strings.TrimSpace(child.Name) == "" {
 					continue
 				}
-				if norm, ok := vi.NormalizeCategory(child.Name); ok {
+				if norm, ok := vi.NormalizeCategoryWithParent(child.Name, parent.Name); ok {
 					if localID, exists := canonicalID[vi.CategoryKey(norm)]; exists {
 						rules = append(rules, system.CategoryRule{
 							RemoteId: child.Id, RemotePid: parent.Id, RemoteName: child.Name, LocalId: localID,

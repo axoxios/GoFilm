@@ -36,8 +36,12 @@ func (fl *FilmLogic) GetSearchOptions() map[string]any {
 	}
 	tree.Name = "Tất cả danh mục"
 	options["class"] = conver.ConvertCategoryList(tree)
-	// Value giữ nguyên tiếng Trung vì là khóa so khớp với remarks thu thập từ nguồn (xem model/system/Search.go); chỉ dịch nhãn hiển thị Name.
-	options["remarks"] = []map[string]string{{"Name": `Tất cả`, "Value": ``}, {"Name": `Đã hoàn thành`, "Value": `完结`}, {"Name": `Chưa hoàn thành`, "Value": `未完结`}}
+	// Value dùng mã ASCII trung lập dùng chung với model/system/Search.go; Name là nhãn hiển thị.
+	options["remarks"] = []map[string]string{
+		{"Name": "Tất cả", "Value": ""},
+		{"Name": "Đã hoàn thành", "Value": system.RemarkFilterCompleted},
+		{"Name": "Chưa hoàn thành", "Value": system.RemarkFilterOngoing},
+	}
 	// 获取 剧情,地区,语言, 年份 组信息 (每个分类对应的检索信息并不相同)
 	var tagGroup = make(map[int64]map[string]any)
 	// 遍历一级分类获取对应的标签组信息

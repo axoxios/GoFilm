@@ -252,7 +252,7 @@ func HandleTagStr(title string, tags ...string) []map[string]string {
 	if !strings.EqualFold(title, "Sort") && !strings.EqualFold(title, "Year") && !strings.EqualFold(title, "Category") {
 		r = append(r, map[string]string{
 			"Name":  "Khác",
-			"Value": "其它",
+			"Value": "other",
 		})
 	}
 	return r

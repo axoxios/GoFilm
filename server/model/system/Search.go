@@ -270,7 +270,7 @@ func GetSearchInfosByTags(st SearchTagsVO, page *Page) []int64 {
 		}
 		// 如果value是 其它 则进行特殊处理
 		var ts []string
-		if str, flag := value.(string); flag && strings.EqualFold(str, "其它") {
+		if str, flag := value.(string); flag && strings.EqualFold(str, "other") {
 			for _, tag := range GetTagsByTitle(st.Pid, t.Field(i).Name) {
 				ts = append(ts, strings.Split(tag, ":")[1])
 			}
@@ -280,13 +280,13 @@ func GetSearchInfosByTags(st SearchTagsVO, page *Page) []int64 {
 		case "pid", "cid", "year":
 			qw = qw.Where(fmt.Sprintf("%s = ?", k), value)
 		case "area", "language":
-			if strings.EqualFold(fmt.Sprint(value), "其它") {
+			if strings.EqualFold(fmt.Sprint(value), "other") {
 				qw = qw.Where(fmt.Sprintf("%s NOT IN ?", k), ts)
 				break
 			}
 			qw = qw.Where(fmt.Sprintf("%s = ?", k), value)
 		case "plot":
-			if strings.EqualFold(fmt.Sprint(value), "其它") {
+			if strings.EqualFold(fmt.Sprint(value), "other") {
 				for _, tag := range ts {
 					qw = qw.Where("class_tag NOT LIKE ?", likeKeyword(tag))
 				}
@@ -443,6 +443,203 @@ func GetLatestSearchInfos(page *Page) []SearchInfo {
 
 // ================================= Manage 管理后台 =================================
 
+// Mã filter remarks chuẩn (ASCII, không phụ thuộc ngôn ngữ hiển thị)
+const (
+	RemarkFilterCompleted = "completed"
+	RemarkFilterOngoing   = "ongoing"
+)
+
+var (
+	// Chuỗi placeholder/rỗng: không tính là đã hoàn thành hay chưa hoàn thành
+	emptyRemarkValues = []string{
+		"-", "—", "–", "n/a", "na", "none", "null", "unknown", "không rõ", "?",
+	}
+
+	// Khớp chính xác trạng thái đã hoàn thành (VI + EN)
+	completedRemarkExact = []string{
+		// Vietnamese
+		"hoàn thành", "đã hoàn thành", "hoàn tất", "đã hoàn tất",
+		"trọn bộ", "full bộ", "kết thúc", "đã kết thúc",
+		"tập cuối", "hết", "xong", "đã xong", "chính thức kết thúc",
+		// English
+		"completed", "complete", "finished", "ended", "end", "the end",
+		"done", "final", "finale", "series finale", "season finale",
+		"final episode", "full season", "full series", "all episodes",
+		"complete series", "complete season",
+	}
+
+	// Tiền tố rõ nghĩa hoàn thành (chấp nhận kèm số tập, vd: "Hoàn tất (12/12)", "Hoàn thành (24 tập)")
+	completedRemarkPrefixes = []string{
+		"hoàn thành", "đã hoàn thành", "hoàn tất", "đã hoàn tất",
+		"trọn bộ", "full bộ", "đã kết thúc", "tập cuối",
+		"completed", "finished", "complete ", "complete(",
+		"final episode", "series finale", "season finale",
+	}
+
+	// Chuỗi con rõ nghĩa hoàn thành (có ngoặc hoặc khoảng trắng dẫn để tránh khớp nhầm như "pending")
+	completedRemarkContains = []string{
+		"(hoàn thành)", "(hoàn tất)", "(trọn bộ)", "(tập cuối)",
+		"(completed)", "(finished)", "(full)", "(end)", "(final)",
+		"[hoàn thành]", "[hoàn tất]", "[trọn bộ]",
+		"[completed]", "[full]", "[end]", "[final]",
+		" tập cuối", " final episode", " series finale", " season finale",
+	}
+
+	// Hậu tố rõ nghĩa hoàn thành
+	completedRemarkSuffixes = []string{
+		" end", "-end", " final", "-final", " hoàn thành", " hoàn tất", " completed", " finished",
+	}
+
+	// Chất lượng phim lẻ: chỉ tính hoàn thành khi không kèm dấu hiệu tập phim/phủ định
+	qualityRemarkExact = []string{
+		"full", "fullhd", "full hd", "hd", "fhd", "uhd", "sd",
+		"cam", "hdcam", "hdts", "ts", "tc", "scr",
+		"dvdrip", "hdrip", "webrip", "web-dl", "webdl",
+		"bluray", "blu-ray", "remux", "2k", "4k", "hdr",
+		"1080p", "720p", "480p", "360p",
+	}
+
+	qualityRemarkPrefixes = []string{
+		"full ", "full(", "full-", "full/", "fullhd ", "full hd ",
+		"hd ", "hd(", "hd-", "hd/", "fhd ", "uhd ", "sd ",
+		"cam ", "hdcam ", "bluray ", "blu-ray ",
+		"web-dl ", "webdl ", "webrip ",
+		"4k ", "2k ", "1080p ", "720p ", "480p ",
+	}
+
+	// Dấu hiệu tập phim lẻ/đang ra: chặn nhóm chất lượng (vd: "HD - Tập 5", "HD Ep.5")
+	episodeMarkerContains = []string{
+		"tập", "episode", " ep ", "(ep", "-ep", "ep.", "chap", "chương",
+	}
+
+	// Phủ định/đang cập nhật/sắp chiếu: luôn ưu tiên hơn mọi điều kiện completed
+	ongoingOrUpcomingExact = []string{
+		"tba", "tbd", "tbc", "airing", "on air", "to be continued", "chờ cập nhật",
+	}
+
+	ongoingOrUpcomingContains = []string{
+		// Vietnamese
+		"chưa hoàn thành", "chưa hoàn tất", "chưa full", "chưa kết thúc",
+		"chưa xong", "chưa ra", "chưa chiếu", "không hoàn thành",
+		"đang cập nhật", "đang chiếu", "đang ra", "cập nhật", "chờ cập nhật",
+		"sắp chiếu", "sắp ra mắt",
+		// English
+		"incomplete", "unfinished", "uncompleted",
+		"not completed", "not complete", "not finished",
+		"ongoing", "updating", "update to", "in progress",
+		"ending soon", "coming soon", "upcoming", "to be continued",
+		"trailer", "teaser", "preview",
+	}
+)
+
+// normalizeRemarkFilter chuẩn hóa tham số lọc remarks từ API (VI + EN, không còn tiếng Trung)
+func normalizeRemarkFilter(raw string) string {
+	v := strings.ToLower(strings.Join(strings.Fields(raw), " "))
+	switch v {
+	case "", "all", "tất cả", "tat ca":
+		return ""
+	case RemarkFilterCompleted, "complete", "finished", "ended", "done", "full",
+		"hoàn thành", "đã hoàn thành", "hoàn tất", "đã hoàn tất", "trọn bộ", "kết thúc", "đã kết thúc",
+		"hoan thanh", "da hoan thanh", "hoan tat", "tron bo":
+		return RemarkFilterCompleted
+	case RemarkFilterOngoing, "updating", "incomplete", "unfinished", "airing", "in progress", "in_progress",
+		"chưa hoàn thành", "đang cập nhật", "đang chiếu", "đang ra", "chưa kết thúc",
+		"chua hoan thanh", "dang cap nhat":
+		return RemarkFilterOngoing
+	default:
+		return "invalid"
+	}
+}
+
+func buildLikeOrClause(col string, patterns []string) (string, []any) {
+	clauses := make([]string, 0, len(patterns))
+	args := make([]any, 0, len(patterns))
+	for _, p := range patterns {
+		clauses = append(clauses, col+" LIKE ?")
+		args = append(args, p)
+	}
+	return "(" + strings.Join(clauses, " OR ") + ")", args
+}
+
+func prefixPatterns(items []string) []string {
+	out := make([]string, len(items))
+	for i, s := range items {
+		out[i] = s + "%"
+	}
+	return out
+}
+
+func containsPatterns(items []string) []string {
+	out := make([]string, len(items))
+	for i, s := range items {
+		out[i] = "%" + s + "%"
+	}
+	return out
+}
+
+func suffixPatterns(items []string) []string {
+	out := make([]string, len(items))
+	for i, s := range items {
+		out[i] = "%" + s
+	}
+	return out
+}
+
+func applyRemarkFilter(query *gorm.DB, raw string) *gorm.DB {
+	const col = "LOWER(TRIM(remarks))"
+	filter := normalizeRemarkFilter(raw)
+	if filter == "" {
+		return query
+	}
+	if filter == "invalid" {
+		return query.Where("1 = 0")
+	}
+
+	// Loại trừ NULL, rỗng, khoảng trắng và placeholder khỏi cả 2 nhóm lọc
+	query = query.Where("remarks IS NOT NULL AND TRIM(remarks) <> '' AND "+col+" NOT IN ?", emptyRemarkValues)
+
+	strongPrefixExpr, strongPrefixArgs := buildLikeOrClause(col, prefixPatterns(completedRemarkPrefixes))
+	strongContainExpr, strongContainArgs := buildLikeOrClause(col, containsPatterns(completedRemarkContains))
+	strongSuffixExpr, strongSuffixArgs := buildLikeOrClause(col, suffixPatterns(completedRemarkSuffixes))
+
+	qualityPrefixExpr, qualityPrefixArgs := buildLikeOrClause(col, prefixPatterns(qualityRemarkPrefixes))
+	episodeContainExpr, episodeContainArgs := buildLikeOrClause(col, containsPatterns(episodeMarkerContains))
+	ongoingContainExpr, ongoingContainArgs := buildLikeOrClause(col, containsPatterns(ongoingOrUpcomingContains))
+
+	strongExpr := fmt.Sprintf("(%s IN ? OR %s OR %s OR %s)", col, strongPrefixExpr, strongContainExpr, strongSuffixExpr)
+	strongArgs := make([]any, 0, 1+len(strongPrefixArgs)+len(strongContainArgs)+len(strongSuffixArgs))
+	strongArgs = append(strongArgs, completedRemarkExact)
+	strongArgs = append(strongArgs, strongPrefixArgs...)
+	strongArgs = append(strongArgs, strongContainArgs...)
+	strongArgs = append(strongArgs, strongSuffixArgs...)
+
+	qualityExpr := fmt.Sprintf("((%s IN ? OR %s) AND NOT %s)", col, qualityPrefixExpr, episodeContainExpr)
+	qualityArgs := make([]any, 0, 1+len(qualityPrefixArgs)+len(episodeContainArgs))
+	qualityArgs = append(qualityArgs, qualityRemarkExact)
+	qualityArgs = append(qualityArgs, qualityPrefixArgs...)
+	qualityArgs = append(qualityArgs, episodeContainArgs...)
+
+	ongoingExpr := fmt.Sprintf("(%s IN ? OR %s)", col, ongoingContainExpr)
+	ongoingArgs := make([]any, 0, 1+len(ongoingContainArgs))
+	ongoingArgs = append(ongoingArgs, ongoingOrUpcomingExact)
+	ongoingArgs = append(ongoingArgs, ongoingContainArgs...)
+
+	completedExpr := fmt.Sprintf("((%s OR %s) AND NOT %s)", strongExpr, qualityExpr, ongoingExpr)
+	completedArgs := make([]any, 0, len(strongArgs)+len(qualityArgs)+len(ongoingArgs))
+	completedArgs = append(completedArgs, strongArgs...)
+	completedArgs = append(completedArgs, qualityArgs...)
+	completedArgs = append(completedArgs, ongoingArgs...)
+
+	switch filter {
+	case RemarkFilterCompleted:
+		return query.Where(completedExpr, completedArgs...)
+	case RemarkFilterOngoing:
+		return query.Where("NOT "+completedExpr, completedArgs...)
+	default:
+		return query.Where("1 = 0")
+	}
+}
+
 // GetSearchPage 获取影片检索分页数据
 func GetSearchPage(s SearchVo) []SearchInfo {
 	// 构建 query查询条件
@@ -470,13 +667,7 @@ func GetSearchPage(s SearchVo) []SearchInfo {
 	if int(s.Year) > time.Now().Year()-12 {
 		query = query.Where("year = ?", s.Year)
 	}
-	switch s.Remarks {
-	case "完结":
-		query = query.Where("remarks IN ?", []string{"完结", "HD"})
-	case "":
-	default:
-		query = query.Not(map[string]interface{}{"remarks": []string{"完结", "HD"}})
-	}
+	query = applyRemarkFilter(query, s.Remarks)
 	if s.BeginTime > 0 {
 		query = query.Where("update_stamp >= ? ", s.BeginTime)
 	}

@@ -3,7 +3,7 @@ package system
 import (
 	"encoding/json"
 	"log"
-	"strings"
+	"server/plugin/common/vi"
 	"time"
 )
 
@@ -64,21 +64,9 @@ func DelCategoryMapping(sourceId string) {
 
 // ------------------------------------------------- 分类匹配 -------------------------------------------------
 
-// 常见的同义分类名, 统一成同一个比较键 (只用于自动匹配, 用户可在映射中手动修改)
-var categoryAlias = map[string]string{
-	"电影": "电影片", "电视剧": "连续剧", "剧集": "连续剧", "综艺": "综艺片", "动漫": "动漫片",
-	"纪录片": "记录片", "纪录": "记录片", "理论片": "伦理片", "伦理": "伦理片",
-	"韩剧": "韩国剧", "日剧": "日本剧", "港剧": "香港剧", "台剧": "台湾剧", "泰剧": "泰国剧", "美剧": "欧美剧",
-	"大陆剧": "国产剧", "内地剧": "国产剧", "短剧大全": "短剧",
-}
-
-// categoryKey 分类名称的比较键: 去空白, 套用同义词, 再去掉结尾的「片」
+// categoryKey returns the normalized Vietnamese/multilingual comparison key.
 func categoryKey(name string) string {
-	k := strings.Join(strings.Fields(name), "")
-	if a, ok := categoryAlias[k]; ok {
-		k = a
-	}
-	return strings.TrimSuffix(k, "片")
+	return vi.CategoryKey(name)
 }
 
 // CategoryMatcher 基于本站分类树的分类查找与名称匹配

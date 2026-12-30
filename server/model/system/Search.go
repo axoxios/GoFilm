@@ -9,6 +9,7 @@ import (
 	"server/plugin/common/param"
 	"server/plugin/db"
 	"strconv"
+	"server/plugin/common/vi"
 	"strings"
 	"time"
 
@@ -281,10 +282,20 @@ func GetSearchInfosByTags(st SearchTagsVO, page *Page) []int64 {
 			qw = qw.Where(fmt.Sprintf("%s = ?", k), value)
 		case "area", "language":
 			if strings.EqualFold(fmt.Sprint(value), "other") {
-				qw = qw.Where(fmt.Sprintf("%s NOT IN ?", k), ts)
+				if len(ts) > 0 {
+					qw = qw.Where(fmt.Sprintf("%s NOT IN ?", k), ts)
+				}
 				break
 			}
-			qw = qw.Where(fmt.Sprintf("%s = ?", k), value)
+			fv := fmt.Sprint(value)
+			if k == "area" {
+				if n, ok := vi.NormalizeArea(fv); ok {
+					fv = n
+				}
+			} else if n, ok := vi.NormalizeLanguage(fv); ok {
+				fv = n
+			}
+			qw = qw.Where(fmt.Sprintf("%s = ?", k), fv)
 		case "plot":
 			if strings.EqualFold(fmt.Sprint(value), "other") {
 				for _, tag := range ts {
@@ -292,7 +303,11 @@ func GetSearchInfosByTags(st SearchTagsVO, page *Page) []int64 {
 				}
 				break
 			}
-			qw = qw.Where("class_tag LIKE ?", likeKeyword(fmt.Sprint(value)))
+			pv := fmt.Sprint(value)
+			if n, ok := vi.NormalizePlot(pv); ok {
+				pv = n
+			}
+			qw = qw.Where("class_tag LIKE ?", likeKeyword(pv))
 		case "sort":
 			qw = qw.Order(parseSortOrder(fmt.Sprint(value)))
 		default:
@@ -656,13 +671,25 @@ func GetSearchPage(s SearchVo) []SearchInfo {
 		query = query.Where("pid = ?", s.Pid)
 	}
 	if s.Plot != "" {
-		query = query.Where("class_tag LIKE ?", likeKeyword(s.Plot))
+		pv := s.Plot
+		if n, ok := vi.NormalizePlot(pv); ok {
+			pv = n
+		}
+		query = query.Where("class_tag LIKE ?", likeKeyword(pv))
 	}
 	if s.Area != "" {
-		query = query.Where("area = ?", s.Area)
+		av := s.Area
+		if n, ok := vi.NormalizeArea(av); ok {
+			av = n
+		}
+		query = query.Where("area = ?", av)
 	}
 	if s.Language != "" {
-		query = query.Where("language = ?", s.Language)
+		lv := s.Language
+		if n, ok := vi.NormalizeLanguage(lv); ok {
+			lv = n
+		}
+		query = query.Where("language = ?", lv)
 	}
 	if int(s.Year) > time.Now().Year()-12 {
 		query = query.Where("year = ?", s.Year)

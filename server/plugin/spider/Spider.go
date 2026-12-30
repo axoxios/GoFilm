@@ -11,6 +11,7 @@ import (
 	"server/model/system"
 	"server/plugin/common/conver"
 	"server/plugin/common/util"
+	"server/plugin/common/vi"
 	"strconv"
 	"strings"
 	"sync"
@@ -24,22 +25,139 @@ import (
 
 // ======================================================= 通用采集方法  =======================================================
 
-// CollectCategory 影视分类采集
+// buildDefaultCategoryTree converts vi.DefaultCategoryTree into system.CategoryTree.
+func buildDefaultCategoryTree() (*system.CategoryTree, map[string]int64, map[int64]bool) {
+	root := &system.CategoryTree{
+		Category: &system.Category{Id: 0, Pid: -1, Name: "Tất cả", Show: true},
+		Children: make([]*system.CategoryTree, 0, 4),
+	}
+	canonicalID := make(map[string]int64)
+	usedIDs := map[int64]bool{0: true}
+	for _, grp := range vi.DefaultCategoryTree() {
+		gNode := &system.CategoryTree{
+			Category: &system.Category{Id: grp.Id, Pid: 0, Name: grp.Name, Show: grp.Show},
+			Children: make([]*system.CategoryTree, 0, len(grp.Children)),
+		}
+		usedIDs[grp.Id] = true
+		canonicalID[vi.CategoryKey(grp.Name)] = grp.Id
+		for _, ch := range grp.Children {
+			cNode := &system.CategoryTree{
+				Category: &system.Category{Id: ch.Id, Pid: grp.Id, Name: ch.Name, Show: ch.Show},
+			}
+			usedIDs[ch.Id] = true
+			canonicalID[vi.CategoryKey(ch.Name)] = ch.Id
+			gNode.Children = append(gNode.Children, cNode)
+		}
+		root.Children = append(root.Children, gNode)
+	}
+	return root, canonicalID, usedIDs
+}
+
+func nextFreeCategoryID(preferred int64, used map[int64]bool) int64 {
+	id := preferred
+	if id <= 0 || used[id] {
+		id = 2000
+		for used[id] {
+			id++
+		}
+	}
+	used[id] = true
+	return id
+}
+
+// CollectCategory fetches remote categories and merges them onto the mandatory Vietnamese default tree.
+// Matched remote categories map to canonical IDs in CategoryMapping; unmapped ones keep raw names with a warning log.
 func CollectCategory(s *system.FilmSource) error {
-	// 获取分类树形数据
 	core := collectorFor(s)
 	if core == nil {
 		return errors.New("Định dạng giao diện thu thập không được hỗ trợ")
 	}
-	categoryTree, err := core.GetCategoryTree(util.RequestInfo{Uri: s.Uri, Params: url.Values{}})
+	remoteTree, err := core.GetCategoryTree(util.RequestInfo{Uri: s.Uri, Params: url.Values{}})
 	if err != nil {
 		log.Println("GetCategoryTree Error: ", err)
 		return fmt.Errorf("Lấy danh mục phim thất bại: %w", err)
 	}
-	// 保存分类树到 sys_config 表
-	if err = system.SaveCategoryTree(categoryTree); err != nil {
+
+	merged, canonicalID, usedIDs := buildDefaultCategoryTree()
+	var rules []system.CategoryRule
+	findGroup := func(id int64) *system.CategoryTree {
+		for _, g := range merged.Children {
+			if g.Id == id {
+				return g
+			}
+			for _, c := range g.Children {
+				if c.Id == id {
+					return g
+				}
+			}
+		}
+		return nil
+	}
+
+	if remoteTree != nil {
+		for _, parent := range remoteTree.Children {
+			if parent == nil || parent.Category == nil || strings.TrimSpace(parent.Name) == "" {
+				continue
+			}
+			var targetParent *system.CategoryTree
+			if norm, ok := vi.NormalizeCategory(parent.Name); ok {
+				if localID, exists := canonicalID[vi.CategoryKey(norm)]; exists {
+					rules = append(rules, system.CategoryRule{
+						RemoteId: parent.Id, RemotePid: 0, RemoteName: parent.Name, LocalId: localID,
+					})
+					targetParent = findGroup(localID)
+				}
+			} else {
+				log.Printf("[WARN] Unmapped category: source=%q id=%d pid=%d name=%q", s.Id, parent.Id, parent.Pid, parent.Name)
+				newID := nextFreeCategoryID(parent.Id, usedIDs)
+				targetParent = &system.CategoryTree{
+					Category: &system.Category{Id: newID, Pid: 0, Name: strings.TrimSpace(parent.Name), Show: parent.Show},
+				}
+				merged.Children = append(merged.Children, targetParent)
+				rules = append(rules, system.CategoryRule{
+					RemoteId: parent.Id, RemotePid: 0, RemoteName: parent.Name, LocalId: newID,
+				})
+			}
+
+			for _, child := range parent.Children {
+				if child == nil || child.Category == nil || strings.TrimSpace(child.Name) == "" {
+					continue
+				}
+				if norm, ok := vi.NormalizeCategory(child.Name); ok {
+					if localID, exists := canonicalID[vi.CategoryKey(norm)]; exists {
+						rules = append(rules, system.CategoryRule{
+							RemoteId: child.Id, RemotePid: parent.Id, RemoteName: child.Name, LocalId: localID,
+						})
+						continue
+					}
+				}
+				log.Printf("[WARN] Unmapped category: source=%q id=%d pid=%d name=%q", s.Id, child.Id, parent.Id, child.Name)
+				newID := nextFreeCategoryID(child.Id, usedIDs)
+				attachParent := targetParent
+				if attachParent == nil {
+					merged.Children = append(merged.Children, &system.CategoryTree{
+						Category: &system.Category{Id: newID, Pid: 0, Name: strings.TrimSpace(child.Name), Show: child.Show},
+					})
+				} else {
+					attachParent.Children = append(attachParent.Children, &system.CategoryTree{
+						Category: &system.Category{Id: newID, Pid: attachParent.Id, Name: strings.TrimSpace(child.Name), Show: child.Show},
+					})
+				}
+				rules = append(rules, system.CategoryRule{
+					RemoteId: child.Id, RemotePid: parent.Id, RemoteName: child.Name, LocalId: newID,
+				})
+			}
+		}
+	}
+
+	if err = system.SaveCategoryTree(merged); err != nil {
 		log.Println("SaveCategoryTree Error: ", err)
 		return fmt.Errorf("Lưu danh mục phim thất bại: %w", err)
+	}
+	if s.Id != "" && len(rules) > 0 {
+		if err = system.SaveCategoryMapping(system.CategoryMapping{SourceId: s.Id, Rules: rules}); err != nil {
+			log.Printf("[WARN] SaveCategoryMapping failed for source=%q: %v", s.Id, err)
+		}
 	}
 	return nil
 }

@@ -146,43 +146,43 @@ func TruncateBySep(s string, limit int) string {
 	return strings.Join(parts[:limit], ",")
 }
 
-// CleanFilmName 清洗影片名称，只保留主体
+var cleanFilmNoisePatterns = []string{
+	`第[零一二三四五六七八九十\d]+季`, `第[零一二三四五六七八九十\d]+话`, `第[零一二三四五六七八九十\d]+集`,
+	`Season\s*\d+`, `S\d+`, `Ep\.?\s*\d+`, `\d{1,3}\s*(话|集)`,
+	`(?:Phần|Phan|Mùa|Mua|Tập|Tap)\s*\d+`,
+	`Bản điện ảnh`, `Bản chiếu rạp`, `Vietsub`, `Thuyết minh`, `Lồng tiếng`,
+	`Trọn bộ`, `Hoàn tất`, `Hoàn thành`, `Cập nhật`,
+	`剧场版`, `电影版`, `OVA`, `OAD`, `SP`, `特别篇`, `总集篇`, `外传`, `终章`,
+	`\d{3,4}[Pp]`, `HDCAM`, `HDTS`, `HD`, `FHD`, `UHD`, `4K`, `BD`, `BluRay`, `BDRip`, `HEVC`, `H264`, `H265`, `CAM`, `TS`,
+	`GB`, `MB`, `MP4`, `MKV`, `AVI`, `RMVB`,
+	`字幕组`, `新版`, `重制版`, `连载`, `更新`, `全集`, `合集`,
+	`Uncensored`, `NoCen`, `Dubbed`, `Subbed`, `Raw`, `生肉`, `熟肉`,
+}
+
+var (
+	// Require a clear delimiter before noise suffixes so legitimate titles aren't truncated.
+	reCleanFilmSuffix  = regexp.MustCompile(`(?i)(?:\s+|\.+|_+|\-+|\(|\[|【|（)(?:` + strings.Join(cleanFilmNoisePatterns, "|") + `)(?:\b|$|\s).*$`)
+	reCleanFilmRoman   = regexp.MustCompile(`\s+(?:II|III|IV|V|VI|VII|VIII|IX|X)\s*$`)
+	reCleanFilmZhi     = regexp.MustCompile(`(?i)\s*之\s*(?:` + strings.Join(cleanFilmNoisePatterns, "|") + `).*$`)
+	reCleanFilmTrail   = regexp.MustCompile(`\s+$`)
+)
+
+// CleanFilmName strips trailing episode/season/quality/subtitle noise while preserving the core title.
 func CleanFilmName(name string) string {
-	if name == "" {
+	trimmed := strings.TrimSpace(name)
+	if trimmed == "" {
 		return ""
 	}
-	// 1. 去除常见的前缀 (方括号、圆括号内的内容) 匹配 [xxx], 【xxx】, (xxx), （xxx）
-	//rePrefix := regexp.MustCompile(`^\s*[\[【\(（][^\]】\)）]*[\]】\)）]\s*`)
-	//for rePrefix.MatchString(name) {
-	//	name = rePrefix.ReplaceAllString(name, "")
-	//}
-
-	// 去除名称末尾的空格以及后续内容
-	name = regexp.MustCompile(`\s+\S*$`).ReplaceAllString(name, "")
-	// 2.定义需要清洗的特殊标识关键字集合
-	var noisePatterns = []string{
-		`第[零一二三四五六七八九十\d]+季`, `第[零一二三四五六七八九十\d]+话`, `第[零一二三四五六七八九十\d]+集`,
-		`Season\s*\d+`, `S\d+`, `Ep\d+`, `\d{1,3}\s*(话|集)`,
-		`\s+(II|III|IV|V|VI|VII|VIII|IX|X)\s*$`,
-		`剧场版`, `电影版`, `OVA`, `OAD`, `SP`, `特别篇`, `总集篇`, `外传`, `序`, `破`, `急`, `终章`,
-		`\d{3,4}[Pp]`, `HD`, `FHD`, `UHD`, `4K`, `BD`, `BluRay`, `BDRip`, `HEVC`, `H264`, `H265`,
-		`GB`, `MB`, `MP4`, `MKV`, `AVI`, `RMVB`,
-		`字幕组`, `动漫`, `动画`, `新版`, `重制版`, `连载`, `更新`, `全集`, `合集`,
-		`Uncensored`, `NoCen`, `Dubbed`, `Subbed`, `Raw`, `生肉`, `熟肉`,
+	cleaned := reCleanFilmSuffix.ReplaceAllString(trimmed, "")
+	cleaned = reCleanFilmZhi.ReplaceAllString(cleaned, "")
+	cleaned = reCleanFilmRoman.ReplaceAllString(cleaned, "")
+	cleaned = strings.TrimRight(cleaned, " \t\n\r._-])(（【[：:")
+	cleaned = reCleanFilmTrail.ReplaceAllString(cleaned, "")
+	// Edge case: never return empty string when input itself was non-empty (e.g. a title equal to a keyword).
+	if cleaned == "" {
+		return trimmed
 	}
-	// 3. 处理拼接完整的正则表达式
-	fullPattern := `(?i)(?:\s*|\.+|_+|-+)*(` + strings.Join(noisePatterns, "|") + `).*$`
-	cutRegex := regexp.MustCompile(fullPattern)
-	// 去除满足匹配集的子串
-	name = cutRegex.ReplaceAllString(name, "")
-	// 特殊处理 "之" 字结构 (仅当 "之" 后紧跟噪音词时切除)	之\s*(噪音词)
-	reRegex := regexp.MustCompile(`(?i) 之\s* (` + strings.Join(noisePatterns, "|") + `).*$`)
-	name = reRegex.ReplaceAllString(name, "")
-
-	// 修剪 - 去除末尾残留的符号和空白
-	name = strings.TrimRight(name, " \t\n\r._-])：:")
-
-	return name
+	return cleaned
 }
 
 // FormatSpecialChar 格式化特殊字符, 统一替换为逗号

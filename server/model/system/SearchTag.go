@@ -7,6 +7,7 @@ import (
 	"server/config"
 	"server/plugin/cache"
 	"server/plugin/db"
+	"server/plugin/common/vi"
 	"strings"
 	"time"
 
@@ -241,11 +242,45 @@ func HandleTagStr(title string, tags ...string) []map[string]string {
 			"Value": "",
 		})
 	}
+	seen := make(map[string]struct{}, len(tags))
 	for _, t := range tags {
-		if sl := strings.Split(t, ":"); len(sl) > 1 {
+		if sl := strings.SplitN(t, ":", 2); len(sl) > 1 {
+			name := strings.TrimSpace(sl[0])
+			val := strings.TrimSpace(sl[1])
+			switch {
+			case strings.EqualFold(title, "Area"):
+				if n, ok := vi.NormalizeArea(name); ok {
+					name = n
+				}
+				if v, ok := vi.NormalizeArea(val); ok {
+					val = v
+				}
+			case strings.EqualFold(title, "Language"):
+				if n, ok := vi.NormalizeLanguage(name); ok {
+					name = n
+				}
+				if v, ok := vi.NormalizeLanguage(val); ok {
+					val = v
+				}
+			case strings.EqualFold(title, "Plot"), strings.EqualFold(title, "Category"):
+				if n, ok := vi.NormalizePlot(name); ok {
+					name = n
+				}
+				if v, ok := vi.NormalizePlot(val); ok {
+					val = v
+				}
+			}
+			key := vi.FoldVietnamese(val)
+			if key == "" {
+				key = vi.FoldVietnamese(name)
+			}
+			if _, dup := seen[key]; dup {
+				continue
+			}
+			seen[key] = struct{}{}
 			r = append(r, map[string]string{
-				"Name":  sl[0],
-				"Value": sl[1],
+				"Name":  name,
+				"Value": val,
 			})
 		}
 	}

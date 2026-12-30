@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"server/config"
 	"server/plugin/common/util"
+	"server/plugin/common/vi"
 	"server/plugin/db"
 	"strconv"
 	"strings"
@@ -242,7 +243,27 @@ func SaveDetails(ml []MovieDetail) error {
 }
 
 // UpsertMovieDetails 采集到的影片详情直接写入数据表, 已存在则更新
+// normalizeDetailFiniteFields normalizes bounded metadata (Area, Language, ClassTag, Remarks)
+// while preserving free-form fields (Name, Blurb, Content, Actor, Director) verbatim.
+func normalizeDetailFiniteFields(ml []MovieDetail) {
+	for i := range ml {
+		if norm, ok := vi.NormalizeArea(ml[i].Area); ok {
+			ml[i].Area = norm
+		}
+		if norm, ok := vi.NormalizeLanguage(ml[i].Language); ok {
+			ml[i].Language = norm
+		}
+		if ml[i].ClassTag != "" {
+			ml[i].ClassTag = vi.NormalizeClassTags(ml[i].ClassTag)
+		}
+		if ml[i].Remarks != "" {
+			ml[i].Remarks = vi.NormalizeRemarks(ml[i].Remarks)
+		}
+	}
+}
+
 func UpsertMovieDetails(ml []MovieDetail) error {
+	normalizeDetailFiniteFields(ml)
 	err := collectFilmDetails(db.Mdb, ml)
 	if err == nil && len(ml) > 0 {
 		ClearPublicCache()
@@ -686,16 +707,20 @@ func ConvertBasicInfo(m MovieDetail) MovieBasicInfo {
 4. 将处理完成后的name转化为hash值作为存储时的key
 */
 // GenerateHashKey 存储播放源信息时对影片名称进行处理-生成id, 提高各站点间同一影片的匹配度
+var (
+	reHashSpaces     = regexp.MustCompile(`\s+`)
+	reHashEdgePunct  = regexp.MustCompile(`^[[:punct:]]+|[[:punct:]]+$`)
+)
+
 func GenerateHashKey[K string | ~int | int64](key K) string {
-	mName := fmt.Sprint(key)
-	//1. 去除name中的所有空格
-	mName = regexp.MustCompile(`\s`).ReplaceAllString(mName, "")
-	//2. 添加常用的名称标准化替换规则
+	// Fold Vietnamese diacritics and lowercase so "Phim Hành Động" and "phim hanh dong" share the same hash.
+	mName := vi.FoldVietnamese(fmt.Sprint(key))
+	mName = reHashSpaces.ReplaceAllString(mName, "")
 	rules := []string{
-		// 中文季数标签统一
-		"season", "s", "第", "s", "季", "", "期", "", "画", "",
-		// --- 3. 剧场版标准化 ---
-		"剧场版", "ovo", "映画", "ovo", "电影版", "ovo", "The Movie", "ovo", "Movie", "ovo", "(Movie)", "ovo", "〔映画〕", "ovo",
+		// Season / movie markers (zh/en/vi)
+		"season", "s", "phan", "s", "mua", "s", "第", "s", "季", "", "期", "", "画", "",
+		"剧场版", "ovo", "映画", "ovo", "电影版", "ovo", "bandienanh", "ovo", "banchieurap", "ovo",
+		"themovie", "ovo", "movie", "ovo", "(movie)", "ovo", "〔映画〕", "ovo",
 		// 特殊数学符号 (用户常用来代替数字，如 ∬ 代表 2)
 		"Ⅰ", "1", "Ⅱ", "2", "Ⅲ", "3",
 		"∫", "1", "∬", "2", "∮", "3", "Ⅳ", "4", "Ⅴ", "5", "Ⅵ", "6", "Ⅶ", "7", "Ⅷ", "8", "Ⅸ", "9", "Ⅹ", "10", // 用户可能用积分号代表季数
@@ -723,7 +748,7 @@ func GenerateHashKey[K string | ~int | int64](key K) string {
 	}
 	mName = strings.NewReplacer(rules...).Replace(mName)
 	//3. 去除name首尾的标点符号
-	mName = regexp.MustCompile(`^[[:punct:]]+|[[:punct:]]+$`).ReplaceAllString(mName, "")
+	mName = reHashEdgePunct.ReplaceAllString(mName, "")
 	//4. 将处理完成后的name转化为hash值作为存储时的key
 	h := fnv.New32a()
 	_, err := h.Write([]byte(mName))

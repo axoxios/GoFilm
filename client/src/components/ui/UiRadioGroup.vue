@@ -17,9 +17,6 @@
 
 <script setup lang="ts">
 import type { UiOption } from './types'
-/*
-  单选分段按钮, 替代 el-radio-group; hint 作为悬浮说明
-*/
 const props = defineProps<{ modelValue: any, options: UiOption[] }>()
 const emit = defineEmits<{
   (e: 'update:modelValue', v: any): void

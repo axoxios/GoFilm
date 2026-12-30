@@ -3,12 +3,7 @@ import { toast } from './toast'
 import { router } from '../router/router'
 import { clearAuthToken, getToken, setToken } from './token'
 
-/*
-  对 axios 做简单的封装处理
-  顶部进度条代替原来的全屏 loading, 避免页面闪动
-*/
 
-// ---------------------------------- 顶部进度条 ----------------------------------
 let progressEl: HTMLDivElement | null = null
 let pending = 0
 let hideTimer: ReturnType<typeof setTimeout> | null = null
@@ -54,7 +49,6 @@ const service = axios.create({
   timeout: 80000,
 })
 
-// 请求拦截
 service.interceptors.request.use((config: any) => {
   startProgress()
   const token = getToken()
@@ -67,7 +61,6 @@ service.interceptors.request.use((config: any) => {
   return Promise.reject(error)
 })
 
-// 响应拦截
 service.interceptors.response.use((response) => {
   finishProgress()
   const token = response.headers['new-token']
@@ -82,15 +75,15 @@ service.interceptors.response.use((response) => {
   const inAdmin = current.path.startsWith('/admin')
   if (status === 401) {
     clearAuthToken()
-    toast.error(error.response.data?.msg || '登录信息已失效, 请重新登录')
+    toast.error(error.response.data?.msg || 'Thông tin đăng nhập đã hết hạn, vui lòng đăng nhập lại')
     router.replace({ path: inAdmin ? '/admin/login' : '/login', query: { redirect: current.fullPath } })
   } else if (status === 403) {
-    toast.error(error.response.data?.msg || '无访问权限')
+    toast.error(error.response.data?.msg || 'Không có quyền truy cập')
     if (inAdmin) router.replace({ path: '/admin/login', query: { redirect: current.fullPath } })
   } else if (status === 409) {
-    toast.warning(error.response.data?.msg || '数据已变化，请刷新后重试')
+    toast.warning(error.response.data?.msg || 'Dữ liệu đã thay đổi, vui lòng tải lại trang rồi thử lại')
   } else {
-    toast.error('服务器繁忙，请稍后再试')
+    toast.error('Máy chủ đang bận, vui lòng thử lại sau')
   }
   return Promise.reject(error)
 })

@@ -7,6 +7,7 @@ import (
 	"server/config"
 	"server/plugin/cache"
 	"server/plugin/db"
+	"server/plugin/common/vi"
 	"strings"
 	"time"
 
@@ -14,27 +15,20 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-/*
-	SearchTag 影片检索标签
-	原项目使用 redis 的 ZSet 存储剧情, 地区, 语言等检索标签并按出现次数排序, 现统一落地到数据表
-*/
 
-// SearchTag 检索标签
 type SearchTag struct {
 	Id    int64   `gorm:"primaryKey" json:"id"`
-	Pid   int64   `gorm:"uniqueIndex:idx_tag_pid_kind_value;not null" json:"pid"`           // 一级分类ID
-	Kind  string  `gorm:"uniqueIndex:idx_tag_pid_kind_value;size:32;not null" json:"kind"`  // 标签类型 Plot|Area|Language
-	Name  string  `gorm:"size:64" json:"name"`                                              // 展示名称
-	Value string  `gorm:"uniqueIndex:idx_tag_pid_kind_value;size:64;not null" json:"value"` // 标签取值
-	Score float64 `gorm:"index" json:"score"`                                               // 出现次数, 用于排序
+	Pid   int64   `gorm:"uniqueIndex:idx_tag_pid_kind_value;not null" json:"pid"`
+	Kind  string  `gorm:"uniqueIndex:idx_tag_pid_kind_value;size:32;not null" json:"kind"`
+	Name  string  `gorm:"size:64" json:"name"`
+	Value string  `gorm:"uniqueIndex:idx_tag_pid_kind_value;size:64;not null" json:"value"`
+	Score float64 `gorm:"index" json:"score"`
 }
 
-// TableName 设置表名
 func (st *SearchTag) TableName() string {
 	return config.SearchTagTableName
 }
 
-// CreateSearchTagTable 创建检索标签表
 func CreateSearchTagTable() {
 	if !db.Mdb.Migrator().HasTable(&SearchTag{}) {
 		if err := db.Mdb.AutoMigrate(&SearchTag{}); err != nil {
@@ -43,18 +37,16 @@ func CreateSearchTagTable() {
 	}
 }
 
-// searchTagTitle 检索标签类型与标题
 var searchTagTitle = map[string]string{
-	"Category": "类型",
-	"Plot":     "剧情",
-	"Area":     "地区",
-	"Language": "语言",
-	"Year":     "年份",
-	"Initial":  "首字母",
-	"Sort":     "排序",
+	"Category": "Loại",
+	"Plot":     "Thể loại",
+	"Area":     "Khu vực",
+	"Language": "Ngôn ngữ",
+	"Year":     "Năm",
+	"Initial":  "Chữ cái đầu",
+	"Sort":     "Sắp xếp",
 }
 
-// SaveSearchTag 记录单部影片的检索标签, 已存在的标签分值加一
 func SaveSearchTag(search SearchInfo) {
 	if search.Pid <= 0 {
 		return
@@ -64,14 +56,12 @@ func SaveSearchTag(search SearchInfo) {
 	HandleSearchTags(search.Pid, "Language", search.Language)
 }
 
-// BatchHandleSearchTag 批量记录影片检索标签
 func BatchHandleSearchTag(infos ...SearchInfo) {
 	for _, info := range infos {
 		SaveSearchTag(info)
 	}
 }
 
-// HandleSearchTags 拆分标签字符串并按分值累加
 func HandleSearchTags(pid int64, kind, preTags string) {
 	if err := handleSearchTagsDB(db.Mdb, pid, kind, preTags); err != nil {
 		log.Println("Save SearchTag Failed: ", err)
@@ -81,7 +71,6 @@ func HandleSearchTags(pid int64, kind, preTags string) {
 var tagWhitespace = regexp.MustCompile(`[\s\n\r]+`)
 
 func splitSearchTags(preTags string) []string {
-	// 先处理字符串中的空白符
 	preTags = tagWhitespace.ReplaceAllString(preTags, "")
 	if len(preTags) <= 0 {
 		return nil
@@ -112,7 +101,6 @@ func handleSearchTagsDB(database *gorm.DB, pid int64, kind, preTags string) erro
 	return nil
 }
 
-// 同一批中每个冲突键只写一次，避免 PostgreSQL 在同一条 INSERT 中重复更新目标行。
 func addNewFilmTags(tx *gorm.DB, inserts []SearchInfo) error {
 	type key struct {
 		pid         int64
@@ -152,7 +140,6 @@ func addNewFilmTags(tx *gorm.DB, inserts []SearchInfo) error {
 	}).CreateInBatches(&tags, 200).Error
 }
 
-// AddSearchTagScore 标签分值累加, 不存在则新增
 func AddSearchTagScore(pid int64, kind, value string) {
 	if err := addSearchTagScoreDB(db.Mdb, pid, kind, value); err != nil {
 		log.Println("Save SearchTag Failed: ", err)
@@ -167,7 +154,6 @@ func addSearchTagScoreDB(database *gorm.DB, pid int64, kind, value string) error
 	tag := SearchTag{Pid: pid, Kind: kind, Name: value, Value: value, Score: 1}
 	return database.Clauses(clause.OnConflict{
 		Columns: []clause.Column{{Name: "pid"}, {Name: "kind"}, {Name: "value"}},
-		// PostgreSQL 的冲突更新同时可见目标行和 excluded 行，需明确读取目标行的分值。
 		DoUpdates: clause.Assignments(map[string]interface{}{
 			"score": gorm.Expr("? + 1", clause.Column{Table: clause.CurrentTable, Name: "score"}),
 			"name":  tag.Name,
@@ -175,7 +161,6 @@ func addSearchTagScoreDB(database *gorm.DB, pid int64, kind, value string) error
 	}).Create(&tag).Error
 }
 
-// GetTagsByTitle 返回指定分类与标签类型下的标签取值
 func GetTagsByTitle(pid int64, t string) []string {
 	var tags []string
 	switch t {
@@ -205,12 +190,11 @@ func GetTagsByTitle(pid int64, t string) []string {
 			tags = append(tags, fmt.Sprintf("%c:%c", i, i))
 		}
 	case "Sort":
-		tags = []string{"时间排序:update_stamp", "人气排序:hits", "评分排序:score", "最新上映:release_stamp"}
+		tags = []string{"Mới cập nhật:update_stamp", "Độ hot:hits", "Điểm đánh giá:score", "Mới ra mắt:release_stamp"}
 	}
 	return tags
 }
 
-// GetSearchTag 通过影片分类 Pid 返回对应分类的tag信息
 func GetSearchTag(pid int64) map[string]interface{} {
 	res := make(map[string]interface{})
 	res["titles"] = searchTagTitle
@@ -223,7 +207,6 @@ func GetSearchTag(pid int64) map[string]interface{} {
 	return res
 }
 
-// GetSearchOptions 获取全部影片的检索标签信息
 func GetSearchOptions(pid int64) map[string]interface{} {
 	tagMap := make(map[string]interface{})
 	for _, t := range []string{"Plot", "Area", "Language", "Year"} {
@@ -232,27 +215,60 @@ func GetSearchOptions(pid int64) map[string]interface{} {
 	return tagMap
 }
 
-// HandleTagStr 处理tag数据格式
 func HandleTagStr(title string, tags ...string) []map[string]string {
 	var r []map[string]string
 	if !strings.EqualFold(title, "Sort") {
 		r = append(r, map[string]string{
-			"Name":  "全部",
+			"Name":  "Tất cả",
 			"Value": "",
 		})
 	}
+	seen := make(map[string]struct{}, len(tags))
 	for _, t := range tags {
-		if sl := strings.Split(t, ":"); len(sl) > 1 {
+		if sl := strings.SplitN(t, ":", 2); len(sl) > 1 {
+			name := strings.TrimSpace(sl[0])
+			val := strings.TrimSpace(sl[1])
+			switch {
+			case strings.EqualFold(title, "Area"):
+				if n, ok := vi.NormalizeArea(name); ok {
+					name = n
+				}
+				if v, ok := vi.NormalizeArea(val); ok {
+					val = v
+				}
+			case strings.EqualFold(title, "Language"):
+				if n, ok := vi.NormalizeLanguage(name); ok {
+					name = n
+				}
+				if v, ok := vi.NormalizeLanguage(val); ok {
+					val = v
+				}
+			case strings.EqualFold(title, "Plot"), strings.EqualFold(title, "Category"):
+				if n, ok := vi.NormalizePlot(name); ok {
+					name = n
+				}
+				if v, ok := vi.NormalizePlot(val); ok {
+					val = v
+				}
+			}
+			key := vi.FoldVietnamese(val)
+			if key == "" {
+				key = vi.FoldVietnamese(name)
+			}
+			if _, dup := seen[key]; dup {
+				continue
+			}
+			seen[key] = struct{}{}
 			r = append(r, map[string]string{
-				"Name":  sl[0],
-				"Value": sl[1],
+				"Name":  name,
+				"Value": val,
 			})
 		}
 	}
 	if !strings.EqualFold(title, "Sort") && !strings.EqualFold(title, "Year") && !strings.EqualFold(title, "Category") {
 		r = append(r, map[string]string{
-			"Name":  "其它",
-			"Value": "其它",
+			"Name":  "Khác",
+			"Value": "other",
 		})
 	}
 	return r

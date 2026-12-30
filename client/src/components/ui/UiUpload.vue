@@ -10,7 +10,7 @@
     <div class="ui-upload__trigger" role="button" tabindex="0" @click="inputRef?.click()"
          @keydown.enter.prevent="inputRef?.click()" @keydown.space.prevent="inputRef?.click()">
       <slot>
-        <UiButton icon="upload" :loading="loading">上传</UiButton>
+        <UiButton icon="upload" :loading="loading">Tải lên</UiButton>
       </slot>
     </div>
   </div>
@@ -20,10 +20,6 @@
 import { ref } from 'vue'
 import UiButton from './UiButton.vue'
 
-/*
-  文件选择, 替代 el-upload: 只负责选文件(点击或拖拽), 每个文件触发一次 file 事件, 上传由页面自行处理
-  默认只接受图片
-*/
 const props = withDefaults(defineProps<{
   accept?: string
   multiple?: boolean
@@ -45,7 +41,6 @@ const emitFiles = (files: FileList | null | undefined) => {
 const onPick = (e: Event) => {
   const el = e.target as HTMLInputElement
   emitFiles(el.files)
-  // 清空以便重复选择同一个文件
   el.value = ''
 }
 

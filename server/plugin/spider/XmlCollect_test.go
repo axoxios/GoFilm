@@ -58,7 +58,6 @@ func TestXMLCollectCategoriesDetailsAndStorage(t *testing.T) {
 	if err := collectPages(&source, util.RequestInfo{Uri: source.Uri, Params: url.Values{"h": {"1"}}}); err != nil {
 		t.Fatal(err)
 	}
-	// 两页均缺豆瓣 ID，仍必须是两部不同影片；重新采集不能互相覆盖。
 	if err := collectPages(&source, util.RequestInfo{Uri: source.Uri, Params: url.Values{"h": {"1"}}}); err != nil {
 		t.Fatal(err)
 	}
@@ -107,7 +106,6 @@ func TestXMLRejectsInvalidResponses(t *testing.T) {
 	}
 }
 
-// 仅显式指定环境变量时读取真实资源站，默认测试不依赖外部网络、不写入片库。
 func TestJuliangXMLLive(t *testing.T) {
 	uri := os.Getenv("JULIANG_XML_TEST_URL")
 	if uri == "" {

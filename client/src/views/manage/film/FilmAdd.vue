@@ -1,131 +1,131 @@
 <template>
   <div class="page">
-    <UiPageHead :title="isEdit ? '编辑影片' : '添加影片'" :desc="isEdit ? `影片 ID：${targetMid} · ID 不可修改` : '手动录入影片，影片 ID 由后端自动生成'">
-      <RouterLink to="/admin/film" class="ui-btn">返回影片列表</RouterLink>
+    <UiPageHead :title="isEdit ? 'Chỉnh sửa phim' : 'Thêm phim'" :desc="isEdit ? `ID phim: ${targetMid} · Không thể sửa ID` : 'Nhập phim thủ công, ID phim do máy chủ tự động tạo'">
+      <RouterLink to="/admin/film" class="ui-btn">Quay lại danh sách phim</RouterLink>
     </UiPageHead>
-    <p v-if="loading" class="subtle" role="status">正在读取影片原始信息…</p>
-    <p v-else-if="loadError" role="alert">{{ loadError }} <UiButton size="sm" @click="loadFilm">重新加载</UiButton></p>
+    <p v-if="loading" class="subtle" role="status">Đang đọc thông tin gốc của phim…</p>
+    <p v-else-if="loadError" role="alert">{{ loadError }} <UiButton size="sm" @click="loadFilm">Tải lại</UiButton></p>
     <form v-else class="panel add-form" @submit.prevent="submitFilm">
-      <p v-if="isEdit" class="edit-notice">手工修改可能被后续采集覆盖。采集来源仅在确认后补录，不会自动推断历史影片来源。</p>
+      <p v-if="isEdit" class="edit-notice">Chỉnh sửa thủ công có thể bị lần thu thập sau ghi đè. Nguồn thu thập chỉ được bổ sung sau khi xác nhận, không tự động suy đoán nguồn của phim cũ.</p>
       <fieldset class="add-fields" :disabled="saving || uploading">
       <section class="add-section">
-        <h2 class="add-section__title">基本信息</h2>
+        <h2 class="add-section__title">Thông tin cơ bản</h2>
         <div class="admin-form">
-          <UiField label="影片分类">
+          <UiField label="Danh mục phim">
             <UiSelect v-model="currentClass" :options="categories" label-key="label" value-key="id" filterable
-                      :empty-value="'0'" placeholder="选择影片分类" @change="changeClass"/>
+                      :empty-value="'0'" placeholder="Chọn danh mục phim" @change="changeClass"/>
           </UiField>
-          <UiField v-if="isEdit" label="采集资源站" hint="保持未知或确认补录；不按播放源名称猜测">
+          <UiField v-if="isEdit" label="Trang nguồn thu thập" hint="Giữ nguyên không rõ hoặc xác nhận bổ sung; không đoán theo tên nguồn phát">
             <UiSelect v-model="form.sourceId" :options="sourceOptions" label-key="name" value-key="id" :empty-value="''"/>
           </UiField>
-          <UiField label="影片名称">
-            <UiInput v-model="form.name" placeholder="必填" clearable/>
+          <UiField label="Tên phim">
+            <UiInput v-model="form.name" placeholder="Bắt buộc" clearable/>
           </UiField>
-          <UiField label="影片别名">
-            <UiInput v-model="form.subTitle" placeholder="可留空" clearable/>
+          <UiField label="Tên gọi khác của phim">
+            <UiInput v-model="form.subTitle" placeholder="Có thể để trống" clearable/>
           </UiField>
-          <UiField label="英文片名">
-            <UiInput v-model="form.enName" placeholder="可留空" clearable/>
+          <UiField label="Tên phim tiếng Anh">
+            <UiInput v-model="form.enName" placeholder="Có thể để trống" clearable/>
           </UiField>
-          <UiField label="首字母">
-            <UiInput v-model="form.initial" placeholder="检索首字母, 大写" clearable/>
+          <UiField label="Chữ cái đầu">
+            <UiInput v-model="form.initial" placeholder="Chữ cái đầu để tra cứu, viết hoa" clearable/>
           </UiField>
-          <UiField label="剧情标签" class="is-full">
-            <UiInput v-model="form.classTag" placeholder="多个标签以逗号分隔: 奇幻,校园,爱情" clearable/>
+          <UiField label="Nhãn nội dung" class="is-full">
+            <UiInput v-model="form.classTag" placeholder="Nhiều nhãn cách nhau bằng dấu phẩy: kỳ ảo, học đường, tình cảm" clearable/>
           </UiField>
-          <UiField label="更新状态">
-            <UiInput v-model="form.remarks" placeholder="完结 / HD / 更新至 xx 集" clearable/>
+          <UiField label="Trạng thái cập nhật">
+            <UiInput v-model="form.remarks" placeholder="Hoàn thành / HD / Cập nhật đến tập xx" clearable/>
           </UiField>
-          <UiField label="影片状态">
-            <UiInput v-model="form.state" placeholder="正片 / 预告片" clearable/>
+          <UiField label="Trạng thái phim">
+            <UiInput v-model="form.state" placeholder="Phim chính / Trailer" clearable/>
           </UiField>
         </div>
       </section>
 
       <section class="add-section">
-        <h2 class="add-section__title">演职与发行</h2>
+        <h2 class="add-section__title">Diễn viên, đoàn làm phim và phát hành</h2>
         <div class="admin-form">
-          <UiField label="导演">
-            <UiInput v-model="form.director" placeholder="多个名称以逗号分隔" clearable/>
+          <UiField label="Đạo diễn">
+            <UiInput v-model="form.director" placeholder="Nhiều tên cách nhau bằng dấu phẩy" clearable/>
           </UiField>
-          <UiField label="主演">
-            <UiInput v-model="form.actor" placeholder="多个名称以逗号分隔" clearable/>
+          <UiField label="Diễn viên chính">
+            <UiInput v-model="form.actor" placeholder="Nhiều tên cách nhau bằng dấu phẩy" clearable/>
           </UiField>
-          <UiField label="编剧">
-            <UiInput v-model="form.writer" placeholder="多个名称以逗号分隔" clearable/>
+          <UiField label="Biên kịch">
+            <UiInput v-model="form.writer" placeholder="Nhiều tên cách nhau bằng dấu phẩy" clearable/>
           </UiField>
-          <UiField label="上映时间">
+          <UiField label="Thời gian phát hành">
             <UiInput v-model="form.releaseDate" placeholder="YYYY-MM-DD" clearable/>
           </UiField>
-          <UiField label="地区">
-            <UiInput v-model="form.area" placeholder="例: 大陆" clearable/>
+          <UiField label="Khu vực">
+            <UiInput v-model="form.area" placeholder="Ví dụ: Đại lục" clearable/>
           </UiField>
-          <UiField label="语言">
-            <UiInput v-model="form.language" placeholder="例: 国语" clearable/>
+          <UiField label="Ngôn ngữ">
+            <UiInput v-model="form.language" placeholder="Ví dụ: Tiếng phổ thông" clearable/>
           </UiField>
-          <UiField label="年份">
+          <UiField label="Năm">
             <UiInput v-model="form.year" placeholder="YYYY" clearable/>
           </UiField>
-          <UiField label="豆瓣 ID">
-            <UiInput v-model="form.dbId" placeholder="可留空" clearable/>
+          <UiField label="ID Douban">
+            <UiInput v-model="form.dbId" placeholder="Có thể để trống" clearable/>
           </UiField>
-          <UiField label="豆瓣评分">
-            <UiInput v-model="form.dbScore" placeholder="例: 8.6" clearable/>
+          <UiField label="Điểm Douban">
+            <UiInput v-model="form.dbScore" placeholder="Ví dụ: 8.6" clearable/>
           </UiField>
-          <UiField label="影片热度">
-            <UiInput v-model="form.hits" placeholder="播放数，默认 0" clearable/>
+          <UiField label="Độ phổ biến của phim">
+            <UiInput v-model="form.hits" placeholder="Số lượt xem, mặc định 0" clearable/>
           </UiField>
-          <UiField v-if="isEdit" label="更新时间">
+          <UiField v-if="isEdit" label="Thời gian cập nhật">
             <UiInput v-model="form.updateTime" placeholder="YYYY-MM-DD HH:mm:ss"/>
           </UiField>
-          <UiField v-if="isEdit" label="添加时间戳">
-            <UiInput v-model="form.addTime" placeholder="Unix 秒时间戳"/>
+          <UiField v-if="isEdit" label="Dấu thời gian thêm">
+            <UiInput v-model="form.addTime" placeholder="Dấu thời gian Unix (giây)"/>
           </UiField>
         </div>
       </section>
 
       <section class="add-section">
-        <h2 class="add-section__title">海报与播放</h2>
+        <h2 class="add-section__title">Áp phích và phát</h2>
         <div class="admin-form">
-          <UiField label="影片海报" class="is-full">
+          <UiField label="Áp phích phim" class="is-full">
             <div class="poster-row">
               <img v-if="form.picture" class="admin-thumb poster-preview" :src="form.picture" alt=""
                    @click="Preview([form.picture])"/>
               <div class="admin-inline">
-                <UiInput v-model="form.picture" placeholder="图片 URL, 或点击右侧上传" clearable/>
+                <UiInput v-model="form.picture" placeholder="URL hình ảnh, hoặc nhấn nút bên phải để tải lên" clearable/>
                 <UiUpload :loading="uploading" @file="onUpload"/>
               </div>
             </div>
           </UiField>
-          <UiField v-if="!isEdit" label="播放来源" class="is-full">
-            <UiInput v-model="playFrom" placeholder="播放源名称, 例: xxm3u8" clearable/>
+          <UiField v-if="!isEdit" label="Nguồn phát" class="is-full">
+            <UiInput v-model="playFrom" placeholder="Tên nguồn phát, ví dụ: xxm3u8" clearable/>
           </UiField>
-          <UiField label="剧情简介" class="is-full">
-            <UiInput v-model="form.content" type="textarea" :rows="3" placeholder="影片剧情描述"/>
+          <UiField label="Tóm tắt nội dung" class="is-full">
+            <UiInput v-model="form.content" type="textarea" :rows="3" placeholder="Mô tả nội dung phim"/>
           </UiField>
-          <UiField v-if="isEdit" label="简短介绍" class="is-full">
+          <UiField v-if="isEdit" label="Giới thiệu ngắn" class="is-full">
             <UiInput v-model="form.blurb" type="textarea" :rows="2"/>
           </UiField>
-          <UiField v-if="isEdit" label="播放地址" class="is-full" :hint="`最大播放组集数：${maxEpisodes}；每组名称和地址独立保存，不合并或丢弃线路`">
+          <UiField v-if="isEdit" label="Địa chỉ phát" class="is-full" :hint="`Số tập tối đa trong một nhóm phát: ${maxEpisodes}; tên và địa chỉ của mỗi nhóm được lưu độc lập, không gộp hay loại bỏ luồng phát`">
             <PlaybackGroups v-model="form.playList" v-model:names="form.playFrom"/>
           </UiField>
-          <UiField v-if="isEdit" label="下载来源" class="is-full">
+          <UiField v-if="isEdit" label="Nguồn tải xuống" class="is-full">
             <UiInput v-model="form.DownFrom" clearable/>
           </UiField>
-          <UiField v-if="isEdit" label="下载地址" class="is-full">
+          <UiField v-if="isEdit" label="Địa chỉ tải xuống" class="is-full">
             <PlaybackGroups v-model="form.downloadList" download/>
           </UiField>
-          <UiField v-if="!isEdit" label="播放地址" class="is-full" hint="每集格式 名称$地址, 多集以 # 分隔">
+          <UiField v-if="!isEdit" label="Địa chỉ phát" class="is-full" hint="Mỗi tập theo định dạng Tên$Địa chỉ, nhiều tập cách nhau bằng dấu #">
             <UiInput v-model="form.playLink" type="textarea" :rows="4"
-                     placeholder="第01集$https://xxx/index.m3u8#第02集$https://xxx/index.m3u8"/>
+                     placeholder="Tập 01$https://xxx/index.m3u8#Tập 02$https://xxx/index.m3u8"/>
           </UiField>
         </div>
       </section>
 
       </fieldset>
       <div class="add-foot">
-        <UiButton :disabled="saving" @click="isEdit ? reloadFilm() : resetForm()">{{ isEdit ? '重新加载' : '清空信息' }}</UiButton>
-        <UiButton variant="primary" native-type="submit" :loading="saving">{{ isEdit ? '保存修改' : '添加影片' }}</UiButton>
+        <UiButton :disabled="saving" @click="isEdit ? reloadFilm() : resetForm()">{{ isEdit ? 'Tải lại' : 'Xoá thông tin' }}</UiButton>
+        <UiButton variant="primary" native-type="submit" :loading="saving">{{ isEdit ? 'Lưu thay đổi' : 'Thêm phim' }}</UiButton>
       </div>
     </form>
   </div>
@@ -142,7 +142,6 @@ import { uploadImage } from '@/utils/upload'
 import { Preview } from '@/utils/preview'
 import { UiButton, UiField, UiInput, UiPageHead, UiSelect, UiUpload } from '@/components/ui'
 
-// 字段名与后端 FilmDetailVo 的 json tag 保持一致
 const blankForm = () => ({
   id: '', mid: '', sourceId: '', revision: 0,
   cid: '0',
@@ -185,9 +184,9 @@ const loading = ref(false)
 const loadError = ref('')
 const sources = ref<{ id: string, name: string }[]>([])
 const sourceOptions = computed(() => {
-  const list = [{ id: '', name: '来源未知／手动添加' }, ...sources.value]
+  const list = [{ id: '', name: 'Nguồn không rõ / Thêm thủ công' }, ...sources.value]
   if (form.value.sourceId && !list.some((s) => s.id === form.value.sourceId)) {
-    list.push({ id: form.value.sourceId, name: `已删除资源站（${form.value.sourceId}）` })
+    list.push({ id: form.value.sourceId, name: `Trang nguồn đã bị xoá (${form.value.sourceId})` })
   }
   return list
 })
@@ -218,9 +217,9 @@ const toInt = (v: number | string) => {
 
 const addFilm = () => {
   const f = form.value
-  if (!f.cid || f.cid === '0') return toast.error('请选择影片分类')
-  if (!f.name.trim()) return toast.error('影片名称不能为空')
-  if (!f.playLink.trim()) return toast.error('播放地址不能为空')
+  if (!f.cid || f.cid === '0') return toast.error('Vui lòng chọn danh mục phim')
+  if (!f.name.trim()) return toast.error('Tên phim không được để trống')
+  if (!f.playLink.trim()) return toast.error('Địa chỉ phát không được để trống')
   saving.value = true
   ApiPost('/manage/film/add', {
     ...f,
@@ -240,7 +239,7 @@ const addFilm = () => {
 }
 
 const resetForm = async () => {
-  if (!(await confirm({ title: '清空信息', message: '确认清空已填写的影片信息?' }))) return
+  if (!(await confirm({ title: 'Xoá thông tin', message: 'Xác nhận xoá thông tin phim đã điền?' }))) return
   form.value = blankForm()
   playFrom.value = ''
   currentClass.value = '0'
@@ -268,7 +267,7 @@ const loadFilm = async () => {
     if (mid) {
       const resp: any = await ApiGet('/manage/film/detail', { id: mid })
       if (seq !== loadSequence) return
-      if (resp.code !== 0) { loadError.value = resp.msg || '影片读取失败'; return }
+      if (resp.code !== 0) { loadError.value = resp.msg || 'Đọc thông tin phim thất bại'; return }
       const film = resp.data.film
       form.value = { ...blankForm(), ...film, playList: film.playList || [], playFrom: film.playFrom || [], downloadList: film.downloadList || [] }
       for (const key of ['id', 'mid', 'cid', 'pid', 'dbId', 'hits', 'addTime'] as const) form.value[key] = String(film[key] ?? '0')
@@ -281,33 +280,33 @@ const loadFilm = async () => {
       currentClass.value = '0'
       const resp: any = await ApiGet('/manage/film/class/tree')
       if (seq !== loadSequence) return
-      if (resp.code !== 0) { loadError.value = resp.msg || '分类读取失败'; return }
+      if (resp.code !== 0) { loadError.value = resp.msg || 'Đọc danh mục thất bại'; return }
       setCategories(resp.data)
     }
     original = currentState()
   } catch {
-    if (seq === loadSequence) loadError.value = '无法读取信息，请稍后重试'
+    if (seq === loadSequence) loadError.value = 'Không thể đọc thông tin, vui lòng thử lại sau'
   } finally {
     if (seq === loadSequence) loading.value = false
   }
 }
 const reloadFilm = async () => {
-  if (dirty.value && !(await confirm({ title: '重新加载', message: '重新加载会放弃尚未保存的修改，是否继续？' }))) return
+  if (dirty.value && !(await confirm({ title: 'Tải lại', message: 'Tải lại sẽ bỏ các thay đổi chưa lưu, có tiếp tục không?' }))) return
   await loadFilm()
 }
 const saveEdit = async () => {
   const f = form.value
-  if (!f.name.trim()) return toast.error('影片名称不能为空')
-  if (!f.cid || f.cid === '0') return toast.error('请选择影片分类')
+  if (!f.name.trim()) return toast.error('Tên phim không được để trống')
+  if (!f.cid || f.cid === '0') return toast.error('Vui lòng chọn danh mục phim')
   for (const key of ['dbId', 'hits', 'addTime'] as const) {
-    if (f[key] !== '' && !/^\d+$/.test(f[key])) return toast.error('豆瓣 ID、热度和添加时间戳必须为非负整数')
+    if (f[key] !== '' && !/^\d+$/.test(f[key])) return toast.error('ID Douban, độ phổ biến và dấu thời gian thêm phải là số nguyên không âm')
   }
   for (const group of [...f.playList, ...f.downloadList]) {
     for (const item of group) {
       try {
         const u = new URL(item.link)
         if (!['http:', 'https:'].includes(u.protocol)) throw new Error()
-      } catch { return toast.error(`「${item.episode || '未命名集'}」地址必须是完整的 HTTP(S) URL`) }
+      } catch { return toast.error(`“${item.episode || 'Tập chưa đặt tên'}” địa chỉ phải là URL HTTP(S) đầy đủ`) }
     }
   }
   saving.value = true
@@ -315,14 +314,13 @@ const saveEdit = async () => {
     const resp: any = await ApiPost('/manage/film/update', { ...f, dbId: f.dbId || '0', hits: f.hits || '0', addTime: f.addTime || '0' })
     if (toast.result(resp)) await loadFilm()
   } catch {
-    // 网络层统一展示错误；发生冲突时保留表单，由用户决定是否重新加载。
   } finally { saving.value = false }
 }
 const submitFilm = () => isEdit.value ? saveEdit() : addFilm()
 const canLeave = async () => {
   if (saving.value || uploading.value) return false
   if (!dirty.value) return true
-  return await confirm({ title: '放弃修改', message: '有尚未保存的影片信息，确认离开？' })
+  return await confirm({ title: 'Bỏ thay đổi', message: 'Có thông tin phim chưa lưu, xác nhận rời khỏi?' })
 }
 onBeforeRouteLeave(canLeave)
 onBeforeRouteUpdate(canLeave)

@@ -28,8 +28,8 @@ services:
       retries: 6
       start_period: 30s
 
-  # 仅缓存可重建数据，不映射宿主机端口、不挂载持久化卷。
-  # 不作为 app 的启动依赖：Redis 故障时应用仍可通过数据库提供服务。
+  # Chỉ cache dữ liệu có thể tái tạo; không mở cổng ra máy chủ, không gắn volume lưu trữ bền vững.
+  # Không phải phụ thuộc khởi động của app: Redis lỗi thì ứng dụng vẫn phục vụ qua cơ sở dữ liệu.
   redis:
     image: redis:7.4-alpine
     restart: unless-stopped
@@ -40,7 +40,7 @@ services:
       - sh
       - -c
       - 'exec redis-server --requirepass "$$REDIS_PASSWORD" --maxmemory "$$REDIS_MAXMEMORY" --maxmemory-policy allkeys-lru --save "" --appendonly no'
-    # maxmemory 不包含所有进程开销；额外预留连接、分配器和运行时空间。
+    # maxmemory chưa gồm mọi chi phí tiến trình; dự phòng thêm cho kết nối, bộ cấp phát và runtime.
     mem_limit: ${REDIS_MEMORY_LIMIT:-128m}
     healthcheck:
       test: ["CMD-SHELL", 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']

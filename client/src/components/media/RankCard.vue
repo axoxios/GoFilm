@@ -16,7 +16,7 @@
     </div>
     <div class="rank-card__body">
       <h3 class="rank-card__title line-2">{{ item.name }}</h3>
-      <p class="rank-card__meta">{{ heat }} 热度</p>
+      <p class="rank-card__meta">{{ heat }} Độ phổ biến</p>
     </div>
   </component>
 </template>
@@ -39,11 +39,10 @@ watch(() => props.item.picture, () => { imageStatus.value = 'pending' })
 
 const heat = computed(() => {
   const hits = props.hits || Number(props.item.hits ?? 0)
-  return Number.isFinite(hits) ? hits.toLocaleString('zh-CN') : '0'
+  return Number.isFinite(hits) ? hits.toLocaleString('vi-VN') : '0'
 })
 
 const location = computed(() => {
-  // 榜单接口返回 mid，片库列表返回 id。
   const id = props.item.mid ?? props.item.id
   return id ? { path: '/vod/detail', query: { id: String(id) } } : undefined
 })

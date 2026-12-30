@@ -1,25 +1,25 @@
 <template>
   <div class="page">
-    <UiPageHead eyebrow="Failures" title="失效记录" desc="采集过程中失败的分页请求, 可单条或批量重试">
-      <UiButton variant="primary" icon="refresh" @click="collectRecoverAll">全部重试</UiButton>
-      <UiButton icon="broom" @click="cleanDoneRecord">清除已处理</UiButton>
-      <UiButton variant="danger" icon="delete" @click="cleanAllRecord">清除全部</UiButton>
+    <UiPageHead eyebrow="Bản ghi thất bại" title="Bản ghi thất bại" desc="Các yêu cầu phân trang thất bại trong quá trình thu thập, có thể thử lại từng mục hoặc hàng loạt">
+      <UiButton variant="primary" icon="refresh" @click="collectRecoverAll">Thử lại tất cả</UiButton>
+      <UiButton icon="broom" @click="cleanDoneRecord">Xoá các mục đã xử lý</UiButton>
+      <UiButton variant="danger" icon="delete" @click="cleanAllRecord">Xoá tất cả</UiButton>
     </UiPageHead>
 
     <form class="panel admin-filters" @submit.prevent="filterRecord">
       <UiSelect v-model="params.originId" :options="options.origin" label-key="name" value-key="value"
-                placeholder="采集来源"/>
+                placeholder="Nguồn thu thập"/>
       <UiSelect v-model="params.status" :options="options.status" label-key="name" value-key="value"
-                placeholder="记录状态" :empty-value="-1"/>
+                placeholder="Trạng thái bản ghi" :empty-value="-1"/>
       <UiDateRange v-model="dateGroup" class="is-wide"/>
       <div class="admin-filters__actions">
-        <UiButton variant="primary" icon="search" native-type="submit">查询</UiButton>
-        <UiButton @click="resetFilter">重置</UiButton>
+        <UiButton variant="primary" icon="search" native-type="submit">Truy vấn</UiButton>
+        <UiButton @click="resetFilter">Đặt lại</UiButton>
       </div>
     </form>
 
     <UiTable :columns="columns" :data="records" row-key="ID" :loading="loading" max-height="calc(100vh - 360px)"
-             empty-text="暂无失败记录">
+             empty-text="Chưa có bản ghi thất bại">
       <template #cell-ID="{ row }">
         <span class="admin-mono subtle">{{ row.ID }}</span>
       </template>
@@ -30,19 +30,19 @@
         <span class="admin-mono">{{ row.originId }}</span>
       </template>
       <template #cell-collectType="{ row }">
-        {{ row.collectType == 0 ? '影片详情' : '未知' }}
+        {{ row.collectType == 0 ? 'Chi tiết phim' : 'Không rõ' }}
       </template>
       <template #cell-cause="{ row }">
         <span class="cause line-2" :title="row.cause">{{ row.cause }}</span>
       </template>
       <template #cell-status="{ row }">
-        <UiTag :type="row.status == 1 ? 'warning' : 'success'">{{ row.status == 1 ? '待重试' : '已处理' }}</UiTag>
+        <UiTag :type="row.status == 1 ? 'warning' : 'success'">{{ row.status == 1 ? 'Chờ thử lại' : 'Đã xử lý' }}</UiTag>
       </template>
       <template #cell-UpdatedAt="{ row }">
         <span class="admin-mono">{{ row.timeFormat }}</span>
       </template>
       <template #cell-actions="{ row }">
-        <UiButton circle size="sm" variant="success" icon="refresh" title="采集重试" @click="collectRecover(row.ID)"/>
+        <UiButton circle size="sm" variant="success" icon="refresh" title="Thử thu thập lại" @click="collectRecover(row.ID)"/>
       </template>
     </UiTable>
 
@@ -64,16 +64,16 @@ import { UiButton, UiDateRange, UiPageHead, UiPagination, UiSelect, UiTable, UiT
 import type { UiColumn } from '@/components/ui'
 
 const columns: UiColumn[] = [
-  { key: 'ID', label: '序号' },
-  { key: 'originName', label: '采集站', align: 'center' },
-  { key: 'originId', label: '采集源 ID', align: 'center' },
-  { key: 'collectType', label: '采集类型', align: 'center' },
-  { key: 'pageNumber', label: '分页页码', align: 'center' },
-  { key: 'hour', label: '采集时长', align: 'center' },
-  { key: 'cause', label: '失败原因', minWidth: '200px' },
-  { key: 'status', label: '状态', align: 'center' },
-  { key: 'UpdatedAt', label: '执行时间', align: 'center' },
-  { key: 'actions', label: '操作', align: 'center' },
+  { key: 'ID', label: 'Số thứ tự' },
+  { key: 'originName', label: 'Trang thu thập', align: 'center' },
+  { key: 'originId', label: 'ID nguồn thu thập', align: 'center' },
+  { key: 'collectType', label: 'Loại thu thập', align: 'center' },
+  { key: 'pageNumber', label: 'Số trang phân trang', align: 'center' },
+  { key: 'hour', label: 'Thời lượng thu thập', align: 'center' },
+  { key: 'cause', label: 'Nguyên nhân thất bại', minWidth: '200px' },
+  { key: 'status', label: 'Trạng thái', align: 'center' },
+  { key: 'UpdatedAt', label: 'Thời gian thực thi', align: 'center' },
+  { key: 'actions', label: 'Thao tác', align: 'center' },
 ]
 
 const loading = ref(false)
@@ -121,20 +121,19 @@ const collectRecover = (id: number) => {
   })
 }
 
-// 批量操作统一走确认弹窗
 const runConfirmed = async (title: string, message: string, url: string, danger = false) => {
-  if (!(await confirm({ title, message, confirmText: '执行', danger }))) return
+  if (!(await confirm({ title, message, confirmText: 'Thực thi', danger }))) return
   ApiGet(url).then((resp: any) => {
     if (toast.result(resp)) getRecords()
   })
 }
 
 const collectRecoverAll = () =>
-    runConfirmed('采集失败记录处理', '是否对所有失效记录进行重新采集?', '/manage/collect/record/retry/all')
+    runConfirmed('Xử lý bản ghi thu thập thất bại', 'Có thu thập lại toàn bộ bản ghi thất bại không?', '/manage/collect/record/retry/all')
 const cleanDoneRecord = () =>
-    runConfirmed('记录清除', '是否清除所有已处理的记录? 未处理记录会保留。', '/manage/collect/record/clear/done')
+    runConfirmed('Xoá bản ghi', 'Có xoá toàn bộ bản ghi đã xử lý không? Bản ghi chưa xử lý sẽ được giữ lại.', '/manage/collect/record/clear/done')
 const cleanAllRecord = () =>
-    runConfirmed('记录清除', '是否清除全部失败记录? 此操作不可恢复。', '/manage/collect/record/clear/all', true)
+    runConfirmed('Xoá bản ghi', 'Có xoá toàn bộ bản ghi thất bại không? Thao tác này không thể hoàn tác.', '/manage/collect/record/clear/all', true)
 
 onMounted(getRecords)
 </script>

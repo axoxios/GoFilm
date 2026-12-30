@@ -23,11 +23,11 @@
         @keydown.enter="emit('enter')"
     />
     <button v-if="clearable && String(modelValue ?? '').length > 0 && !disabled" type="button"
-            class="ui-control__affix ui-control__affix--btn" aria-label="清空" @click.prevent="clear">
+            class="ui-control__affix ui-control__affix--btn" aria-label="Xoá trống" @click.prevent="clear">
       <UiIcon name="close" :size="13"/>
     </button>
     <button v-if="type === 'password'" type="button" class="ui-control__affix ui-control__affix--btn"
-            :aria-label="reveal ? '隐藏密码' : '显示密码'" @click.prevent="reveal = !reveal">
+            :aria-label="reveal ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'" @click.prevent="reveal = !reveal">
       <UiIcon :name="reveal ? 'eye-off' : 'eye'" :size="15"/>
     </button>
     <slot name="suffix"/>
@@ -38,10 +38,6 @@
 import { computed, ref } from 'vue'
 import UiIcon from './UiIcon.vue'
 
-/*
-  文本输入: text / password / textarea
-  number 修饰: 传 number 时把输入值转成数字(空串保持空串)
-*/
 const props = withDefaults(defineProps<{
   modelValue?: string | number | null
   type?: 'text' | 'password' | 'textarea'

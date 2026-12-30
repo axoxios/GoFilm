@@ -5,10 +5,10 @@
         <PosterCard :item="item"/>
       </div>
     </div>
-    <button v-if="canScroll" class="rail__nav rail__nav--prev" type="button" aria-label="向左滚动" :disabled="atStart" @click="scrollBy(-1)">
+    <button v-if="canScroll" class="rail__nav rail__nav--prev" type="button" aria-label="Cuộn sang trái" :disabled="atStart" @click="scrollBy(-1)">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>
     </button>
-    <button v-if="canScroll" class="rail__nav rail__nav--next" type="button" aria-label="向右滚动" :disabled="atEnd" @click="scrollBy(1)">
+    <button v-if="canScroll" class="rail__nav rail__nav--next" type="button" aria-label="Cuộn sang phải" :disabled="atEnd" @click="scrollBy(1)">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
     </button>
   </div>

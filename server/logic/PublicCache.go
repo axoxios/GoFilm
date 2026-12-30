@@ -23,7 +23,6 @@ func cacheablePage(page *system.Page) bool {
 	return page.Current >= 1 && page.Current <= 3 && page.PageSize > 0 && page.PageSize <= 30
 }
 
-// RankList 只缓存榜单前 3 页，分页元信息随结果一起保存。
 func (i *IndexLogic) RankList(period string, page *system.Page) map[string]interface{} {
 	if !cacheablePage(page) || (period != "week" && period != "month") {
 		return i.loadRankList(period, page)
@@ -41,7 +40,6 @@ func (i *IndexLogic) RankList(period string, page *system.Page) map[string]inter
 	return map[string]interface{}{"list": result.List, "rank": result.Rank, "page": page, "period": result.Period}
 }
 
-// GetFilmsByTags 不缓存任意筛选组合，避免冷门参数挤占内存和制造大量键。
 func (i *IndexLogic) GetFilmsByTags(st system.SearchTagsVO, page *system.Page) []system.MovieBasicInfo {
 	if !cacheablePage(page) || st.Pid <= 0 || st.Cid != 0 || st.Plot != "" || st.Area != "" || st.Language != "" || st.Year != 0 {
 		return i.loadFilmsByTags(st, page)

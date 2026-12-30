@@ -43,6 +43,6 @@ QwIDAQAB
 
 const (
 	Issuer           = "GoFilm"
-	AuthTokenExpires = 10 * 24 // 单位 h
+	AuthTokenExpires = 10 * 24 // đơn vị: giờ
 	UserTokenKey     = "User:Token:%d"
 )

@@ -17,7 +17,6 @@ import (
 	"golang.org/x/net/html/charset"
 )
 
-// collectorFor 所有采集入口按站点已保存的格式分派，不自动猜测或降级格式。
 func collectorFor(s *system.FilmSource) FilmCollect {
 	switch s.ResultModel {
 	case system.JsonResult:
@@ -37,7 +36,6 @@ func decodeXML(data []byte, target any) error {
 
 func (xc *XmlCollect) GetClassList(r util.RequestInfo) ([]collect.FilmClass, error) {
 	r = util.CopyRequestInfo(r)
-	// 巨量及苹果 CMS 的默认列表返回分类；明确删除基础 URL 里可能携带的 ac。
 	r.Params["ac"] = nil
 	r.Params.Set("pg", "1")
 	util.ApiGet(&r)
@@ -46,16 +44,16 @@ func (xc *XmlCollect) GetClassList(r util.RequestInfo) ([]collect.FilmClass, err
 	}
 	var rss collect.RssL
 	if err := decodeXML(r.Resp, &rss); err != nil {
-		return nil, fmt.Errorf("XML 分类数据解析失败: %w", err)
+		return nil, fmt.Errorf("Phân tích dữ liệu danh mục XML thất bại: %w", err)
 	}
 	if len(rss.ClassXL.ClassX) == 0 {
-		return nil, errors.New("采集站没有返回 XML 分类信息")
+		return nil, errors.New("Nguồn thu thập không trả về thông tin danh mục XML")
 	}
 	list := make([]collect.FilmClass, 0, len(rss.ClassXL.ClassX))
 	for _, c := range rss.ClassXL.ClassX {
 		name := strings.TrimSpace(c.Value)
 		if c.ID <= 0 || name == "" || c.Pid == c.ID {
-			return nil, errors.New("采集站返回无效 XML 分类")
+			return nil, errors.New("Nguồn thu thập trả về danh mục XML không hợp lệ")
 		}
 		list = append(list, collect.FilmClass{TypeID: c.ID, TypePid: c.Pid, TypeName: name})
 	}
@@ -72,7 +70,6 @@ func (xc *XmlCollect) GetCategoryTree(r util.RequestInfo) (*system.CategoryTree,
 
 func (xc *XmlCollect) detailPage(r util.RequestInfo) (*collect.FilmDetailPageX, error) {
 	r = util.CopyRequestInfo(r)
-	// XML 详情 action 与 JSON 不同，分页探测必须与实际详情保持一致。
 	r.Params.Set("ac", "videolist")
 	util.ApiGet(&r)
 	if len(r.Resp) == 0 {
@@ -80,13 +77,13 @@ func (xc *XmlCollect) detailPage(r util.RequestInfo) (*collect.FilmDetailPageX, 
 	}
 	var rss collect.RssD
 	if err := decodeXML(r.Resp, &rss); err != nil {
-		return nil, fmt.Errorf("XML 影片数据解析失败: %w", err)
+		return nil, fmt.Errorf("Phân tích dữ liệu phim XML thất bại: %w", err)
 	}
 	p := &rss.List
 	page, err := strconv.Atoi(p.Page)
 	if p.XMLName.Local != "list" || err != nil || page < 1 || p.PageCount < 0 || p.RecordCount < 0 ||
 		(p.PageCount == 0 && (p.RecordCount > 0 || len(p.Videos) > 0)) {
-		return nil, errors.New("采集站返回无效 XML 分页信息")
+		return nil, errors.New("Nguồn thu thập trả về thông tin phân trang XML không hợp lệ")
 	}
 	return p, nil
 }
@@ -109,7 +106,7 @@ func (xc *XmlCollect) GetFilmDetail(r util.RequestInfo) ([]system.MovieDetail, e
 	list := make([]system.MovieDetail, 0, len(p.Videos))
 	for _, v := range p.Videos {
 		if v.ID <= 0 || strings.TrimSpace(v.Name.Text) == "" {
-			return nil, errors.New("采集站返回的 XML 影片缺少有效 ID 或名称")
+			return nil, errors.New("Phim XML nguồn thu thập trả về thiếu ID hoặc tên hợp lệ")
 		}
 		fd := collect.FilmDetail{
 			VodID: v.ID, TypeID: v.Tid, TypeName: strings.TrimSpace(v.Type),
@@ -136,18 +133,17 @@ func (xc *XmlCollect) GetFilmDetail(r util.RequestInfo) ([]system.MovieDetail, e
 	return list, nil
 }
 
-// testCollector 使用真实详情转换验证接口，防止仅根元素合法的 XML 被误判为可采集。
 func testCollector(s system.FilmSource) error {
 	core := collectorFor(&s)
 	if core == nil {
-		return errors.New("不支持的采集接口格式")
+		return errors.New("Định dạng giao diện thu thập không được hỗ trợ")
 	}
 	list, err := core.GetFilmDetail(util.RequestInfo{Uri: s.Uri, Params: url.Values{"pg": {"1"}}})
 	if err != nil {
-		return fmt.Errorf("资源接口测试失败: %w", err)
+		return fmt.Errorf("Kiểm tra giao diện tài nguyên thất bại: %w", err)
 	}
 	if len(list) == 0 {
-		return errors.New("资源接口没有返回可验证的影片详情")
+		return errors.New("Giao diện tài nguyên không trả về chi tiết phim có thể kiểm chứng")
 	}
 	if s.ResultModel == system.XmlResult {
 		for _, film := range list {
@@ -155,7 +151,7 @@ func testCollector(s system.FilmSource) error {
 				return nil
 			}
 		}
-		return errors.New("XML 接口没有返回受支持的播放地址，请确认提供的是详情采集接口")
+		return errors.New("Giao diện XML không trả về địa chỉ phát được hỗ trợ, hãy xác nhận đây là giao diện thu thập chi tiết")
 	}
 	return nil
 }

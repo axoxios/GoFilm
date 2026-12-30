@@ -8,43 +8,36 @@ import (
 	"server/plugin/spider"
 )
 
-/*
-	采集站分类映射: 查看 / 保存 / 用采集站分类初始化本站分类
-*/
 
-// CategoryRuleVo 映射页面展示的单个采集站分类
 type CategoryRuleVo struct {
 	system.CategoryRule
-	AutoId int64 `json:"autoId"` // 按名称自动匹配到的本站分类ID, 0 表示未匹配
-	Leaf   bool  `json:"leaf"`   // 是否为末级分类 (影片实际所属的分类)
-	New    bool  `json:"new"`    // 已保存过映射, 但该分类是采集站新增的
+	AutoId int64 `json:"autoId"`
+	Leaf   bool  `json:"leaf"`
+	New    bool  `json:"new"`
 }
 
-// LocalCategoryVo 可选择的本站分类
 type LocalCategoryVo struct {
 	Id    int64  `json:"id"`
 	Pid   int64  `json:"pid"`
 	Name  string `json:"name"`
-	Label string `json:"label"` // 带上级分类名称的展示文本
-	Show  bool   `json:"show"`  // 是否展示 (本身及上级分类均展示)
+	Label string `json:"label"`
+	Show  bool   `json:"show"`
 }
 
-// CategoryMappingVo 分类映射页面数据
 type CategoryMappingVo struct {
 	SourceId  string             `json:"sourceId"`
 	Grade     system.SourceGrade `json:"grade"`
-	Saved     bool               `json:"saved"`     // 是否保存过映射
-	UpdatedAt int64              `json:"updatedAt"` // 上次保存时间
-	Warning   string             `json:"warning"`   // 采集站分类获取失败时的提示
+	Saved     bool               `json:"saved"`
+	UpdatedAt int64              `json:"updatedAt"`
+	Warning   string             `json:"warning"`
 	Remote    []CategoryRuleVo   `json:"remote"`
 	Local     []LocalCategoryVo  `json:"local"`
 }
 
-// GetCategoryMapping 获取采集站分类与本站分类的映射信息
 func (cl *CollectLogic) GetCategoryMapping(id string) (*CategoryMappingVo, error) {
 	s := system.FindCollectSourceById(id)
 	if s == nil {
-		return nil, errors.New("采集站信息不存在")
+		return nil, errors.New("Thông tin nguồn thu thập không tồn tại")
 	}
 	vo := &CategoryMappingVo{SourceId: s.Id, Grade: s.Grade, Remote: []CategoryRuleVo{}, Local: localCategoryOptions()}
 	saved := system.GetCategoryMapping(s.Id)
@@ -56,7 +49,6 @@ func (cl *CollectLogic) GetCategoryMapping(id string) (*CategoryMappingVo, error
 		}
 	}
 
-	// 以采集站当前的分类列表为准, 合并已保存的设置
 	var rules []system.CategoryRule
 	classes, err := spider.GetRemoteClassList(s)
 	switch {
@@ -69,11 +61,10 @@ func (cl *CollectLogic) GetCategoryMapping(id string) (*CategoryMappingVo, error
 			rules = append(rules, r)
 		}
 	case saved != nil:
-		// 采集站暂时无法访问时展示已保存的映射
 		rules = saved.Rules
-		vo.Warning = "采集站分类获取失败, 当前显示的是上次保存的映射: " + err.Error()
+		vo.Warning = "Lấy danh mục nguồn thu thập thất bại, đang hiển thị ánh xạ đã lưu lần trước: " + err.Error()
 	default:
-		return nil, fmt.Errorf("采集站分类获取失败: %w", err)
+		return nil, fmt.Errorf("Lấy danh mục nguồn thu thập thất bại: %w", err)
 	}
 
 	matcher := system.NewCategoryMatcher()
@@ -96,48 +87,45 @@ func (cl *CollectLogic) GetCategoryMapping(id string) (*CategoryMappingVo, error
 	return vo, nil
 }
 
-// SaveCategoryMapping 保存采集站分类映射
 func (cl *CollectLogic) SaveCategoryMapping(id string, rules []system.CategoryRule) error {
 	if system.FindCollectSourceById(id) == nil {
-		return errors.New("采集站信息不存在")
+		return errors.New("Thông tin nguồn thu thập không tồn tại")
 	}
 	if len(rules) == 0 {
-		return errors.New("分类映射不能为空")
+		return errors.New("Ánh xạ danh mục không được để trống")
 	}
 	matcher := system.NewCategoryMatcher()
 	seen := map[int64]bool{}
 	for _, r := range rules {
 		if seen[r.RemoteId] {
-			return fmt.Errorf("采集站分类「%s」重复", r.RemoteName)
+			return fmt.Errorf("Danh mục nguồn thu thập «%s» bị trùng", r.RemoteName)
 		}
 		seen[r.RemoteId] = true
 		if r.LocalId > 0 && matcher.Find(r.LocalId) == nil {
-			return fmt.Errorf("采集站分类「%s」对应的本站分类不存在, 请重新选择", r.RemoteName)
+			return fmt.Errorf("Danh mục của trang tương ứng với danh mục nguồn thu thập «%s» không tồn tại, vui lòng chọn lại", r.RemoteName)
 		}
 	}
 	if err := system.SaveCategoryMapping(system.CategoryMapping{SourceId: id, Rules: rules}); err != nil {
-		return fmt.Errorf("分类映射保存失败: %w", err)
+		return fmt.Errorf("Lưu ánh xạ danh mục thất bại: %w", err)
 	}
 	return nil
 }
 
-// InitLocalCategory 本站还没有分类时, 使用采集站的分类初始化本站分类
 func (cl *CollectLogic) InitLocalCategory(id string) error {
 	s := system.FindCollectSourceById(id)
 	if s == nil {
-		return errors.New("采集站信息不存在")
+		return errors.New("Thông tin nguồn thu thập không tồn tại")
 	}
 	if !system.NewCategoryMatcher().Empty() {
-		return errors.New("本站已有影视分类, 请直接配置映射; 如需调整本站分类请前往「影视分类」")
+		return errors.New("Trang đã có danh mục phim, vui lòng cấu hình ánh xạ trực tiếp; nếu cần điều chỉnh danh mục của trang, hãy vào mục «Danh mục phim»")
 	}
 	classes, err := spider.GetRemoteClassList(s)
 	if err != nil {
-		return fmt.Errorf("采集站分类获取失败: %w", err)
+		return fmt.Errorf("Lấy danh mục nguồn thu thập thất bại: %w", err)
 	}
 	return system.SaveCategoryTree(conver.GenCategoryTree(classes))
 }
 
-// localCategoryOptions 本站分类列表, 一级分类在前, 其子分类紧随其后
 func localCategoryOptions() []LocalCategoryVo {
 	list := []LocalCategoryVo{}
 	for _, t := range system.GetCategoryTree().Children {

@@ -1,6 +1,5 @@
 <template>
   <div class="app-shell" :class="{ 'is-manage': isManage }">
-    <!-- 管理后台与登录页有自己的布局, 不显示前台头尾 -->
     <AppHeader v-if="showChrome"/>
     <main class="app-main" :class="{ 'has-header': showChrome && !isHome }">
       <RouterView v-slot="{ Component }">
@@ -64,7 +63,6 @@ provide('global', reactive({ isDark, isMobile, toggleTheme }))
 
 .app-shell:not(.is-manage) {
   --header-h: 76px;
-  /* 区块之间拉开, 区块内标题到内容收紧, 让"新的一块从这里开始"一眼可读 */
   --space-section: clamp(2.75rem, 5vw, 4.25rem);
 }
 @media (max-width: 640px) {
@@ -87,7 +85,6 @@ provide('global', reactive({ isDark, isMobile, toggleTheme }))
   width: 100%;
 }
 
-/* 顶栏为 fixed, 非首页为内容让出顶栏高度; 首页 Hero 铺到顶栏下方 */
 .app-main.has-header {
   padding-top: 88px;
 }

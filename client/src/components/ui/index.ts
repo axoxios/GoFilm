@@ -1,4 +1,3 @@
-// 自建 UI 组件统一出口, 管理后台页面按需引入
 export { default as UiButton } from './UiButton.vue'
 export { default as UiDateRange } from './UiDateRange.vue'
 export { default as UiDialog } from './UiDialog.vue'

@@ -1,53 +1,53 @@
 <template>
   <div class="page">
-    <UiPageHead eyebrow="Site" title="站点配置" desc="网站名称、SEO 信息、首页公告与维护开关"/>
+    <UiPageHead eyebrow="Trang web" title="Cấu hình trang" desc="Tên trang web, thông tin SEO, thông báo trang chủ và công tắc bảo trì"/>
 
     <form class="panel cfg" @submit.prevent="updateBasicConfig">
-      <UiField label="网站名称">
-        <UiInput v-model="site.siteName" placeholder="显示在导航栏、页脚与浏览器标题"/>
+      <UiField label="Tên trang web">
+        <UiInput v-model="site.siteName" placeholder="Hiển thị trên thanh điều hướng, chân trang và tiêu đề trình duyệt"/>
       </UiField>
-      <UiField label="网站域名" hint="完整地址, 例: https://film.example.com 或 http://127.0.0.1:3600">
+      <UiField label="Tên miền trang web" hint="Địa chỉ đầy đủ, ví dụ: https://film.example.com hoặc http://127.0.0.1:3600">
         <UiInput v-model="site.domain"/>
       </UiField>
-      <UiField label="网站 Logo">
+      <UiField label="Logo trang web">
         <div class="logo-row">
           <img v-if="site.logo" class="admin-thumb logo-preview" :src="site.logo" alt="" @click="Preview([site.logo])"/>
           <div class="admin-inline">
-            <UiInput v-model="site.logo" placeholder="Logo 图片 URL" clearable/>
+            <UiInput v-model="site.logo" placeholder="URL hình ảnh Logo" clearable/>
             <UiUpload :loading="uploading" @file="onUpload"/>
           </div>
         </div>
       </UiField>
-      <UiField label="搜索关键字" hint="SEO keywords, 多个以逗号分隔">
+      <UiField label="Từ khoá tìm kiếm" hint="Từ khoá SEO, nhiều từ cách nhau bằng dấu phẩy">
         <UiInput v-model="site.keyword"/>
       </UiField>
-      <UiField label="网站描述">
+      <UiField label="Mô tả trang web">
         <UiInput v-model="site.describe" type="textarea" :rows="2"/>
       </UiField>
-      <UiField label="播放器地址" hint="仅用于非 jlplayer 线路。可填域名、以 ?url= 结尾的地址或含 {url} 的模板。留空使用 https://jimaoys99.com/parse?url=">
-        <UiInput v-model="site.playerUrl" placeholder="例: https://example.com/parse?url={url}&autoplay=1" clearable/>
+      <UiField label="Địa chỉ trình phát" hint="Chỉ dùng cho các luồng không phải jlplayer. Có thể điền tên miền, địa chỉ kết thúc bằng ?url= hoặc mẫu chứa {url}. Để trống sẽ dùng https://jimaoys99.com/parse?url=">
+        <UiInput v-model="site.playerUrl" placeholder="Ví dụ: https://example.com/parse?url={url}&autoplay=1" clearable/>
       </UiField>
-      <UiField label="人机校验站点密钥" hint="Cloudflare Turnstile 的 Site Key, 填写后前台注册页显示人机验证; 与下方私有密钥同时留空即关闭">
-        <UiInput v-model="site.turnstileSiteKey" placeholder="例: 0x4AAAAAAA..." clearable/>
+      <UiField label="Khoá trang xác minh người dùng" hint="Site Key của Cloudflare Turnstile, sau khi điền trang đăng ký phía người dùng sẽ hiển thị xác minh người dùng; để trống cả khoá này và khoá riêng bên dưới để tắt">
+        <UiInput v-model="site.turnstileSiteKey" placeholder="Ví dụ: 0x4AAAAAAA..." clearable/>
       </UiField>
-      <UiField label="人机校验私有密钥" hint="Cloudflare Turnstile 的 Secret Key, 只保存在服务端, 不会下发到前台">
-        <UiInput v-model="site.turnstileSecretKey" type="password" placeholder="例: 0x4AAAAAAA..." clearable/>
+      <UiField label="Khoá riêng xác minh người dùng" hint="Secret Key của Cloudflare Turnstile, chỉ lưu ở phía máy chủ, không gửi xuống trang người dùng">
+        <UiInput v-model="site.turnstileSecretKey" type="password" placeholder="Ví dụ: 0x4AAAAAAA..." clearable/>
       </UiField>
-      <UiField label="首页公告" hint="首页 Hero 下方的滚动公告, 留空时显示默认欢迎语">
-        <UiInput v-model="site.notice" type="textarea" :rows="2" placeholder="多段内容可用 · 分隔"/>
+      <UiField label="Thông báo trang chủ" hint="Thông báo chạy bên dưới Hero trang chủ, để trống sẽ hiển thị lời chào mặc định">
+        <UiInput v-model="site.notice" type="textarea" :rows="2" placeholder="Nhiều đoạn nội dung có thể cách nhau bằng dấu ·"/>
       </UiField>
-      <UiField label="网站状态">
-        <UiSwitch v-model="site.state" active-text="开启" inactive-text="关闭"/>
+      <UiField label="Trạng thái trang web">
+        <UiSwitch v-model="site.state" active-text="Bật" inactive-text="Tắt"/>
       </UiField>
-      <UiField label="维护提示" hint="网站关闭时向访客展示的文字">
+      <UiField label="Thông báo bảo trì" hint="Văn bản hiển thị cho khách khi trang web đóng">
         <UiInput v-model="site.hint" :disabled="site.state"/>
       </UiField>
 
       <div class="cfg__foot">
-        <UiButton variant="danger" @click="resetToDefault">恢复默认配置</UiButton>
+        <UiButton variant="danger" @click="resetToDefault">Khôi phục cấu hình mặc định</UiButton>
         <span class="grow"/>
-        <UiButton @click="getBasicInfo">撤销修改</UiButton>
-        <UiButton variant="primary" native-type="submit" :loading="saving">保存</UiButton>
+        <UiButton @click="getBasicInfo">Huỷ thay đổi</UiButton>
+        <UiButton variant="primary" native-type="submit" :loading="saving">Lưu</UiButton>
       </div>
     </form>
   </div>
@@ -76,11 +76,10 @@ const getBasicInfo = () => {
 }
 
 const updateBasicConfig = () => {
-  if (!site.value.siteName.trim()) return toast.error('网站名称不能为空')
+  if (!site.value.siteName.trim()) return toast.error('Tên trang web không được để trống')
   saving.value = true
   ApiPost('/manage/config/basic/update', site.value).then((resp: any) => {
     if (toast.result(resp)) {
-      // 前台缓存的站点配置立即失效, 播放页下次打开使用新地址
       refreshSiteConfig()
       getBasicInfo()
     }
@@ -88,7 +87,7 @@ const updateBasicConfig = () => {
 }
 
 const resetToDefault = async () => {
-  if (!(await confirm({ title: '恢复默认配置', message: '站点配置将恢复为初始值, 当前修改会丢失, 是否继续?', danger: true, confirmText: '恢复' }))) return
+  if (!(await confirm({ title: 'Khôi phục cấu hình mặc định', message: 'Cấu hình trang sẽ khôi phục về giá trị ban đầu, các thay đổi hiện tại sẽ mất, có tiếp tục không?', danger: true, confirmText: 'Khôi phục' }))) return
   ApiGet('/manage/config/basic/reset').then((resp: any) => {
     if (toast.result(resp)) getBasicInfo()
   })

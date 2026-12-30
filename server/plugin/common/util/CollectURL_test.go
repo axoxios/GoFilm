@@ -36,7 +36,6 @@ func TestJuliangParameterBounds(t *testing.T) {
 			t.Errorf("rejected %s: %v", query, err)
 		}
 	}
-	// Other configured providers keep their existing parameter conventions.
 	if _, err := BuildRequestURL("https://example.invalid/api?h=999&limit=200", nil); err != nil {
 		t.Fatal(err)
 	}

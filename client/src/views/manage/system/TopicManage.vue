@@ -1,10 +1,10 @@
 <template>
   <div class="page">
-    <UiPageHead eyebrow="Collections" title="专题合集" desc="按系列聚合影片, 排序值越小越靠前">
-      <UiButton variant="primary" icon="plus" @click="openEdit()">新增专题</UiButton>
+    <UiPageHead eyebrow="Chủ đề" title="Bộ sưu tập chủ đề" desc="Gom phim theo loạt, giá trị sắp xếp càng nhỏ càng ở phía trước">
+      <UiButton variant="primary" icon="plus" @click="openEdit()">Thêm chủ đề mới</UiButton>
     </UiPageHead>
 
-    <UiTable :columns="columns" :data="list" row-key="id" :loading="loading" empty-text="暂无专题数据">
+    <UiTable :columns="columns" :data="list" row-key="id" :loading="loading" empty-text="Chưa có dữ liệu chủ đề">
       <template #cell-cover="{ row }">
         <img v-if="row.cover" class="admin-thumb tp-cover" :src="row.cover" alt="" loading="lazy"
              @click="Preview([row.cover])"/>
@@ -18,42 +18,42 @@
       </template>
       <template #cell-actions="{ row }">
         <span class="admin-actions">
-          <UiButton circle size="sm" icon="external" title="前台查看" @click="viewTopic(row.id)"/>
-          <UiButton circle size="sm" icon="edit" title="编辑" @click="openEdit(row)"/>
-          <UiButton circle size="sm" variant="danger" icon="delete" title="删除" @click="remove(row)"/>
+          <UiButton circle size="sm" icon="external" title="Xem ở trang người dùng" @click="viewTopic(row.id)"/>
+          <UiButton circle size="sm" icon="edit" title="Chỉnh sửa" @click="openEdit(row)"/>
+          <UiButton circle size="sm" variant="danger" icon="delete" title="Xoá" @click="remove(row)"/>
         </span>
       </template>
     </UiTable>
 
-    <UiDialog v-model="dialog" :title="form.id ? '编辑专题' : '新增专题'" width="600px">
-      <UiField label="专题名称">
-        <UiInput v-model="form.name" placeholder="例如: 敢死队系列"/>
+    <UiDialog v-model="dialog" :title="form.id ? 'Chỉnh sửa chủ đề' : 'Thêm chủ đề mới'" width="600px">
+      <UiField label="Tên chủ đề">
+        <UiInput v-model="form.name" placeholder="Ví dụ: Loạt phim hành động"/>
       </UiField>
-      <UiField label="封面图">
+      <UiField label="Ảnh bìa">
         <div class="admin-inline">
-          <UiInput v-model="form.cover" placeholder="封面图片链接" clearable/>
+          <UiInput v-model="form.cover" placeholder="Liên kết hình ảnh bìa" clearable/>
           <UiUpload :loading="uploading" @file="onUpload"/>
         </div>
       </UiField>
-      <UiField label="排序值">
+      <UiField label="Giá trị sắp xếp">
         <UiNumber v-model="form.sort" :min="0" :max="9999"/>
       </UiField>
-      <UiField label="添加影片" hint="搜索片名，可多选；点击添加后按选择顺序追加，并自动去重">
+      <UiField label="Thêm phim" hint="Tìm tên phim, có thể chọn nhiều; sau khi nhấn thêm sẽ nối theo thứ tự đã chọn và tự động loại bỏ trùng lặp">
         <div class="tp-picker">
           <UiSelect :key="pickerKey" v-model="pickIds" :options="filmOptions" label-key="name" value-key="id" remote multiple clearable :loading="searching"
-                    placeholder="输入片名搜索" @search="searchFilm"/>
-          <UiButton :disabled="!pickIds.length" @click="appendFilms">添加所选（{{ pickIds.length }}）</UiButton>
+                    placeholder="Nhập tên phim để tìm" @search="searchFilm"/>
+          <UiButton :disabled="!pickIds.length" @click="appendFilms">Thêm mục đã chọn ({{ pickIds.length }})</UiButton>
         </div>
       </UiField>
-      <UiField label="影片 ID" :hint="`共 ${midCount} 部, 多个 ID 用逗号分隔, 顺序即前台展示顺序`">
-        <UiInput v-model="form.mids" type="textarea" :rows="3" placeholder="例: 12345,23456"/>
+      <UiField label="ID phim" :hint="`Tổng ${midCount} phim, nhiều ID cách nhau bằng dấu phẩy, thứ tự chính là thứ tự hiển thị ở trang người dùng`">
+        <UiInput v-model="form.mids" type="textarea" :rows="3" placeholder="Ví dụ: 12345,23456"/>
       </UiField>
-      <UiField label="描述">
-        <UiInput v-model="form.remark" type="textarea" :rows="2" placeholder="专题描述"/>
+      <UiField label="Mô tả">
+        <UiInput v-model="form.remark" type="textarea" :rows="2" placeholder="Mô tả chủ đề"/>
       </UiField>
       <template #footer>
-        <UiButton @click="dialog = false">取消</UiButton>
-        <UiButton variant="primary" :loading="saving" @click="save">保存</UiButton>
+        <UiButton @click="dialog = false">Huỷ</UiButton>
+        <UiButton variant="primary" :loading="saving" @click="save">Lưu</UiButton>
       </template>
     </UiDialog>
   </div>
@@ -71,12 +71,12 @@ import type { UiColumn } from '@/components/ui'
 
 const columns: UiColumn[] = [
   { key: 'id', label: 'ID', width: '64px' },
-  { key: 'cover', label: '封面', align: 'center' },
-  { key: 'name', label: '专题名称', minWidth: '140px' },
-  { key: 'sort', label: '排序', align: 'center', sortable: true },
-  { key: 'total', label: '影片数', align: 'center', sortable: true },
-  { key: 'remark', label: '描述', minWidth: '200px' },
-  { key: 'actions', label: '操作', align: 'center' },
+  { key: 'cover', label: 'Ảnh bìa', align: 'center' },
+  { key: 'name', label: 'Tên chủ đề', minWidth: '140px' },
+  { key: 'sort', label: 'Sắp xếp', align: 'center', sortable: true },
+  { key: 'total', label: 'Số phim', align: 'center', sortable: true },
+  { key: 'remark', label: 'Mô tả', minWidth: '200px' },
+  { key: 'actions', label: 'Thao tác', align: 'center' },
 ]
 
 const list = ref<any[]>([])
@@ -114,13 +114,12 @@ const openEdit = (row?: any) => {
 }
 
 const save = () => {
-  if (!form.name.trim()) return toast.error('专题名称不能为空')
+  if (!form.name.trim()) return toast.error('Tên chủ đề không được để trống')
   const url = form.id ? '/manage/topic/update' : '/manage/topic/add'
   saving.value = true
-  // 统一成英文逗号分隔并去重
   const mids = [...new Set(parseMids(form.mids))].join(',')
   ApiPost(url, { ...form, mids }).then((resp: any) => {
-    if (toast.result(resp, '保存成功')) {
+    if (toast.result(resp, 'Lưu thành công')) {
       dialog.value = false
       load()
     }
@@ -128,9 +127,9 @@ const save = () => {
 }
 
 const remove = async (row: any) => {
-  if (!(await confirm({ title: '删除专题', message: `确认删除专题「${row.name}」?`, danger: true, confirmText: '删除' }))) return
+  if (!(await confirm({ title: 'Xoá chủ đề', message: `Xác nhận xoá chủ đề “${row.name}”?`, danger: true, confirmText: 'Xoá' }))) return
   ApiGet('/manage/topic/del', { id: row.id }).then((resp: any) => {
-    if (toast.result(resp, '删除成功')) load()
+    if (toast.result(resp, 'Xoá thành công')) load()
   })
 }
 
@@ -143,7 +142,6 @@ const onUpload = async (file: File) => {
   if (url) form.cover = url
 }
 
-// ---------------------------- 搜索添加影片 ----------------------------
 const pickIds = ref<string[]>([])
 const pickerKey = ref(0)
 const filmOptions = ref<any[]>([])
@@ -169,8 +167,8 @@ const appendFilms = () => {
   const mids = [...new Set(parseMids(form.mids))]
   const added = pickIds.value.filter((id) => !mids.includes(id))
   form.mids = [...mids, ...added].join(',')
-  if (added.length) toast.success(`已添加 ${added.length} 部影片`)
-  else toast.warning('所选影片已在专题中')
+  if (added.length) toast.success(`Đã thêm ${added.length} phim`)
+  else toast.warning('Phim đã chọn đã có trong chủ đề')
   pickIds.value = []
 }
 

@@ -8,111 +8,104 @@ import (
 	"strings"
 )
 
-/*
- 视频详情接口序列化 struct
-*/
 
-//-------------------------------------------------Json 格式-------------------------------------------------
 
-// FilmDetailLPage  视频详情分页数据
 type FilmDetailLPage struct {
-	Code      int          `json:"code"`      // 响应状态码
-	Msg       string       `json:"msg"`       // 数据类型
-	Page      any          `json:"page"`      // 页码
-	PageCount int          `json:"pagecount"` // 总页数
-	Limit     any          `json:"limit"`     // 每页数据量
-	Total     int          `json:"total"`     // 总数据量
-	List      []FilmDetail `json:"list"`      // 影片详情数据List集合
+	Code      int          `json:"code"`
+	Msg       string       `json:"msg"`
+	Page      any          `json:"page"`
+	PageCount int          `json:"pagecount"`
+	Limit     any          `json:"limit"`
+	Total     int          `json:"total"`
+	List      []FilmDetail `json:"list"`
 }
 
-// FilmDetail 视频详情列表
 type FilmDetail struct {
-	VodID            int64  `json:"vod_id"`             // 影片ID
-	TypeID           int64  `json:"type_id"`            // 分类ID
-	TypeID1          int64  `json:"type_id_1"`          // 一级分类ID
-	GroupID          int    `json:"group_id"`           // 用户组ID
-	VodName          string `json:"vod_name"`           // 影片名称
-	VodSub           string `json:"vod_sub"`            // 影片别名
-	VodEn            string `json:"vod_en"`             //	影片名中文拼音
-	VodStatus        int64  `json:"vod_status"`         // 影片状态
-	VodLetter        string `json:"vod_letter"`         //	影片名首字母(大写)
-	VodColor         string `json:"vod_color"`          //	UI展示颜色
-	VodTag           string `json:"vod_tag"`            // 索引标签
-	VodClass         string `json:"vod_class"`          // 剧情分类标签
-	VodPic           string `json:"vod_pic"`            // 影片封面图
-	VodPicThumb      string `json:"vod_pic_thumb"`      // 缩略图
-	VodPicSlide      string `json:"vod_pic_slide"`      //  幻灯图片
-	VodPicScreenshot string `json:"vod_pic_screenshot"` // ?截图
-	VodActor         string `json:"vod_actor"`          // 演员名
-	VodDirector      string `json:"vod_director"`       // 导演
-	VodWriter        string `json:"vod_writer"`         // 作者
-	VodBehind        string `json:"vod_behind"`         // 幕后
-	VodBlurb         string `json:"vod_blurb"`          // 内容简介
-	VodRemarks       string `json:"vod_remarks"`        // 更新状态 ( 完结 || 更新值 xx集)
-	VodPubDate       string `json:"vod_pubdate"`        // 上映日期
-	VodTotal         int64  `json:"vod_total"`          // 总集数
-	VodSerial        string `json:"vod_serial"`         // 连载数
-	VodTv            string `json:"vod_tv"`             // 上映电视台
-	VodWeekday       string `json:"vod_weekday"`        // 节目周期
-	VodArea          string `json:"vod_area"`           // 地区
-	VodLang          string `json:"vod_lang"`           // 语言
-	VodYear          string `json:"vod_year"`           // 年代
-	VodVersion       string `json:"vod_version"`        // 画质版本 DVD || HD || 720P
-	VodState         string `json:"vod_state"`          // 影片类别 正片 || 花絮 || 预告
-	VodAuthor        string `json:"vod_author"`         // 编辑人员
-	VodJumpUrl       string `json:"vod_jumpurl"`        // 跳转url
-	VodTpl           string `json:"vod_tpl"`            // 独立模板
-	VodTplPlay       string `json:"vod_tpl_play"`       // 独立播放页模板
-	VodTplDown       string `json:"vod_tpl_down"`       // 独立下载页模板
-	VodIsEnd         int64  `json:"vod_isend"`          // 是否完结
-	VodLock          int64  `json:"vod_lock"`           // 锁定
-	VodLevel         int64  `json:"vod_level"`          // 推荐级别
-	VodCopyright     int64  `json:"vod_copyright"`      // 版权
-	VodPoints        int64  `json:"vod_points"`         // 积分
-	VodPointsPlay    int64  `json:"vod_points_play"`    // 点播付费
-	VodPointsDown    int64  `json:"vod_points_down"`    // 下载付费
-	VodHits          int64  `json:"vod_hits"`           // 总点击量
-	VodHitsDay       int64  `json:"vod_hits_day"`       // 日点击量
-	VodHitsWeek      int64  `json:"vod_hits_week"`      // 周点击量
-	VodHitsMonth     int64  `json:"vod_hits_month"`     // 月点击量
-	VodDuration      string `json:"vod_duration"`       // 时长
-	VodUp            int64  `json:"vod_up"`             // 顶数
-	VodDown          int64  `json:"vod_down"`           // 踩数
-	VodScore         string `json:"vod_score"`          // 平均分
-	VodScoreAll      int64  `json:"vod_score_all"`      // 总评分
-	VodScoreNum      int64  `json:"vod_score_num"`      // 评分次数
-	VodTime          string `json:"vod_time"`           // 更新时间
-	VodTimeAdd       int64  `json:"vod_time_add"`       // 添加时间
-	VodTimeHits      int64  `json:"vod_time_hits"`      // 点击时间
-	VodTimeMake      int64  `json:"vod_time_make"`      // 生成时间
-	VodTrySee        int64  `json:"vod_trysee"`         // 试看时长
-	VodDouBanID      int64  `json:"vod_douban_id"`      // 豆瓣ID
-	VodDouBanScore   string `json:"vod_douban_score"`   // 豆瓣评分
-	VodReRrl         string `json:"vod_reurl"`          // 来源地址
-	VodRelVod        string `json:"vod_rel_vod"`        // 关联视频ids
-	VodRelArt        string `json:"vod_rel_art"`        // 关联文章 ids
-	VodPwd           string `json:"vod_pwd"`            // 访问内容密码
-	VodPwdURL        string `json:"vod_pwd_url"`        // 访问密码连接
-	VodPwdPlay       string `json:"vod_pwd_play"`       // 访问播放页密码
-	VodPwdPlayURL    string `json:"vod_pwd_play_url"`   // 获取访问密码连接
-	VodPwdDown       string `json:"vod_pwd_down"`       // 访问下载页密码
-	VodPwdDownURL    string `json:"vod_pwd_down_url"`   // 获取下载密码连接
-	VodContent       string `json:"vod_content"`        // 详细介绍
-	VodPlayFrom      string `json:"vod_play_from"`      // 播放组
-	VodPlayServer    string `json:"vod_play_server"`    // 播放组服务器
-	VodPlayNote      string `json:"vod_play_note"`      // 播放组备注 (分隔符)
-	VodPlayURL       string `json:"vod_play_url"`       // 播放地址
-	VodDownFrom      string `json:"vod_down_from"`      // 下载组
-	VodDownServer    string `json:"vod_down_server"`    // 瞎子服务器组
-	VodDownNote      string `json:"vod_down_note"`      // 下载备注 (分隔符)
-	VodDownURL       string `json:"vod_down_url"`       // 下载地址
-	VodPlot          int64  `json:"vod_plot"`           // 是否包含分级剧情
-	VodPlotName      string `json:"vod_plot_name"`      // 分类剧情名称
-	VodPlotDetail    string `json:"vod_plot_detail"`    // 分集剧情详情
-	TypeName         string `json:"type_name"`          // 分类名称
+	VodID            int64  `json:"vod_id"`
+	TypeID           int64  `json:"type_id"`
+	TypeID1          int64  `json:"type_id_1"`
+	GroupID          int    `json:"group_id"`
+	VodName          string `json:"vod_name"`
+	VodSub           string `json:"vod_sub"`
+	VodEn            string `json:"vod_en"`
+	VodStatus        int64  `json:"vod_status"`
+	VodLetter        string `json:"vod_letter"`
+	VodColor         string `json:"vod_color"`
+	VodTag           string `json:"vod_tag"`
+	VodClass         string `json:"vod_class"`
+	VodPic           string `json:"vod_pic"`
+	VodPicThumb      string `json:"vod_pic_thumb"`
+	VodPicSlide      string `json:"vod_pic_slide"`
+	VodPicScreenshot string `json:"vod_pic_screenshot"`
+	VodActor         string `json:"vod_actor"`
+	VodDirector      string `json:"vod_director"`
+	VodWriter        string `json:"vod_writer"`
+	VodBehind        string `json:"vod_behind"`
+	VodBlurb         string `json:"vod_blurb"`
+	VodRemarks       string `json:"vod_remarks"`
+	VodPubDate       string `json:"vod_pubdate"`
+	VodTotal         int64  `json:"vod_total"`
+	VodSerial        string `json:"vod_serial"`
+	VodTv            string `json:"vod_tv"`
+	VodWeekday       string `json:"vod_weekday"`
+	VodArea          string `json:"vod_area"`
+	VodLang          string `json:"vod_lang"`
+	VodYear          string `json:"vod_year"`
+	VodVersion       string `json:"vod_version"`
+	VodState         string `json:"vod_state"`
+	VodAuthor        string `json:"vod_author"`
+	VodJumpUrl       string `json:"vod_jumpurl"`
+	VodTpl           string `json:"vod_tpl"`
+	VodTplPlay       string `json:"vod_tpl_play"`
+	VodTplDown       string `json:"vod_tpl_down"`
+	VodIsEnd         int64  `json:"vod_isend"`
+	VodLock          int64  `json:"vod_lock"`
+	VodLevel         int64  `json:"vod_level"`
+	VodCopyright     int64  `json:"vod_copyright"`
+	VodPoints        int64  `json:"vod_points"`
+	VodPointsPlay    int64  `json:"vod_points_play"`
+	VodPointsDown    int64  `json:"vod_points_down"`
+	VodHits          int64  `json:"vod_hits"`
+	VodHitsDay       int64  `json:"vod_hits_day"`
+	VodHitsWeek      int64  `json:"vod_hits_week"`
+	VodHitsMonth     int64  `json:"vod_hits_month"`
+	VodDuration      string `json:"vod_duration"`
+	VodUp            int64  `json:"vod_up"`
+	VodDown          int64  `json:"vod_down"`
+	VodScore         string `json:"vod_score"`
+	VodScoreAll      int64  `json:"vod_score_all"`
+	VodScoreNum      int64  `json:"vod_score_num"`
+	VodTime          string `json:"vod_time"`
+	VodTimeAdd       int64  `json:"vod_time_add"`
+	VodTimeHits      int64  `json:"vod_time_hits"`
+	VodTimeMake      int64  `json:"vod_time_make"`
+	VodTrySee        int64  `json:"vod_trysee"`
+	VodDouBanID      int64  `json:"vod_douban_id"`
+	VodDouBanScore   string `json:"vod_douban_score"`
+	VodReRrl         string `json:"vod_reurl"`
+	VodRelVod        string `json:"vod_rel_vod"`
+	VodRelArt        string `json:"vod_rel_art"`
+	VodPwd           string `json:"vod_pwd"`
+	VodPwdURL        string `json:"vod_pwd_url"`
+	VodPwdPlay       string `json:"vod_pwd_play"`
+	VodPwdPlayURL    string `json:"vod_pwd_play_url"`
+	VodPwdDown       string `json:"vod_pwd_down"`
+	VodPwdDownURL    string `json:"vod_pwd_down_url"`
+	VodContent       string `json:"vod_content"`
+	VodPlayFrom      string `json:"vod_play_from"`
+	VodPlayServer    string `json:"vod_play_server"`
+	VodPlayNote      string `json:"vod_play_note"`
+	VodPlayURL       string `json:"vod_play_url"`
+	VodDownFrom      string `json:"vod_down_from"`
+	VodDownServer    string `json:"vod_down_server"`
+	VodDownNote      string `json:"vod_down_note"`
+	VodDownURL       string `json:"vod_down_url"`
+	VodPlot          int64  `json:"vod_plot"`
+	VodPlotName      string `json:"vod_plot_name"`
+	VodPlotDetail    string `json:"vod_plot_detail"`
+	TypeName         string `json:"type_name"`
 }
 
-// UnmarshalJSON 兼容资源接口中 vod_serial 和 vod_score_num 的数字、字符串表示。
 func (fd *FilmDetail) UnmarshalJSON(data []byte) error {
 	type plain FilmDetail
 	var v struct {
@@ -134,12 +127,12 @@ func (fd *FilmDetail) UnmarshalJSON(data []byte) error {
 			if value = strings.TrimSpace(value); value != "" {
 				n, err := strconv.ParseInt(value, 10, 64)
 				if err != nil {
-					return fmt.Errorf("vod_score_num 解析失败: %w", err)
+					return fmt.Errorf("Không phân tích được vod_score_num: %w", err)
 				}
 				fd.VodScoreNum = n
 			}
 		} else if err := json.Unmarshal(v.ScoreNum, &fd.VodScoreNum); err != nil {
-			return fmt.Errorf("vod_score_num 解析失败: %w", err)
+			return fmt.Errorf("Không phân tích được vod_score_num: %w", err)
 		}
 	}
 	fd.VodSerial = ""
@@ -157,7 +150,6 @@ func (fd *FilmDetail) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-//-------------------------------------------------Xml 格式-------------------------------------------------
 
 type RssD struct {
 	XMLName xml.Name        `xml:"rss"`
@@ -169,7 +161,6 @@ type CDATA struct {
 	Text string `xml:",cdata"`
 }
 
-// UnmarshalXML 同时读取普通文本和 CDATA，输出时仍保留原有 CDATA 格式。
 func (c *CDATA) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
 	return d.DecodeElement(&c.Text, &start)
 }
@@ -227,4 +218,3 @@ func (dd *DD) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
 	return nil
 }
 
-//-------------------------------------------------Json 格式-------------------------------------------------

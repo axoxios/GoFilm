@@ -1,7 +1,7 @@
 <template>
   <div class="section-head">
     <div class="section-head__heading">
-      <span v-if="eyebrow" class="eyebrow" lang="en">{{ eyebrow }}</span>
+      <span v-if="eyebrow" class="eyebrow">{{ eyebrow }}</span>
       <h2 class="section-head__title">{{ title }}</h2>
     </div>
     <div class="section-head__aside">
@@ -15,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-withDefaults(defineProps<{ title: string, eyebrow?: string, moreText?: string, to?: string | Record<string, any> }>(), { moreText: '查看全部' })
+withDefaults(defineProps<{ title: string, eyebrow?: string, moreText?: string, to?: string | Record<string, any> }>(), { moreText: 'Xem tất cả' })
 </script>
 
 <style scoped>

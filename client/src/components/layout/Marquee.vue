@@ -19,7 +19,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-withDefaults(defineProps<{ text?: string }>(), { text: '本站资源均收集于互联网，仅供学习交流' })
+withDefaults(defineProps<{ text?: string }>(), { text: 'Tài nguyên trên trang được tổng hợp từ Internet, chỉ phục vụ mục đích học tập và trao đổi' })
 const viewport = ref<HTMLElement | null>(null)
 const content = ref<HTMLElement | null>(null)
 const copies = ref(2)
@@ -41,7 +41,6 @@ onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <style scoped>
-/* 公告始终连续向右滚动；展开后可静态阅读全文。 */
 .marquee {
   display: flex;
   align-items: flex-start;

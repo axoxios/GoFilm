@@ -1,12 +1,12 @@
 <template>
   <div class="manage-home" @keydown.esc="mobileOpen = false">
-    <button v-if="mobile && mobileOpen" class="side-backdrop" type="button" aria-label="关闭导航" @click="mobileOpen = false"/>
+    <button v-if="mobile && mobileOpen" class="side-backdrop" type="button" aria-label="Đóng điều hướng" @click="mobileOpen = false"/>
     <aside id="admin-navigation" class="side" :class="{ 'is-collapsed': collapsed && !mobile, 'is-open': mobileOpen }" :inert="mobile && !mobileOpen">
       <RouterLink class="side__brand" to="/admin/index" @click="mobileOpen = false">
         <span class="side__tile"><UiIcon name="film" :size="19"/></span>
-        <span v-show="!collapsed || mobile" class="side__name">{{ site.siteName || 'GoFilm' }}<small>管理控制台</small></span>
+        <span v-show="!collapsed || mobile" class="side__name">{{ site.siteName || 'GoFilm' }}<small>Bảng điều khiển quản trị</small></span>
       </RouterLink>
-      <nav class="side__nav" aria-label="后台导航" @click="mobileOpen = false">
+      <nav class="side__nav" aria-label="Điều hướng quản trị" @click="mobileOpen = false">
         <div v-for="g in groups" :key="g.title" class="side__group">
           <p v-show="!collapsed || mobile" class="side__group-title">{{ g.title }}</p>
           <RouterLink v-for="item in g.items" :key="item.path" class="side__link" :to="item.path" :title="item.label">
@@ -15,31 +15,31 @@
           </RouterLink>
         </div>
       </nav>
-      <RouterLink class="side__back" to="/" title="返回前台"><UiIcon name="external" :size="16"/><span v-show="!collapsed || mobile">返回前台</span></RouterLink>
+      <RouterLink class="side__back" to="/" title="Về trang người dùng"><UiIcon name="external" :size="16"/><span v-show="!collapsed || mobile">Về trang người dùng</span></RouterLink>
     </aside>
 
     <div class="manage-main">
       <header class="manage-head">
-        <button class="icon-btn" type="button" :aria-label="navigationExpanded ? '收起菜单' : '展开菜单'" aria-controls="admin-navigation" :aria-expanded="navigationExpanded" @click="toggleNavigation">
+        <button class="icon-btn" type="button" :aria-label="navigationExpanded ? 'Thu gọn menu' : 'Mở rộng menu'" aria-controls="admin-navigation" :aria-expanded="navigationExpanded" @click="toggleNavigation">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
-        <div class="manage-head__location"><span class="manage-head__title">管理后台</span><span class="manage-head__separator">/</span><span class="manage-head__section">{{ currentSection }}</span></div>
+        <div class="manage-head__location"><span class="manage-head__title">Trang quản trị</span><span class="manage-head__separator">/</span><span class="manage-head__section">{{ currentSection }}</span></div>
         <div class="manage-head__actions">
           <span v-if="user.nickName || user.userName" class="manage-head__user"><span class="manage-head__avatar" aria-hidden="true">{{ String(user.nickName || user.userName).slice(0, 1).toUpperCase() }}</span>{{ user.nickName || user.userName }}</span>
-          <button class="manage-head__button" type="button" @click="pwd.open = true">修改密码</button>
-          <button class="manage-head__button" type="button" @click="logout">退出登录</button>
+          <button class="manage-head__button" type="button" @click="pwd.open = true">Đổi mật khẩu</button>
+          <button class="manage-head__button" type="button" @click="logout">Đăng xuất</button>
         </div>
       </header>
       <main class="manage-view"><RouterView/></main>
     </div>
 
-    <UiDialog v-model="pwd.open" title="修改密码" width="440px" @close="resetPwd">
+    <UiDialog v-model="pwd.open" title="Đổi mật khẩu" width="440px" @close="resetPwd">
       <form id="pwd-form" @submit.prevent="changePassword">
-        <UiField label="当前密码"><UiInput v-model="pwd.password" type="password" autocomplete="current-password" placeholder="当前登录密码"/></UiField>
-        <UiField label="新密码" hint="8-12 位, 需同时包含数字、大小写字母和特殊字符 !@#~$%^&*()+|_"><UiInput v-model="pwd.newPassword" type="password" autocomplete="new-password" placeholder="新密码"/></UiField>
-        <UiField label="确认新密码"><UiInput v-model="pwd.confirm" type="password" autocomplete="new-password" placeholder="再次输入新密码"/></UiField>
+        <UiField label="Mật khẩu hiện tại"><UiInput v-model="pwd.password" type="password" autocomplete="current-password" placeholder="Mật khẩu đăng nhập hiện tại"/></UiField>
+        <UiField label="Mật khẩu mới" hint="8–12 ký tự, phải gồm số, chữ hoa, chữ thường và ký tự đặc biệt !@#~$%^&*()+|_"><UiInput v-model="pwd.newPassword" type="password" autocomplete="new-password" placeholder="Mật khẩu mới"/></UiField>
+        <UiField label="Xác nhận mật khẩu mới"><UiInput v-model="pwd.confirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu mới"/></UiField>
       </form>
-      <template #footer><UiButton @click="pwd.open = false">取消</UiButton><UiButton variant="primary" native-type="submit" form="pwd-form" :loading="pwd.loading">确认修改</UiButton></template>
+      <template #footer><UiButton @click="pwd.open = false">Huỷ</UiButton><UiButton variant="primary" native-type="submit" form="pwd-form" :loading="pwd.loading">Xác nhận thay đổi</UiButton></template>
     </UiDialog>
   </div>
 </template>
@@ -71,48 +71,47 @@ onBeforeUnmount(() => viewport.removeEventListener('change', syncViewport))
 const site = ref<Record<string, any>>({})
 const user = ref<Record<string, any>>({})
 const groups = [
-  { title: '工作台', items: [{ label: '后台首页', path: '/admin/index', icon: 'layers' }] },
-  { title: '内容管理', items: [
-    { label: '影视信息', path: '/admin/film', icon: 'film' },
-    { label: '影视分类', path: '/admin/film/class', icon: 'folder' },
-    { label: '影片添加', path: '/admin/film/add', icon: 'plus' },
-    { label: '专题合集', path: '/admin/system/topic', icon: 'layers' },
-    { label: '海报管理', path: '/admin/system/banners', icon: 'image' }
+  { title: 'Bàn làm việc', items: [{ label: 'Trang chủ quản trị', path: '/admin/index', icon: 'layers' }] },
+  { title: 'Quản lý nội dung', items: [
+    { label: 'Thông tin phim', path: '/admin/film', icon: 'film' },
+    { label: 'Danh mục phim', path: '/admin/film/class', icon: 'folder' },
+    { label: 'Thêm phim', path: '/admin/film/add', icon: 'plus' },
+    { label: 'Chủ đề', path: '/admin/system/topic', icon: 'layers' },
+    { label: 'Quản lý banner', path: '/admin/system/banners', icon: 'image' }
   ] },
-  { title: '采集与任务', items: [
-    { label: '影视采集', path: '/admin/collect/index', icon: 'download' },
-    { label: '失效记录', path: '/admin/collect/record', icon: 'warning' },
-    { label: '任务管理', path: '/admin/cron/index', icon: 'clock' }
+  { title: 'Thu thập và tác vụ', items: [
+    { label: 'Thu thập phim', path: '/admin/collect/index', icon: 'download' },
+    { label: 'Bản ghi thất bại', path: '/admin/collect/record', icon: 'warning' },
+    { label: 'Quản lý tác vụ', path: '/admin/cron/index', icon: 'clock' }
   ] },
-  { title: '用户与互动', items: [
-    { label: '用户管理', path: '/admin/user', icon: 'lock' },
-    { label: '评论管理', path: '/admin/comments', icon: 'send' }
+  { title: 'Người dùng và tương tác', items: [
+    { label: 'Quản lý người dùng', path: '/admin/user', icon: 'lock' },
+    { label: 'Quản lý bình luận', path: '/admin/comments', icon: 'send' }
   ] },
-  { title: '系统', items: [
-    { label: '站点配置', path: '/admin/system/webSite', icon: 'settings' },
-    { label: '文件上传', path: '/admin/file/upload', icon: 'upload' },
-    { label: '开发计划', path: '/admin/plan', icon: 'map' }
+  { title: 'Hệ thống', items: [
+    { label: 'Cấu hình trang', path: '/admin/system/webSite', icon: 'settings' },
+    { label: 'Tải tệp lên', path: '/admin/file/upload', icon: 'upload' },
+    { label: 'Kế hoạch phát triển', path: '/admin/plan', icon: 'map' }
   ] },
-  { title: '工具', items: [
-    { label: '批量热度', path: '/admin/tool/hits', icon: 'tool' }
+  { title: 'Công cụ', items: [
+    { label: 'Điều chỉnh độ phổ biến hàng loạt', path: '/admin/tool/hits', icon: 'tool' }
   ] }
 ]
-const currentSection = computed(() => groups.find(group => group.items.some(item => item.path === route.path))?.title || '工作台')
+const currentSection = computed(() => groups.find(group => group.items.some(item => item.path === route.path))?.title || 'Bàn làm việc')
 const logout = () => {
   ApiGet('/logout').catch(() => undefined).finally(() => {
     clearAuthToken()
-    toast.success('已退出登录')
+    toast.success('Đã đăng xuất')
     router.replace('/admin/login')
   })
 }
 
-// 保留现有密码校验与服务端接口。
 const pwd = reactive({ open: false, loading: false, password: '', newPassword: '', confirm: '' })
 const resetPwd = () => Object.assign(pwd, { loading: false, password: '', newPassword: '', confirm: '' })
 const changePassword = () => {
-  if (!pwd.password || !pwd.newPassword) return toast.error('密码不能为空')
-  if (pwd.newPassword !== pwd.confirm) return toast.error('两次输入的新密码不一致')
-  if (pwd.newPassword === pwd.password) return toast.error('新密码不能与当前密码相同')
+  if (!pwd.password || !pwd.newPassword) return toast.error('Mật khẩu không được để trống')
+  if (pwd.newPassword !== pwd.confirm) return toast.error('Mật khẩu mới nhập hai lần không khớp')
+  if (pwd.newPassword === pwd.password) return toast.error('Mật khẩu mới không được trùng với mật khẩu hiện tại')
   pwd.loading = true
   ApiPost('/changePassword', { password: pwd.password, newPassword: pwd.newPassword })
       .then((resp: any) => { if (toast.result(resp)) pwd.open = false })

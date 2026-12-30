@@ -1,20 +1,21 @@
 const fmt = {
-    dateFormat(dateStamp: number, format: string = 'YYYY-mm-dd HH:MM:SS') {
-        // 根据时间戳生成当前时间, 单位 毫秒
-        let date = new Date(dateStamp)
+    dateFormat(dateStamp: number, format: string = 'dd/mm/YYYY HH:MM:SS') {
+        const parts = new Intl.DateTimeFormat('vi-VN', {
+            timeZone: 'Asia/Ho_Chi_Minh', hourCycle: 'h23',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit'
+        }).formatToParts(new Date(dateStamp))
+        const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
         const opt = {
-            "Y+": date.getFullYear().toString(),        // 年
-            "m+": (date.getMonth() + 1).toString(),     // 月
-            "d+": date.getDate().toString(),            // 日
-            "H+": date.getHours().toString(),           // 时
-            "M+": date.getMinutes().toString(),         // 分
-            "S+": date.getSeconds().toString()          // 秒
-            // 有其他格式化字符需求可以继续添加，必须转化成字符串
+            "Y+": part('year'),
+            "m+": part('month'),
+            "d+": part('day'),
+            "H+": part('hour'),
+            "M+": part('minute'),
+            "S+": part('second')
         };
         for (let k in opt) {
-            // 正则匹配对应的 opt key
             let r = new RegExp("(" + k + ")").exec(format);
-            // 如果有匹配成功项
             if (r) {
                 format = format.replace(r[1], (r[1].length == 1) ? (opt[k as keyof typeof opt]) : (opt[k as keyof typeof opt].padStart(r[1].length, "0")))
             }
@@ -33,7 +34,6 @@ const fmt = {
     }
 }
 
-// 采集简介只作为文本展示，不向页面注入远端 HTML。
 export const plainText = (value: unknown): string => {
     const document = new DOMParser().parseFromString(String(value ?? ''), 'text/html')
     document.querySelectorAll('script, style, iframe, object').forEach(node => node.remove())

@@ -99,7 +99,6 @@ func TestPublicCacheHotReadsAvoidDatabaseAndPreserveIDs(t *testing.T) {
 			if path != "/api/navCategory" && (!strings.Contains(second, `"648699567637856689"`) || strings.Contains(second, `:648699567637856689`)) {
 				t.Fatalf("缓存导致影片 ID 精度丢失: %s", second)
 			}
-			// map 与结构体重编码字段顺序可能不同，比较 JSON 语义而不是字节顺序。
 			var a, b any
 			if json.Unmarshal([]byte(first), &a) != nil || json.Unmarshal([]byte(second), &b) != nil {
 				t.Fatal("无效 JSON")
@@ -111,7 +110,6 @@ func TestPublicCacheHotReadsAvoidDatabaseAndPreserveIDs(t *testing.T) {
 			}
 		})
 	}
-	// Redis 模式不得把首页响应再存回数据库，否则缓存命中仍依赖 SQL。
 	if system.KVExists(config.IndexCacheKey) {
 		t.Fatal("Redis 模式写入了旧首页数据库缓存")
 	}

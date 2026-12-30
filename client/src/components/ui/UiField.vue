@@ -9,10 +9,6 @@
 </template>
 
 <script setup lang="ts">
-/*
-  表单项: 左侧标签 + 右侧控件, stack 为上下排列; hint 为控件下方的说明文字(替代 el-tooltip)
-  标签宽度由父级 CSS 变量 --field-label-w 控制
-*/
 defineProps<{ label?: string, hint?: string, stack?: boolean }>()
 </script>
 

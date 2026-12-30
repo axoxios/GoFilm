@@ -10,55 +10,45 @@ import (
 
 type User struct {
 	gorm.Model
-	UserName string `json:"userName"`                                 // 用户名
-	Password string `json:"password"`                                 // 密码
-	Salt     string `json:"salt"`                                     // 盐值
-	Email    string `json:"email"`                                    // 邮箱
-	Gender   int    `json:"gender"`                                   // 性别
-	NickName string `json:"nickName"`                                 // 昵称
-	Avatar   string `json:"avatar"`                                   // 头像
-	Status   int    `json:"status"`                                   // 状态
-	Role     string `gorm:"size:16;default:member;index" json:"role"` // 角色: admin 管理员 | member 前台注册用户
-	Reserve1 string `json:"reserve1"`                                 // 预留字段 3
-	Reserve2 string `json:"reserve2"`                                 // 预留字段 2
-	Reserve3 string `json:"reserve3"`                                 // 预留字段 1
-	//LastLongTime time.Time `json:"LastLongTime"` // 最后登录时间
+	UserName string `json:"userName"`
+	Password string `json:"password"`
+	Salt     string `json:"salt"`
+	Email    string `json:"email"`
+	Gender   int    `json:"gender"`
+	NickName string `json:"nickName"`
+	Avatar   string `json:"avatar"`
+	Status   int    `json:"status"`
+	Role     string `gorm:"size:16;default:member;index" json:"role"`
+	Reserve1 string `json:"reserve1"`
+	Reserve2 string `json:"reserve2"`
+	Reserve3 string `json:"reserve3"`
 }
 
-// 用户角色
 const (
 	RoleAdmin  = "admin"
 	RoleMember = "member"
 
-	// 延续旧库约定：0 为正常，1 为禁用。
 	UserEnabled  = 0
 	UserDisabled = 1
 )
 
-// TableName 设置user表的表名
 func (u *User) TableName() string {
 	return config.UserTableName
 }
 
-// CreateUserTable 创建用户表
 func CreateUserTable() {
-	// 每次启动都执行 AutoMigrate, 旧库会自动补上 role 等新增字段
 	if err := db.Mdb.AutoMigrate(&User{}); err != nil {
 		log.Println("Create Table User Failed: ", err)
 	}
 }
 
-// ExistUserTable 判断表中是否存在User表
 func ExistUserTable() bool {
 	return db.Mdb.Migrator().HasTable(&User{})
 }
 
-// InitAdminAccount 初始化admin用户密码
 func InitAdminAccount() {
-	// 先查询是否已经存在admin用户信息, 存在则直接退出
 	user := GetUserByNameOrEmail("admin")
 	if user != nil {
-		// 旧库新增 role 字段后默认值为 member, 库中还没有管理员时把 admin 账户提升为管理员
 		var adminCount int64
 		db.Mdb.Model(&User{}).Where("role = ?", RoleAdmin).Count(&adminCount)
 		if adminCount == 0 {
@@ -66,7 +56,6 @@ func InitAdminAccount() {
 		}
 		return
 	}
-	// 不存在管理员用户则进行初始化创建
 	u := &User{
 		UserName: "admin",
 		Password: "admin",
@@ -83,7 +72,6 @@ func InitAdminAccount() {
 	db.Mdb.Create(u)
 }
 
-// GetUserByNameOrEmail 查询 username || email 对应的账户信息
 func GetUserByNameOrEmail(userName string) *User {
 	var u *User
 	if err := db.Mdb.Where("user_name = ? OR email = ?", userName, userName).First(&u).Error; err != nil {
@@ -93,7 +81,6 @@ func GetUserByNameOrEmail(userName string) *User {
 	return u
 }
 
-// GetUserById 通过id获取对应的用户信息
 func GetUserById(id uint) User {
 	var user User
 	if id == 0 || db.Mdb.First(&user, id).Error != nil {
@@ -102,13 +89,10 @@ func GetUserById(id uint) User {
 	return user
 }
 
-// UpdateUserInfo 更新用户信息
 func UpdateUserInfo(u User) {
-	// 值更新允许修改的部分字段, 零值会在更新时被自动忽略
 	db.Mdb.Model(&u).Updates(User{Password: u.Password, Email: u.Email, NickName: u.NickName, Status: u.Status})
 }
 
-// CreateMember 创建前台注册用户, 密码在此处加盐加密
 func CreateMember(userName, email, password string) (*User, error) {
 	u := &User{
 		UserName: userName,
@@ -125,7 +109,6 @@ func CreateMember(userName, email, password string) (*User, error) {
 	return u, nil
 }
 
-// ExistUserAccount 用户名或邮箱是否已被占用(同时比对 user_name 与 email 两列, 避免登录时账号歧义)
 func ExistUserAccount(account string) bool {
 	if account == "" {
 		return false

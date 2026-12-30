@@ -1,11 +1,11 @@
 <template>
-  <button class="chip" type="button" @click="share">分享</button>
-  <UiDialog v-model="showFallback" title="分享链接" width="520px">
-    <p class="share__hint">无法自动分享，请复制下面的站内链接。</p>
+  <button class="chip" type="button" @click="share">Chia sẻ</button>
+  <UiDialog v-model="showFallback" title="Chia sẻ liên kết" width="520px">
+    <p class="share__hint">Không thể chia sẻ tự động, vui lòng sao chép liên kết bên dưới.</p>
     <input ref="urlInput" class="share__url" :value="url" readonly @focus="selectUrl" @click="selectUrl"/>
     <template #footer>
-      <button class="btn btn-ghost" type="button" @click="selectUrl">选择链接</button>
-      <button class="btn btn-primary" type="button" @click="copy">复制链接</button>
+      <button class="btn btn-ghost" type="button" @click="selectUrl">Chọn liên kết</button>
+      <button class="btn btn-primary" type="button" @click="copy">Sao chép liên kết</button>
     </template>
   </UiDialog>
 </template>
@@ -18,15 +18,15 @@ const showFallback = ref(false)
 const urlInput = ref<HTMLInputElement>()
 const selectUrl = () => { urlInput.value?.focus(); urlInput.value?.select() }
 const copy = async () => {
-  try { await navigator.clipboard.writeText(props.url); toast.success('链接已复制'); showFallback.value = false }
-  catch { selectUrl(); toast.info('请手动复制已选中的链接') }
+  try { await navigator.clipboard.writeText(props.url); toast.success('Đã sao chép liên kết'); showFallback.value = false }
+  catch { selectUrl(); toast.info('Vui lòng sao chép thủ công liên kết đã chọn') }
 }
 const share = async () => {
   if (navigator.share) {
-    try { await navigator.share({ title: props.title || '分享影片', url: props.url }); return }
+    try { await navigator.share({ title: props.title || 'Chia sẻ phim', url: props.url }); return }
     catch (error) { if ((error as DOMException)?.name === 'AbortError') return }
   }
-  try { await navigator.clipboard.writeText(props.url); toast.success('链接已复制') }
+  try { await navigator.clipboard.writeText(props.url); toast.success('Đã sao chép liên kết') }
   catch { showFallback.value = true }
 }
 </script>

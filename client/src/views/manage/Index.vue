@@ -1,9 +1,9 @@
 <template>
   <div class="page">
-    <UiPageHead eyebrow="Overview" :title="`${site.siteName || 'GoFilm'} 后台概览`"
-                :desc="site.state === false ? '网站当前处于关闭状态, 访客将看到维护提示' : '网站运行中'">
-      <UiButton icon="refresh" :loading="loading" @click="load">刷新</UiButton>
-      <a class="ui-btn" href="/" target="_blank" rel="noopener">访问前台</a>
+    <UiPageHead eyebrow="Tổng quan" :title="`${site.siteName || 'GoFilm'} Tổng quan quản trị`"
+                :desc="site.state === false ? 'Trang web hiện đang đóng, khách truy cập sẽ thấy thông báo bảo trì' : 'Trang web đang hoạt động'">
+      <UiButton icon="refresh" :loading="loading" @click="load">Làm mới</UiButton>
+      <a class="ui-btn" href="/" target="_blank" rel="noopener">Truy cập trang người dùng</a>
     </UiPageHead>
 
     <section class="stats">
@@ -18,37 +18,37 @@
     <div class="grid">
       <section class="panel block">
         <header class="block__head">
-          <h2 class="block__title">采集站</h2>
-          <RouterLink class="block__more" to="/admin/collect/index">管理 →</RouterLink>
+          <h2 class="block__title">Trang thu thập</h2>
+          <RouterLink class="block__more" to="/admin/collect/index">Quản trị →</RouterLink>
         </header>
         <ul v-if="sites.length" class="rows">
           <li v-for="s in sites" :key="s.id" class="rows__item">
             <span class="dot" :class="{ 'is-on': s.state }"/>
             <span class="rows__main line-1">{{ s.name }}</span>
-            <UiTag :type="s.grade == 0 ? 'accent' : 'default'">{{ s.grade == 0 ? '主站' : '附属' }}</UiTag>
+            <UiTag :type="s.grade == 0 ? 'accent' : 'default'">{{ s.grade == 0 ? 'Trang chính' : 'Trang phụ' }}</UiTag>
           </li>
         </ul>
-        <p v-else class="block__empty">还没有采集站, 先去「影视采集」添加一个主站</p>
+        <p v-else class="block__empty">Chưa có trang thu thập nào, hãy vào “Thu thập phim” để thêm một trang chính trước</p>
       </section>
 
       <section class="panel block">
         <header class="block__head">
-          <h2 class="block__title">定时任务</h2>
-          <RouterLink class="block__more" to="/admin/cron/index">管理 →</RouterLink>
+          <h2 class="block__title">Tác vụ định kỳ</h2>
+          <RouterLink class="block__more" to="/admin/cron/index">Quản trị →</RouterLink>
         </header>
         <ul v-if="tasks.length" class="rows">
           <li v-for="t in tasks" :key="t.id" class="rows__item">
             <span class="dot" :class="{ 'is-on': t.state }"/>
             <span class="rows__main line-1">{{ t.remark || t.id }}</span>
-            <span class="rows__meta admin-mono subtle">{{ t.state ? (t.next && !t.next.startsWith('0001-') ? t.next : '—') : '已停用' }}</span>
+            <span class="rows__meta admin-mono subtle">{{ t.state ? (t.next && !t.next.startsWith('0001-') ? t.next : '—') : 'Đã tắt' }}</span>
           </li>
         </ul>
-        <p v-else class="block__empty">暂无定时任务</p>
+        <p v-else class="block__empty">Chưa có tác vụ định kỳ</p>
       </section>
 
       <section class="panel block">
         <header class="block__head">
-          <h2 class="block__title">快捷入口</h2>
+          <h2 class="block__title">Lối tắt</h2>
         </header>
         <div class="shortcuts">
           <RouterLink v-for="q in shortcuts" :key="q.to" :to="q.to" class="shortcut">
@@ -66,9 +66,6 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { ApiGet } from '@/utils/request'
 import { UiButton, UiIcon, UiPageHead, UiTag } from '@/components/ui'
 
-/*
-  后台首页: 只调用现有的列表接口汇总数量, 不新增后端接口
-*/
 const loading = ref(false)
 const site = ref<Record<string, any>>({})
 const sites = ref<any[]>([])
@@ -78,25 +75,25 @@ const counts = reactive<Record<string, number | undefined>>({
 })
 
 const stats = computed(() => [
-  { label: '影片总数', value: counts.films, sub: '已入库可检索', icon: 'film', to: '/admin/film' },
+  { label: 'Tổng số phim', value: counts.films, sub: 'Đã lưu vào kho, có thể tìm kiếm', icon: 'film', to: '/admin/film' },
   {
-    label: '采集站',
+    label: 'Trang thu thập',
     value: sites.value.length,
-    sub: `${sites.value.filter((s) => s.state).length} 个已启用`,
+    sub: `${sites.value.filter((s) => s.state).length} đã bật`,
     icon: 'database',
     to: '/admin/collect/index',
   },
-  { label: '待重试记录', value: counts.failures, sub: '采集失败待处理', icon: 'warning', to: '/admin/collect/record' },
-  { label: '首页海报', value: counts.banners, sub: `专题合集 ${counts.topics ?? '—'} 个`, icon: 'image', to: '/admin/system/banners' },
+  { label: 'Bản ghi chờ thử lại', value: counts.failures, sub: 'Thu thập thất bại, chờ xử lý', icon: 'warning', to: '/admin/collect/record' },
+  { label: 'Banner trang chủ', value: counts.banners, sub: `Chủ đề: ${counts.topics ?? '—'}`, icon: 'image', to: '/admin/system/banners' },
 ])
 
 const shortcuts = [
-  { label: '一键采集', to: '/admin/collect/index', icon: 'send' },
-  { label: '添加影片', to: '/admin/film/add', icon: 'plus' },
-  { label: '站点配置', to: '/admin/system/webSite', icon: 'edit' },
-  { label: '专题合集', to: '/admin/system/topic', icon: 'layers' },
-  { label: '上传图片', to: '/admin/file/upload', icon: 'upload' },
-  { label: '开发计划', to: '/admin/plan', icon: 'clock' },
+  { label: 'Thu thập một chạm', to: '/admin/collect/index', icon: 'send' },
+  { label: 'Thêm phim', to: '/admin/film/add', icon: 'plus' },
+  { label: 'Cấu hình trang', to: '/admin/system/webSite', icon: 'edit' },
+  { label: 'Chủ đề', to: '/admin/system/topic', icon: 'layers' },
+  { label: 'Tải hình ảnh lên', to: '/admin/file/upload', icon: 'upload' },
+  { label: 'Kế hoạch phát triển', to: '/admin/plan', icon: 'clock' },
 ]
 
 const ok = (resp: any) => resp?.code === 0

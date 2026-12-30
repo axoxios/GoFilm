@@ -1,48 +1,60 @@
 <template>
   <div class="page">
-    <UiPageHead title="影视信息">
-      <RouterLink to="/admin/film/add" class="ui-btn ui-btn--primary">添加影片</RouterLink>
+    <UiPageHead title="Thông tin phim">
+      <RouterLink to="/admin/film/add" class="ui-btn ui-btn--primary">Thêm phim</RouterLink>
     </UiPageHead>
 
     <form class="panel admin-filters admin-filters--film" @submit.prevent="searchFilm">
-      <UiInput v-model="params.name" icon="search" placeholder="搜索影片名称" aria-label="影片名称" clearable/>
-      <UiSelect v-model="classId" :options="options.class" label-key="name" value-key="id" placeholder="全部分类"
-                aria-label="影片分类" filterable :empty-value="0" @change="changeClass"/>
-      <UiSelect v-model="params.year" :options="options.year" label-key="Name" value-key="Value" placeholder="全部年份" aria-label="上映年份"/>
-      <UiSelect v-model="params.remarks" :options="options.remarks" label-key="Name" value-key="Value" placeholder="全部更新状态" aria-label="更新状态"/>
+      <UiInput v-model="params.name" icon="search" placeholder="Tìm tên phim" aria-label="Tên phim" clearable />
+      <UiSelect v-model="classId" :options="options.class" label-key="name" value-key="id" placeholder="Tất cả danh mục"
+        aria-label="Danh mục phim" filterable :empty-value="0" @change="changeClass" />
+      <UiSelect v-model="params.year" :options="options.year" label-key="Name" value-key="Value"
+        placeholder="Tất cả các năm" aria-label="Năm phát hành" />
+      <UiSelect v-model="params.remarks" :options="options.remarks" label-key="Name" value-key="Value"
+        placeholder="Tất cả trạng thái cập nhật" aria-label="Trạng thái cập nhật" />
       <div class="admin-filters__actions">
-        <UiButton variant="primary" icon="search" native-type="submit">查询</UiButton>
-        <UiButton @click="resetFilter">重置</UiButton>
+        <UiButton variant="primary" icon="search" native-type="submit">Truy vấn</UiButton>
+        <UiButton @click="resetFilter">Đặt lại</UiButton>
       </div>
       <div v-show="advancedOpen" id="film-advanced-filters" class="admin-filters__more">
-        <UiSelect v-model="params.plot" :options="options.Plot" label-key="Name" value-key="Value" placeholder="全部剧情" aria-label="剧情" filterable/>
-        <UiSelect v-model="params.area" :options="options.Area" label-key="Name" value-key="Value" placeholder="全部地区" aria-label="地区"/>
-        <UiSelect v-model="params.language" :options="options.Language" label-key="Name" value-key="Value" placeholder="全部语言" aria-label="语言"/>
-        <UiDateRange v-model="dateGroup"/>
+        <UiSelect v-model="params.plot" :options="options.Plot" label-key="Name" value-key="Value"
+          placeholder="Tất cả thể loại" aria-label="Thể loại" filterable />
+        <UiSelect v-model="params.area" :options="options.Area" label-key="Name" value-key="Value"
+          placeholder="Tất cả khu vực" aria-label="Khu vực" />
+        <UiSelect v-model="params.language" :options="options.Language" label-key="Name" value-key="Value"
+          placeholder="Tất cả ngôn ngữ" aria-label="Ngôn ngữ" />
+        <UiDateRange v-model="dateGroup" />
       </div>
     </form>
 
     <div class="admin-list-head">
-      <span class="admin-list-head__title">影片列表<span class="admin-list-head__count">共 {{ page.total }} 部</span></span>
-      <button class="admin-filter-toggle" type="button" :aria-expanded="advancedOpen" aria-controls="film-advanced-filters" @click="advancedOpen = !advancedOpen">
-        {{ advancedOpen ? '收起筛选' : '更多筛选' }}<span v-if="advancedCount">（{{ advancedCount }}）</span>
+      <span class="admin-list-head__title">Danh sách phim<span class="admin-list-head__count">Tổng {{ page.total }}
+          phim</span></span>
+      <button class="admin-filter-toggle" type="button" :aria-expanded="advancedOpen"
+        aria-controls="film-advanced-filters" @click="advancedOpen = !advancedOpen">
+        {{ advancedOpen ? 'Thu gọn bộ lọc' : 'Thêm bộ lọc' }}<span v-if="advancedCount"> ({{ advancedCount }})</span>
       </button>
     </div>
     <div class="film-batch">
-      <UiButton size="sm" :disabled="loading || batchLoading || !list.length" @click="togglePageSelection">{{ pageSelectionLabel }}</UiButton>
+      <UiButton size="sm" :disabled="loading || batchLoading || !list.length" @click="togglePageSelection">
+        {{ pageSelectionLabel }}</UiButton>
       <template v-if="selectedMids.length">
-        <span class="subtle">已选 {{ selectedMids.length }} 部</span>
-        <UiButton size="sm" variant="danger" :loading="batchLoading" :disabled="loading" @click="runBatch('delete')">批量删除</UiButton>
-        <UiButton size="sm" :loading="batchLoading" :disabled="loading" @click="runBatch('reset_hits')">批量热度归 0</UiButton>
-        <UiButton size="sm" variant="primary" :loading="batchLoading" :disabled="loading" @click="runBatch('add_hits')">批量热度 +1</UiButton>
-        <UiButton size="sm" :disabled="batchLoading" @click="selectedMids = []">取消选择</UiButton>
+        <span class="subtle">Đã chọn {{ selectedMids.length }} phim</span>
+        <UiButton size="sm" variant="danger" :loading="batchLoading" :disabled="loading" @click="runBatch('delete')">Xoá
+          hàng loạt</UiButton>
+        <UiButton size="sm" :loading="batchLoading" :disabled="loading" @click="runBatch('reset_hits')">Đặt độ phổ biến
+          về 0 hàng loạt</UiButton>
+        <UiButton size="sm" variant="primary" :loading="batchLoading" :disabled="loading" @click="runBatch('add_hits')">
+          Tăng độ phổ biến +1 hàng loạt</UiButton>
+        <UiButton size="sm" :disabled="batchLoading" @click="selectedMids = []">Huỷ chọn</UiButton>
       </template>
     </div>
-    <UiTable :columns="columns" :data="list" row-key="ID" :loading="loading" :max-height="advancedOpen ? 'calc(100vh - 390px)' : 'calc(100vh - 300px)'"
-             empty-text="没有符合条件的影片">
+    <UiTable :columns="columns" :data="list" row-key="ID" :loading="loading"
+      :max-height="advancedOpen ? 'calc(100vh - 390px)' : 'calc(100vh - 300px)'"
+      empty-text="Không có phim nào phù hợp với điều kiện lọc">
       <template #cell-select="{ row }">
-        <input type="checkbox" :checked="selectedMids.includes(String(row.mid))"
-               :disabled="loading || batchLoading" :aria-label="`选择影片 ${row.name}`" @change="toggleRowSelection(row.mid)"/>
+        <input type="checkbox" :checked="selectedMids.includes(String(row.mid))" :disabled="loading || batchLoading"
+          :aria-label="`Chọn phim ${row.name}`" @change="toggleRowSelection(row.mid)" />
       </template>
       <template #cell-index="{ index }">
         <span class="admin-mono subtle">{{ serialNum(index) }}</span>
@@ -54,37 +66,41 @@
         <span class="film-name line-1" :title="row.name">{{ row.name }}</span>
       </template>
       <template #cell-cName="{ row }">
-        <UiTag>{{ row.cName || '暂无' }}</UiTag>
+        <UiTag>{{ row.cName || 'Chưa có' }}</UiTag>
       </template>
       <template #cell-year="{ row }">
-        {{ row.year > 0 ? row.year : '未知' }}
+        {{ row.year > 0 ? row.year : 'Không rõ' }}
       </template>
       <template #cell-score="{ row }">
-        <span :class="{ subtle: !row.score }">{{ row.score > 0 ? row.score : '暂无' }}</span>
+        <span :class="{ subtle: !row.score }">{{ row.score > 0 ? row.score : 'Chưa có' }}</span>
       </template>
       <template #cell-hits="{ row }">
         <span class="admin-mono">{{ row.hits }}</span>
       </template>
       <template #cell-remarks="{ row }">
-        <UiTag :type="String(row.remarks).includes('更新') ? 'warning' : 'success'">{{ row.remarks || '—' }}</UiTag>
+        <UiTag :type="remarkTagType(row.remarks)">{{ String(row.remarks ?? '').trim() || '—' }}</UiTag>
       </template>
       <template #cell-updateStamp="{ row }">
         <span class="admin-mono">{{ fmt.dateFormat(row.updateStamp * 1000) }}</span>
       </template>
       <template #cell-actions="{ row }">
         <span class="admin-actions">
-          <UiButton circle size="sm" icon="edit" title="编辑影片" @click="editFilm(row.mid)"><span class="admin-action-label">编辑</span></UiButton>
-          <UiButton circle size="sm" icon="external" title="前台查看" @click="viewFilm(row.mid)"><span class="admin-action-label">查看</span></UiButton>
-          <UiButton circle size="sm" variant="success" icon="refresh" title="重新采集" @click="updateFilm(row.mid)"><span class="admin-action-label">重采</span></UiButton>
-          <UiButton circle size="sm" variant="danger" icon="delete" title="删除" @click="delFilm(row)"><span class="admin-action-label">删除</span></UiButton>
+          <UiButton circle size="sm" icon="edit" title="Chỉnh sửa phim" @click="editFilm(row.mid)"><span
+              class="admin-action-label">Chỉnh sửa</span></UiButton>
+          <UiButton circle size="sm" icon="external" title="Xem ở trang người dùng" @click="viewFilm(row.mid)"><span
+              class="admin-action-label">Xem</span></UiButton>
+          <UiButton circle size="sm" variant="success" icon="refresh" title="Thu thập lại" @click="updateFilm(row.mid)">
+            <span class="admin-action-label">Thu thập lại</span></UiButton>
+          <UiButton circle size="sm" variant="danger" icon="delete" title="Xoá" @click="delFilm(row)"><span
+              class="admin-action-label">Xoá</span></UiButton>
         </span>
       </template>
     </UiTable>
 
     <div class="admin-toolbar">
-      <span/>
+      <span />
       <UiPagination v-model:current="page.current" v-model:page-size="page.pageSize" :total="page.total"
-                    :page-sizes="[10, 20, 50, 100, 500]" jumper @change="getFilmPage"/>
+        :page-sizes="[10, 20, 50, 100, 500]" jumper @change="getFilmPage" />
     </div>
   </div>
 </template>
@@ -100,17 +116,17 @@ import { UiButton, UiDateRange, UiInput, UiPageHead, UiPagination, UiSelect, UiT
 import type { UiColumn } from '@/components/ui'
 
 const columns: UiColumn[] = [
-  { key: 'select', label: '选择', width: '60px', align: 'center' },
-  { key: 'index', label: '序号' },
-  { key: 'mid', label: '影片 ID', align: 'center' },
-  { key: 'name', label: '影片名称', minWidth: '180px' },
-  { key: 'cName', label: '所属分类', align: 'center' },
-  { key: 'year', label: '年份', align: 'center' },
-  { key: 'score', label: '评分', align: 'center', sortable: true },
-  { key: 'hits', label: '热度', align: 'center', sortable: true },
-  { key: 'remarks', label: '更新状态', align: 'center' },
-  { key: 'updateStamp', label: '更新时间', align: 'center', sortable: true },
-  { key: 'actions', label: '操作', align: 'center' },
+  { key: 'select', label: 'Chọn', width: '60px', align: 'center' },
+  { key: 'index', label: 'Số thứ tự' },
+  { key: 'mid', label: 'ID phim', align: 'center' },
+  { key: 'name', label: 'Tên phim', minWidth: '180px' },
+  { key: 'cName', label: 'Danh mục thuộc về', align: 'center' },
+  { key: 'year', label: 'Năm', align: 'center' },
+  { key: 'score', label: 'Điểm đánh giá', align: 'center', sortable: true },
+  { key: 'hits', label: 'Độ phổ biến', align: 'center', sortable: true },
+  { key: 'remarks', label: 'Trạng thái cập nhật', align: 'center' },
+  { key: 'updateStamp', label: 'Thời gian cập nhật', align: 'center', sortable: true },
+  { key: 'actions', label: 'Thao tác', align: 'center' },
 ]
 
 const blankParams = () => ({
@@ -126,10 +142,8 @@ const advancedOpen = ref(false)
 const advancedCount = computed(() => [params.plot, params.area, params.language, dateGroup.value.some(Boolean)].filter(Boolean).length)
 const classId = ref(0)
 const options = reactive<Record<string, any[]>>({ class: [], Plot: [], Area: [], Language: [], year: [], remarks: [] })
-// 每个一级分类对应的 剧情/地区/语言 选项, key 为一级分类 id
 let tags: Record<string, any> = {}
 
-// 切换分类时同步 pid/cid, 一级分类变化时刷新联动的 剧情/地区/语言 选项
 const changeClass = (value: any) => {
   const c = options.class.find((item) => item.id == value)
   if (!c) {
@@ -155,11 +169,71 @@ const changeClass = (value: any) => {
   params.language = ''
 }
 
+const EMPTY_REMARKS = new Set(['-', '—', '–', 'n/a', 'na', 'none', 'null', 'unknown', 'không rõ', '?'])
+
+const UPCOMING_KEYWORDS = [
+  'trailer', 'teaser', 'preview', 'sắp chiếu', 'sắp ra mắt', 'chưa chiếu',
+  'coming soon', 'upcoming', 'tba', 'tbd',
+]
+
+const ONGOING_KEYWORDS = [
+  'chưa hoàn thành', 'chưa hoàn tất', 'chưa full', 'chưa kết thúc',
+  'chưa xong', 'chưa ra', 'không hoàn thành',
+  'đang cập nhật', 'đang chiếu', 'đang ra', 'cập nhật', 'chờ cập nhật',
+  'incomplete', 'unfinished', 'uncompleted',
+  'not completed', 'not complete', 'not finished',
+  'ongoing', 'updating', 'update to', 'in progress',
+  'ending soon', 'airing', 'on air', 'to be continued', 'tbc',
+]
+
+const BOUNDARY_START = '(?:^|[\\s([{\\-–—:,;|/])'
+const BOUNDARY_END = '(?=$|[\\s)\\]}\\-–—:,;|/])'
+
+const STRONG_COMPLETED_RE = new RegExp(
+  `${BOUNDARY_START}(?:hoàn thành|đã hoàn thành|hoàn tất|đã hoàn tất|trọn bộ|full bộ|đã kết thúc|kết thúc|chính thức kết thúc|tập cuối|hết|xong|đã xong|completed|complete|finished|ended|the end|end|done|final episode|series finale|season finale|finale|final|full season|full series|all episodes|complete series|complete season)${BOUNDARY_END}`,
+  'i',
+)
+const QUALITY_COMPLETED_RE = new RegExp(
+  `${BOUNDARY_START}(?:full hd|fullhd|full|hd|fhd|uhd|sd|hdcam|hdts|cam|ts|tc|scr|dvdrip|hdrip|webrip|web-dl|webdl|blu-ray|bluray|remux|2k|4k|hdr|1080p|720p|480p|360p)${BOUNDARY_END}`,
+  'i',
+)
+const EPISODE_MARKER_RE = new RegExp(
+  `${BOUNDARY_START}(?:(?:tập|episode|ep\\.?|chap|chương)(?=\\s*\\d|${BOUNDARY_END})|s\\d{1,2}e\\d{1,3}${BOUNDARY_END})`,
+  'i',
+)
+const EPISODE_RATIO_RE = /(?:^|[\s([{\-:])(\d{1,4})\s*\/\s*(\d{1,4})(?=$|[\s)\]}\-,;])/
+const DATE_PREFIX_RE = /(?:ngày|chiếu|phát sóng|release|air)\s*$/i
+
+const remarkTagType = (remarks: unknown): 'success' | 'warning' | undefined => {
+  const v = String(remarks ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
+  if (!v || EMPTY_REMARKS.has(v)) return undefined
+  if (UPCOMING_KEYWORDS.some((k) => v.includes(k))) return undefined
+  if (ONGOING_KEYWORDS.some((k) => v.includes(k))) return 'warning'
+  if (STRONG_COMPLETED_RE.test(v)) return 'success'
+
+  const ratioMatch = v.match(EPISODE_RATIO_RE)
+  if (ratioMatch) {
+    const startIdx = ratioMatch.index ?? 0
+    const before = v.slice(Math.max(0, startIdx - 16), startIdx)
+    const cur = Number(ratioMatch[1])
+    const total = Number(ratioMatch[2])
+    const looksLikeYearRange = cur >= 1900 && total >= 1900 && Math.abs(total - cur) <= 2
+    if (!DATE_PREFIX_RE.test(before) && !looksLikeYearRange && total > 0) {
+      if (cur > 0 && cur === total) return 'success'
+      if (cur < total) return 'warning'
+    }
+  }
+
+  if (EPISODE_MARKER_RE.test(v)) return 'warning'
+  if (QUALITY_COMPLETED_RE.test(v)) return 'success'
+  return undefined
+}
+
 const serialNum = (index: number) => (page.current - 1) * page.pageSize + index + 1
 
 const selectedMids = ref<string[]>([])
 const batchLoading = ref(false)
-const pageSelectionLabel = computed(() => list.value.length && selectedMids.value.length === list.value.length ? '取消本页全选' : '全选本页')
+const pageSelectionLabel = computed(() => list.value.length && selectedMids.value.length === list.value.length ? 'Huỷ chọn tất cả trang này' : 'Chọn tất cả trang này')
 const toggleRowSelection = (mid: string) => {
   const id = String(mid)
   selectedMids.value = selectedMids.value.includes(id) ? selectedMids.value.filter((value) => value !== id) : [...selectedMids.value, id]
@@ -170,18 +244,17 @@ const togglePageSelection = () => {
 const runBatch = async (action: 'delete' | 'reset_hits' | 'add_hits') => {
   if (batchLoading.value || loading.value || !selectedMids.value.length) return
   const mids = [...selectedMids.value]
-  const label = { delete: '删除', reset_hits: '热度归 0', add_hits: '热度 +1' }[action]
-  if (!(await confirm({ title: `批量${label}`, message: `确认对选中的 ${mids.length} 部影片执行${label}？`, danger: action !== 'add_hits', confirmText: '执行' }))) return
+  const label = { delete: 'Xoá', reset_hits: 'đặt độ phổ biến về 0', add_hits: 'tăng độ phổ biến +1' }[action]
+  if (!(await confirm({ title: `${label} hàng loạt`, message: `Xác nhận thực thi ${label} đối với ${mids.length} phim đã chọn?`, danger: action !== 'add_hits', confirmText: 'Thực thi' }))) return
   if (batchLoading.value) return
   batchLoading.value = true
   try {
     const resp: any = await ApiPost('/manage/film/batch', { mids, action })
-    if (toast.result(resp, '批量操作完成')) {
+    if (toast.result(resp, 'Hoàn tất thao tác hàng loạt')) {
       if (action === 'delete' && mids.length === list.value.length && page.current > 1) page.current--
       getFilmPage()
     }
   } catch {
-    // 请求层已统一显示网络和鉴权错误。
   } finally {
     batchLoading.value = false
   }
@@ -233,7 +306,7 @@ const updateFilm = (mid: string) => {
 }
 
 const delFilm = async (row: any) => {
-  if (!(await confirm({ title: '删除影片', message: `确认删除影片「${row.name}」?`, danger: true, confirmText: '删除' }))) return
+  if (!(await confirm({ title: 'Xoá phim', message: `Xác nhận xoá phim “${row.name}”?`, danger: true, confirmText: 'Xoá' }))) return
   ApiGet('/manage/film/search/del', { id: row.ID }).then((resp: any) => {
     if (toast.result(resp)) getFilmPage()
   })
@@ -250,6 +323,7 @@ onMounted(getFilmPage)
   gap: .5rem;
   margin-bottom: .75rem;
 }
+
 input[type="checkbox"] {
   accent-color: var(--accent);
   width: 16px;

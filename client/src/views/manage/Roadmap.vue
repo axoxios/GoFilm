@@ -2,11 +2,11 @@
   <div class="page">
     <header class="page__head">
       <div>
-        <span class="eyebrow">Roadmap</span>
-        <h1 class="display-md page__title">开发计划</h1>
-        <p class="page__desc">项目计划文档尚未提供，当前页面不展示未经确认的开发安排。</p>
+        <span class="eyebrow">Lộ trình</span>
+        <h1 class="display-md page__title">Kế hoạch phát triển</h1>
+        <p class="page__desc">Tài liệu kế hoạch dự án chưa được cung cấp, trang này không hiển thị các kế hoạch phát triển chưa được xác nhận.</p>
       </div>
-      <button class="btn btn-ghost btn-sm" type="button" @click="copyPlan">复制 Markdown</button>
+      <button class="btn btn-ghost btn-sm" type="button" @click="copyPlan">Sao chép Markdown</button>
     </header>
 
     <article class="doc" v-html="html"></article>
@@ -14,33 +14,28 @@
 </template>
 
 <script setup lang="ts">
-// 仓库未提供 PLAN.md，使用明确的空态，避免缺失的静态导入阻断整个后台构建。
-const planMd = '# 暂无开发计划\n\n仓库尚未提供开发计划文档，请以维护者确认的安排为准。'
+const planMd = '# Chưa có kế hoạch phát triển\n\nKho mã nguồn chưa cung cấp tài liệu kế hoạch phát triển, vui lòng căn cứ vào sắp xếp đã được người bảo trì xác nhận.'
 import { toast } from '@/utils/toast'
 
 const escapeHtml = (text: string) =>
     text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-// 行内普通片段: 转义后只处理链接
 const linkOf = (text: string) =>
     escapeHtml(text)
         .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>')
 
-// 行内代码: 先按反引号切分, 代码外的片段再做链接, 避免代码内的标记被解析
 const codeOf = (text: string) =>
     text
         .split('`')
         .map((part, index) => (index % 2 === 1 ? `<code>${escapeHtml(part)}</code>` : linkOf(part)))
         .join('')
 
-// 加粗在最外层切分, 这样 **`xxx` 说明** 这种跨行内代码的加粗也能正确渲染
 const inline = (text: string) =>
     text
         .split('**')
         .map((seg, index) => (index % 2 === 1 ? `<strong>${codeOf(seg)}</strong>` : codeOf(seg)))
         .join('')
 
-// 拆分单元格: 去掉首尾竖线, 按竖线切分
 const splitRow = (row: string) =>
     row.replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim())
 
@@ -58,7 +53,6 @@ const renderMarkdown = (md: string) => {
   for (let i = 0; i < lines.length; i++) {
     const trimmed = lines[i].trim()
 
-    // 代码块
     if (trimmed.startsWith('```')) {
       closeList()
       const lang = trimmed.slice(3).trim()
@@ -77,7 +71,6 @@ const renderMarkdown = (md: string) => {
       continue
     }
 
-    // 标题
     const heading = /^(#{1,4})\s+(.*)$/.exec(trimmed)
     if (heading) {
       closeList()
@@ -86,20 +79,17 @@ const renderMarkdown = (md: string) => {
       continue
     }
 
-    // 分割线
     if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
       closeList()
       html.push('<hr/>')
       continue
     }
 
-    // 表格
     if (trimmed.startsWith('|')) {
       closeList()
       const rows: string[][] = []
       while (i < lines.length && lines[i].trim().startsWith('|')) {
         const raw = lines[i].trim()
-        // 跳过 | --- | --- | 这类分隔行
         if (!/^\|?[\s:|-]+\|?$/.test(raw)) {
           rows.push(splitRow(raw))
         }
@@ -116,7 +106,6 @@ const renderMarkdown = (md: string) => {
       continue
     }
 
-    // 引用块
     if (trimmed.startsWith('>')) {
       closeList()
       const quote: string[] = []
@@ -129,7 +118,6 @@ const renderMarkdown = (md: string) => {
       continue
     }
 
-    // 无序列表
     const bullet = /^[-*]\s+(.*)$/.exec(trimmed)
     if (bullet) {
       if (listType !== 'ul') {
@@ -141,7 +129,6 @@ const renderMarkdown = (md: string) => {
       continue
     }
 
-    // 有序列表
     const ordered = /^\d+\.\s+(.*)$/.exec(trimmed)
     if (ordered) {
       if (listType !== 'ol') {
@@ -153,7 +140,6 @@ const renderMarkdown = (md: string) => {
       continue
     }
 
-    // 段落
     closeList()
     html.push(`<p>${inline(trimmed)}</p>`)
   }
@@ -166,12 +152,12 @@ const html = renderMarkdown(planMd)
 
 const copyPlan = () => {
   if (!navigator.clipboard) {
-    toast.error('当前环境不支持剪贴板, 请直接查看 PLAN.md')
+    toast.error('Môi trường hiện tại không hỗ trợ bảng tạm, vui lòng xem trực tiếp PLAN.md')
     return
   }
   navigator.clipboard.writeText(planMd)
-      .then(() => toast.success('已复制计划全文'))
-      .catch(() => toast.error('复制失败, 请直接查看 PLAN.md'))
+      .then(() => toast.success('Đã sao chép toàn bộ kế hoạch'))
+      .catch(() => toast.error('Sao chép thất bại, vui lòng xem trực tiếp PLAN.md'))
 }
 </script>
 

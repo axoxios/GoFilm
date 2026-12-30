@@ -1,9 +1,3 @@
-/*
-  确认弹窗, 替代 ElMessageBox.confirm
-  用法: if (await confirm({ title: '删除', message: '确认删除?' , danger: true })) { ... }
-  点击确认 resolve(true), 取消/遮罩/Esc resolve(false), 不会 reject
-  样式见 styles/ui.css 的 .ui-confirm
-*/
 interface ConfirmOptions {
     title?: string
     message: string
@@ -27,11 +21,11 @@ const confirm = (opts: ConfirmOptions | string): Promise<boolean> => {
               <button type="button" class="ui-btn ${o.danger ? 'ui-btn--danger' : 'ui-btn--primary'}" data-act="ok"></button>
             </div>
           </div>`
-        mask.querySelector('.ui-confirm__title')!.textContent = o.title || '操作确认'
+        mask.querySelector('.ui-confirm__title')!.textContent = o.title || 'Xác nhận thao tác'
         mask.querySelector('.ui-confirm__msg')!.textContent = o.message
-        mask.querySelector('[data-act="cancel"]')!.textContent = o.cancelText || '取消'
+        mask.querySelector('[data-act="cancel"]')!.textContent = o.cancelText || 'Huỷ'
         const okBtn = mask.querySelector('[data-act="ok"]') as HTMLButtonElement
-        okBtn.textContent = o.confirmText || '确认'
+        okBtn.textContent = o.confirmText || 'Xác nhận'
 
         const done = (val: boolean) => {
             document.removeEventListener('keydown', onKey, true)

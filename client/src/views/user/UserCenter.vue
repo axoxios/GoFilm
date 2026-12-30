@@ -1,6 +1,5 @@
 <template>
   <div class="shell center">
-    <!-- 顶部身份卡: 头像、昵称与收藏/观看统计 -->
     <header class="center__head">
       <div class="center__identity">
         <span class="center__avatar" aria-hidden="true">{{ initial }}</span>
@@ -12,18 +11,18 @@
       </div>
       <dl class="center__stats">
         <div class="center__stat">
-          <dt>我的收藏</dt>
-          <dd>{{ stats.favorites }}<span>部</span></dd>
+          <dt>Yêu thích</dt>
+          <dd>{{ stats.favorites }}<span>phim</span></dd>
         </div>
         <div class="center__stat">
-          <dt>观看记录</dt>
-          <dd>{{ stats.history }}<span>部</span></dd>
+          <dt>Lịch sử xem</dt>
+          <dd>{{ stats.history }}<span>phim</span></dd>
         </div>
       </dl>
     </header>
 
     <div class="center__body">
-      <nav class="center__nav" aria-label="个人中心">
+      <nav class="center__nav" aria-label="Trung tâm cá nhân">
         <RouterLink
             v-for="item in navs"
             :key="item.to"
@@ -53,28 +52,27 @@ import UiIcon from '@/components/ui/UiIcon.vue'
 const route = useRoute()
 
 const navs = [
-  { label: '个人资料', to: '/me', icon: 'settings' },
-  { label: '账号安全', to: '/me/security', icon: 'lock' },
-  { label: '我的收藏', to: '/me/favorites', icon: 'film' },
-  { label: '观看记录', to: '/me/history', icon: 'clock' },
+  { label: 'Hồ sơ cá nhân', to: '/me', icon: 'settings' },
+  { label: 'Bảo mật tài khoản', to: '/me/security', icon: 'lock' },
+  { label: 'Yêu thích', to: '/me/favorites', icon: 'film' },
+  { label: 'Lịch sử xem', to: '/me/history', icon: 'clock' },
 ]
 
 const stats = reactive({ favorites: 0, history: 0 })
 
 const user = computed(() => authState.user)
-const displayName = computed(() => user.value?.nickName || user.value?.userName || '未登录')
+const displayName = computed(() => user.value?.nickName || user.value?.userName || 'Chưa đăng nhập')
 const initial = computed(() => displayName.value.slice(0, 1).toUpperCase())
-const roleLabel = computed(() => (user.value?.role === 'admin' ? '管理员' : '普通会员'))
+const roleLabel = computed(() => (user.value?.role === 'admin' ? 'Quản trị viên' : 'Thành viên thường'))
 const greeting = computed(() => {
   const hour = new Date().getHours()
-  if (hour < 6) return '夜深了'
-  if (hour < 11) return '早上好'
-  if (hour < 14) return '中午好'
-  if (hour < 18) return '下午好'
-  return '晚上好'
+  if (hour < 6) return 'Đã khuya rồi'
+  if (hour < 11) return 'Chào buổi sáng'
+  if (hour < 14) return 'Chào buổi trưa'
+  if (hour < 18) return 'Chào buổi chiều'
+  return 'Chào buổi tối'
 })
 
-// 收藏与观看记录的总数用于顶部统计, 只取分页信息, 不拉取列表
 const loadStats = () => {
   ApiGet('/user/favorites', { current: 1, pageSize: 1 }).then((resp: any) => {
     if (resp?.code === 0) stats.favorites = Number(resp.data?.paging?.total ?? 0)
@@ -86,7 +84,6 @@ const loadStats = () => {
 
 onMounted(() => {
   loadStats()
-  // 用接口返回的最新资料校正本地缓存的登录信息, 昵称等改动切换页面后仍然生效
   ApiGet('/user/info').then((resp: any) => {
     if (resp?.code === 0 && resp.data) setUser(resp.data)
   }).catch(() => undefined)
@@ -100,7 +97,6 @@ watch(() => route.path, loadStats)
   padding-top: 1.25rem;
 }
 
-/* 身份卡 */
 .center__head {
   display: flex;
   flex-wrap: wrap;
@@ -198,7 +194,6 @@ watch(() => route.path, loadStats)
   color: var(--fg-subtle);
 }
 
-/* 左侧导航 + 右侧内容 */
 .center__body {
   display: grid;
   grid-template-columns: 208px minmax(0, 1fr);
@@ -272,7 +267,6 @@ watch(() => route.path, loadStats)
   }
 }
 
-/* 窄屏上四项平铺会溢出, 改为两列网格一次显示完整 */
 @media (max-width: 560px) {
   .center__nav {
     display: grid;

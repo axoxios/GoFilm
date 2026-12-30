@@ -1,29 +1,19 @@
-// 巨量官方解析入口；后台未配置播放器地址时使用，备用入口只替换播放器域名，不修改片源地址。
 export const JULIANG_PLAYER_ORIGINS = [
   'https://jimaoys99.com',
   'https://jimaoys97.com',
   'https://jimaoys95.com',
 ] as const
 
-// 自定义播放器地址中的片源占位符
 export const PLAYER_URL_PLACEHOLDER = '{url}'
 
 const parseQuery = (source: string) => new URLSearchParams({ url: source, autoplay: '1' }).toString()
 
-/*
-  按站点配置生成 iframe 播放页地址:
-  1. 配置含 {url} 占位时按模板替换;
-  2. 只填域名时按 <域名>/parse?url=... 拼装;
-  3. 未配置时使用内置的巨量解析入口。
-*/
 export function buildPlayerUrl(source: string, playFrom: string, playerUrl = '', entry = 0): string {
   let parsed: URL
   try { parsed = new URL(source) } catch { return '' }
   if (!['https:', 'http:'].includes(parsed.protocol)) return ''
-  // jlplayer 是完整播放页，不能再当作视频地址套一层解析。
   if (playFrom === 'jlplayer') return source
   const template = playerUrl.trim()
-  // 只接受 http(s) 地址, 后台配置异常时回退到内置入口, 避免 iframe 加载非预期协议
   if (/^https?:\/\//i.test(template)) {
     if (template.includes(PLAYER_URL_PLACEHOLDER)) {
       return template.split(PLAYER_URL_PLACEHOLDER).join(encodeURIComponent(source))
@@ -39,29 +29,25 @@ export function juliangPlayerUrl(source: string, playFrom: string, entry = 0): s
   return buildPlayerUrl(source, playFrom, '', entry)
 }
 
-// 仅处理巨量的完整分享页，普通 m3u8 解析和其他站点保持原有流程。
 export function isJuliangShare(source: string, playFrom: string): boolean {
   if (playFrom !== 'jlplayer') return false
   try {
     const page = new URL(source)
     return /^https:\/\/jimaoys\d+\.com$/.test(page.origin) && !page.username && !page.password
-        && /^\/s\/[a-f0-9]{32}\/?$/.test(page.pathname)
+      && /^\/s\/[a-f0-9]{32}\/?$/.test(page.pathname)
   } catch {
     return false
   }
 }
 
-// 弹幕匹配和封面简介需要当前集的季、集等信息。仅保留当前集，播放器就无其他集可切换或连播。
-// 保留 shareKey，避免播放器再次匹配整部剧；sources 中的所有线路原样保留。
 export function withoutEpisodeNavigation(json: string, source: string): string {
   const boot = JSON.parse(json)
   if (!boot?.shareKey || boot.shareKey !== new URL(source).pathname.split('/')[2]
-      || !Array.isArray(boot.navigation) || !Array.isArray(boot.sources) || !boot.sources.length) {
-    throw new Error('播放器配置与当前剧集不匹配')
+    || !Array.isArray(boot.navigation) || !Array.isArray(boot.sources) || !boot.sources.length) {
+    throw new Error('Cấu hình trình phát không khớp với tập phim hiện tại')
   }
   const current = boot.unit && boot.navigation.find((item: { unitId?: string } | null) => item?.unitId === boot.unit)
   boot.navigation = current ? [current] : []
-  // ONNX Runtime 动态导入 WASM 模块时不会沿用 srcdoc 的 <base>。
   if (typeof boot.assetBase === 'string' && /^\/(?!\/)/.test(boot.assetBase)) {
     boot.assetBase = new URL(boot.assetBase, source).href
   }
@@ -72,15 +58,13 @@ const progressMessage = 'gofilm:jl-progress'
 const validSeconds = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 && value < 10_000_000
 
-// 从观看记录进入时，只有同一影片、线路和集数可以复用服务端进度。
 export function matchingProgress(history: { mid: string | number; sourceId: string; episodeIndex: number; progress: number; duration: number } | null,
-                                 mid: string, sourceId: string, episode: number) {
+  mid: string, sourceId: string, episode: number) {
   if (!history || String(history.mid) !== mid || history.sourceId !== sourceId || history.episodeIndex !== episode ||
-      !validSeconds(history.progress) || !validSeconds(history.duration)) return null
+    !validSeconds(history.progress) || !validSeconds(history.duration)) return null
   return { progress: history.progress, duration: history.duration }
 }
 
-// 每个账号保留最近 100 集。只接收当前沙箱的秒数，不允许播放器指定本站存储键。
 export function juliangProgress(source: string, userId?: number) {
   const key = 'gofilm.jl.progress.' + (userId ?? 'guest')
   const episode = new URL(source).pathname.split('/')[2]
@@ -104,11 +88,11 @@ export function juliangProgress(source: string, userId?: number) {
     pending = undefined
     try {
       localStorage.setItem(key, JSON.stringify(Object.fromEntries(Object.entries(values).slice(-100))))
-    } catch { /* 隐私模式或存储空间不足时仍可播放 */ }
+    } catch { /* Chế độ riêng tư hoặc hết dung lượng lưu trữ vẫn phát được */ }
   }
   function receive(event: MessageEvent, frame: Window | null | undefined) {
     if (!frame || event.source !== frame || event.origin !== 'null' ||
-        event.data?.type !== progressMessage || !validSeconds(event.data.seconds)) return
+      event.data?.type !== progressMessage || !validSeconds(event.data.seconds)) return
     const seconds = event.data.seconds
     pending = seconds
     if (Date.now() - lastWrite >= 2000) flush()
@@ -119,25 +103,23 @@ export function juliangProgress(source: string, userId?: number) {
 }
 
 export async function loadJuliangShare(source: string, signal: AbortSignal, seconds = 0): Promise<string> {
-  if (!isJuliangShare(source, 'jlplayer')) throw new Error('无效播放页')
+  if (!isJuliangShare(source, 'jlplayer')) throw new Error('Trang phát không hợp lệ')
   const response = await fetch(source, { signal, credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' })
-  if (!response.ok) throw new Error('播放页加载失败')
+  if (!response.ok) throw new Error('Tải trang phát thất bại')
   const doc = new DOMParser().parseFromString(await response.text(), 'text/html')
   const boot = doc.querySelector('script#share-boot[type="application/json"]')
-  if (!boot?.textContent) throw new Error('未找到播放器配置')
+  if (!boot?.textContent) throw new Error('Không tìm thấy cấu hình trình phát')
   boot.textContent = withoutEpisodeNavigation(boot.textContent, source)
-  // srcdoc 的相对路径默认指向本站，必须将脚本、样式和接口指回原播放站。
   const base = doc.createElement('base')
   base.href = source
   const { resumeKey } = JSON.parse(boot.textContent)
-  // srcdoc 为隔离源。只对当前分享站的已知接口做适配，不改变媒体、CDN 或其他站点的请求。
   const api = doc.createElement('script')
   const site = /^jimaoys(95|97|99)\.com$/.exec(new URL(source).hostname)?.[1]
   const apiBase = site ? new URL('/api/jlplayer/' + site + '/', window.location.origin).href : ''
   api.textContent = `
     (() => {
-      // 隔离页的 blob 模块 Worker 可能异步启动失败，弹幕会一直隐藏等待排版结果。
-      // 只让弹幕排版 Worker 使用插件自带的 data URL 回退，保留原排版算法和其他 Worker。
+      // Module Worker dạng blob của trang cách ly có thể khởi động bất đồng bộ thất bại, khiến danmaku luôn bị ẩn để chờ kết quả dàn trang.
+      // Chỉ cho phép Worker dàn trang danmaku dùng fallback data URL đi kèm của extension, giữ nguyên thuật toán dàn trang gốc và các Worker khác.
       const layoutWorkers = new WeakSet()
       const createURL = URL.createObjectURL
       window.Blob = new Proxy(Blob, {
@@ -181,12 +163,12 @@ export async function loadJuliangShare(source: string, signal: AbortSignal, seco
         if (action) {
           return original(apiBase + action, {
             method: init?.method, body: init?.body, signal: init?.signal, keepalive: init?.keepalive,
-            // 质量上报的 JSON Blob 会触发 Vite 拦截的跨域预检。正文保持不变，Go 校验后以 JSON 转发。
+            // JSON Blob của tính năng báo cáo chất lượng sẽ kích hoạt yêu cầu kiểm tra trước (CORS preflight) bị Vite chặn lại. Giữ nguyên nội dung (body), sau khi Go xác thực sẽ chuyển tiếp dưới dạng JSON.
             headers: action === 'windows' ? { 'Content-Type': 'text/plain;charset=UTF-8' } : undefined,
             credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error'
           })
         }
-        // 弹幕接口允许跨域简单请求，正文仍是原始 JSON。
+        // API danmaku cho phép các yêu cầu đơn giản xuyên nguồn (CORS simple request), nội dung (body) vẫn là JSON gốc.
         if (input === '/danmaku/api/v2/match' && init?.method === 'POST' && typeof init.body === 'string') {
           const headers = new Headers(init.headers)
           if (headers.get('content-type') === 'application/json') {
@@ -207,7 +189,6 @@ export async function loadJuliangShare(source: string, signal: AbortSignal, seco
     })()
   `
   doc.head.prepend(api)
-  // 仅还原 Artplayer 的当前集时间。第三方设置和 sessionStorage 仍局限于沙箱。
   const resumeId = typeof resumeKey === 'string' ? resumeKey : ''
   const storage = doc.createElement('script')
   storage.textContent = `
@@ -244,8 +225,6 @@ export async function loadJuliangShare(source: string, signal: AbortSignal, seco
     }
   `
   if (seconds >= 5 && resumeId) {
-    // 分享页的封面会遮挡 Artplayer 计时关闭的续播层。复用原生跳转事件和时间换算，
-    // 将提示留在封面上方，直到用户选择跳转、关闭或自行开始播放。
     const style = doc.createElement('style')
     style.textContent = `
       .art-auto-playback { display: none !important }
@@ -269,7 +248,7 @@ export async function loadJuliangShare(source: string, signal: AbortSignal, seco
         action.onclick = () => { jump.click(); bar.remove() }
         const close = document.createElement('button')
         close.textContent = '×'
-        close.setAttribute('aria-label', '关闭续播提示')
+        close.setAttribute('aria-label', 'Đóng gợi ý xem tiếp')
         close.onclick = () => bar.remove()
         bar.append(last.textContent, action, close)
         document.body.append(bar)

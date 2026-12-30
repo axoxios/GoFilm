@@ -1,40 +1,36 @@
 <template>
   <div class="home">
     <HeroBanner v-if="data.banners.length" :banners="data.banners"/>
-    <!-- 没有海报时为固定顶栏让出位置 -->
     <div v-else class="home__spacer"/>
 
-    <section v-if="!data.loaded" class="shell home__loading" aria-busy="true" aria-label="正在加载影片">
+    <section v-if="!data.loaded" class="shell home__loading" aria-busy="true" aria-label="Đang tải phim">
       <span class="home__loading-title"/>
       <div class="home__skeletons"><div v-for="i in 6" :key="i" class="home__skeleton"/></div>
     </section>
     <section v-else-if="data.error" class="shell section">
-      <EmptyState :text="data.error"><button class="btn btn-primary" type="button" @click="loadIndex">重新加载</button></EmptyState>
+      <EmptyState :text="data.error"><button class="btn btn-primary" type="button" @click="loadIndex">Tải lại</button></EmptyState>
     </section>
     <template v-else>
       <div class="shell home__notice">
         <Marquee :text="noticeText"/>
       </div>
 
-      <!-- 正在热播 -->
       <section class="shell section home__first-section">
-        <SectionHeader title="正在热播" eyebrow="Trending" to="/rank"/>
+        <SectionHeader title="Đang thịnh hành" eyebrow="Thịnh hành" to="/rank"/>
         <PosterRail v-if="data.trending.length" :list="data.trending"/>
-        <EmptyState v-else text="暂无热播影片, 请先在管理后台完成采集"/>
+        <EmptyState v-else text="Chưa có phim đang thịnh hành"/>
       </section>
 
-      <!-- 最新上架 -->
       <section class="shell section">
-        <SectionHeader title="最新上架" eyebrow="New Arrivals" to="/vod/type/1"/>
+        <SectionHeader title="Mới lên sóng" eyebrow="Mới nhất" to="/vod/type/1"/>
         <PosterRail v-if="data.newArrivals.length" :list="data.newArrivals"/>
-        <EmptyState v-else text="暂无最新上架影片"/>
+        <EmptyState v-else text="Chưa có phim mới lên sóng"/>
       </section>
 
-      <!-- 热度排行 -->
       <section class="shell section">
-        <SectionHeader title="热度排行" eyebrow="Charts">
+        <SectionHeader title="Xếp hạng độ phổ biến" eyebrow="Bảng xếp hạng">
           <template #chips>
-            <div class="segmented" role="group" aria-label="榜单时间范围">
+            <div class="segmented" role="group" aria-label="Khoảng thời gian bảng xếp hạng">
               <button
                   v-for="p in periods"
                   :key="p.value"
@@ -56,12 +52,11 @@
               :hits="hitsOf(i)"
           />
         </div>
-        <EmptyState v-else text="暂无榜单数据"/>
+        <EmptyState v-else text="Chưa có dữ liệu bảng xếp hạng"/>
       </section>
 
-      <!-- 专题合集 -->
       <section class="shell section" v-if="data.topics.length">
-        <SectionHeader title="专题合集" eyebrow="Collections" to="/topic"/>
+        <SectionHeader title="Chủ đề" eyebrow="Chủ đề" to="/topic"/>
         <div class="bento" :class="{ 'bento--featured': data.topics.length >= 4 }">
           <RouterLink
               v-for="t in data.topics.slice(0, 4)"
@@ -77,7 +72,6 @@
         </div>
       </section>
 
-      <!-- 按一级分类的影片栏 -->
       <section v-for="block in data.content" :key="block.nav.id" class="shell section">
         <SectionHeader
             v-if="block.nav.show"
@@ -96,7 +90,7 @@
           </template>
         </SectionHeader>
         <PosterRail v-if="block.movies && block.movies.length" :list="block.movies"/>
-        <EmptyState v-else text="该分类暂无影片"/>
+        <EmptyState v-else text="Danh mục này chưa có phim"/>
       </section>
     </template>
   </div>
@@ -114,16 +108,16 @@ import RankCard from '@/components/media/RankCard.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 
 const categoryLabels: Record<string, string> = {
-  电影: 'Movies',
-  电影片: 'Movies',
-  电视剧: 'TV Series',
-  连续剧: 'TV Series',
-  剧集: 'TV Series',
-  综艺: 'Variety',
-  综艺片: 'Variety',
+  电影: 'Phim lẻ',
+  电影片: 'Phim lẻ',
+  电视剧: 'Phim bộ',
+  连续剧: 'Phim bộ',
+  剧集: 'Phim bộ',
+  综艺: 'Chương trình truyền hình',
+  综艺片: 'Chương trình truyền hình',
   动漫: 'Anime',
   动漫片: 'Anime',
-  短剧: 'Short Drama'
+  短剧: 'Phim ngắn'
 }
 
 const data = reactive({
@@ -139,13 +133,13 @@ const data = reactive({
 })
 
 const periods = [
-  { label: '本周', value: 'week' },
-  { label: '本月', value: 'month' }
+  { label: 'Tuần này', value: 'week' },
+  { label: 'Tháng này', value: 'month' }
 ]
 
 const site = reactive({ notice: '' })
 const noticeText = computed(() => {
-  return site.notice.trim() || '如遇卡顿请尝试刷新 · 本站资源均收集于互联网，仅供学习交流'
+  return site.notice.trim() || 'Nếu bị giật, hãy thử tải lại trang · Tài nguyên trên trang được tổng hợp từ Internet, chỉ phục vụ học tập và trao đổi'
 })
 
 const hitsOf = (i: number) => Number(data.rank[i]?.hits ?? 0)
@@ -168,20 +162,19 @@ const loadIndex = async () => {
   data.error = ''
   try {
     const resp: any = await ApiGet('/index')
-    if (resp?.code !== 0) throw new Error('首页数据加载失败')
+    if (resp?.code !== 0) throw new Error('Tải dữ liệu trang chủ thất bại')
     const d = resp.data || {}
     data.banners = d.banners || []
     data.content = d.content || []
     data.trending = d.trending || []
     data.newArrivals = d.newArrivals || []
     data.topics = d.topics || []
-    // 周榜与热播共用同一批影片，按字符串 ID 匹配，兼容旧首页缓存。
     const rank = d.rank || []
     const weekly = rank.map((row: any) => data.trending.find(m => m.id === row.mid))
     if (weekly.every(Boolean)) data.rank = weekly
     else loadRank()
   } catch {
-    data.error = '暂时无法加载影片，请稍后重试'
+    data.error = 'Tạm thời không thể tải phim, vui lòng thử lại sau'
   } finally {
     data.loaded = true
   }
@@ -205,14 +198,12 @@ onMounted(() => {
   .home__skeleton:nth-child(n+4) { display: none; }
 }
 
-/* 榜单 */
 .rank-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: clamp(16px, 3vw, 40px);
 }
 
-/* 专题合集 */
 .bento {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));

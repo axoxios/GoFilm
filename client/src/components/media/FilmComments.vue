@@ -1,20 +1,20 @@
 <template>
   <section class="comments">
-    <div class="comments__head"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12 7.8L3 21l1.7-5a8.5 8.5 0 1 1 15.3-4.5Z M8 9h8M8 13h5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><h2 class="display-md">评论</h2><span class="comments__count">{{ paging.total }}</span></div>
+    <div class="comments__head"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12 7.8L3 21l1.7-5a8.5 8.5 0 1 1 15.3-4.5Z M8 9h8M8 13h5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><h2 class="display-md">Bình luận</h2><span class="comments__count">{{ paging.total }}</span></div>
     <form v-if="loggedIn" class="comments__form" @submit.prevent="publish">
-      <textarea v-model.trim="content" maxlength="500" rows="3" placeholder="聊聊这一集…（最多 500 字）"/>
-      <div class="comments__form-foot"><span>{{ content.length }}/500</span><button class="btn btn-primary" type="submit" :disabled="posting || !content">{{ posting ? '发布中…' : '发布评论' }}</button></div>
+      <textarea v-model.trim="content" maxlength="500" rows="3" placeholder="Chia sẻ cảm nhận về tập này… (tối đa 500 ký tự)"/>
+      <div class="comments__form-foot"><span>{{ content.length }}/500</span><button class="btn btn-primary" type="submit" :disabled="posting || !content">{{ posting ? 'Đang đăng…' : 'Đăng bình luận' }}</button></div>
     </form>
-    <div v-else class="comments__login">登录后参与讨论 <RouterLink class="btn btn-primary btn-sm" :to="{ path: '/login', query: { redirect: route.fullPath } }">去登录</RouterLink></div>
-    <div v-if="loading" class="comments__state">正在加载评论…</div>
-    <div v-else-if="failed" class="comments__state">评论加载失败<button class="text-button" type="button" @click="load(1)">重试</button></div>
+    <div v-else class="comments__login">Đăng nhập để tham gia thảo luận <RouterLink class="btn btn-primary btn-sm" :to="{ path: '/login', query: { redirect: route.fullPath } }">Đăng nhập ngay</RouterLink></div>
+    <div v-if="loading" class="comments__state">Đang tải bình luận…</div>
+    <div v-else-if="failed" class="comments__state">Tải bình luận thất bại<button class="text-button" type="button" @click="load(1)">Thử lại</button></div>
     <div v-else-if="comments.length" class="comments__list">
       <article v-for="item in comments" :key="item.id" class="comments__item">
-        <div class="comments__avatar">{{ (item.nickName || '影').slice(0, 1) }}</div>
-        <div class="comments__body"><div class="comments__meta"><b>{{ item.nickName || '用户' }}</b><time>{{ mediaDate(item.createdAt) }}</time><button v-if="String(item.userId) === String(authState.user?.id)" class="text-button comments__delete" type="button" @click="remove(item)">删除</button></div><p>{{ item.content }}</p></div>
+        <div class="comments__avatar">{{ (item.nickName || 'P').slice(0, 1) }}</div>
+        <div class="comments__body"><div class="comments__meta"><b>{{ item.nickName || 'Người dùng' }}</b><time>{{ mediaDate(item.createdAt) }}</time><button v-if="String(item.userId) === String(authState.user?.id)" class="text-button comments__delete" type="button" @click="remove(item)">Xoá</button></div><p>{{ item.content }}</p></div>
       </article>
     </div>
-    <div v-else class="comments__state">还没有评论，来发表第一条吧。</div>
+    <div v-else class="comments__state">Chưa có bình luận nào, hãy là người đầu tiên bình luận.</div>
     <Pagination v-if="paging.pageCount > 1" :current="paging.current" :page-count="paging.pageCount" @change="load"/>
   </section>
 </template>
@@ -44,13 +44,13 @@ const load = async (page = paging.value.current) => {
 const publish = async () => {
   if (!loggedIn.value || posting.value || !content.value.trim()) return
   posting.value = true
-  try { await mediaApi.comment(props.mid, props.episode, content.value); content.value = ''; toast.success('评论已发布'); await load(1) }
+  try { await mediaApi.comment(props.mid, props.episode, content.value); content.value = ''; toast.success('Đã đăng bình luận'); await load(1) }
   catch { /* API layer reports failure */ }
   finally { posting.value = false }
 }
 const remove = async (item: CommentEntry) => {
-  if (!await confirm({ title: '删除评论', message: '确定删除这条评论吗？', danger: true })) return
-  try { await mediaApi.deleteComment(item.id); toast.success('评论已删除'); await load(comments.value.length === 1 && paging.value.current > 1 ? paging.value.current - 1 : paging.value.current) }
+  if (!await confirm({ title: 'Xoá bình luận', message: 'Bạn có chắc muốn xoá bình luận này không?', danger: true })) return
+  try { await mediaApi.deleteComment(item.id); toast.success('Đã xoá bình luận'); await load(comments.value.length === 1 && paging.value.current > 1 ? paging.value.current - 1 : paging.value.current) }
   catch { /* API layer reports failure */ }
 }
 watch(() => [props.mid, props.episode], () => { content.value = ''; comments.value = []; paging.value.current = 1; void load(1) })

@@ -1,18 +1,18 @@
 <template>
   <div class="topic-detail">
     <div class="shell topic-detail__inner">
-      <RouterLink class="topic-detail__back" to="/topic">← 返回专题列表</RouterLink>
+      <RouterLink class="topic-detail__back" to="/topic">← Quay lại danh sách chủ đề</RouterLink>
 
       <header class="topic-detail__head">
-        <span class="eyebrow">Collection</span>
-        <h1 class="display-md">{{ topic.name || '专题' }}</h1>
+        <span class="eyebrow">Chủ đề</span>
+        <h1 class="display-md">{{ topic.name || 'Chủ đề' }}</h1>
         <p v-if="topic.remark" class="topic-detail__remark">{{ topic.remark }}</p>
       </header>
 
       <div v-if="topic.list && topic.list.length" class="topic-detail__grid">
         <PosterCard v-for="m in topic.list" :key="m.id" :item="m"/>
       </div>
-      <EmptyState v-else text="该专题暂无影片"/>
+      <EmptyState v-else text="Chủ đề này chưa có phim"/>
     </div>
   </div>
 </template>

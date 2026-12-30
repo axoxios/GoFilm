@@ -12,7 +12,7 @@
 
 <script setup lang="ts">
 withDefaults(defineProps<{ text?: string }>(), {
-  text: '暂无相关数据'
+  text: 'Chưa có dữ liệu liên quan'
 })
 </script>
 

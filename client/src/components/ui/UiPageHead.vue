@@ -12,7 +12,6 @@
 </template>
 
 <script setup lang="ts">
-// 后台页面标题区: 英文 eyebrow + 衬线标题 + 说明, 右侧放操作按钮
 defineProps<{ title: string, eyebrow?: string, desc?: string }>()
 </script>
 

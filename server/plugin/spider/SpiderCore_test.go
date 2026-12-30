@@ -126,7 +126,6 @@ func TestCollectIDsBatchesAndSavesEveryFilm(t *testing.T) {
 	if collected.SourceID != "master" || collected.Revision != 1 {
 		t.Fatalf("missing collector provenance: %+v", collected)
 	}
-	// The ordinary page path assigns provenance too, preserving prior XML behavior.
 	if err := collectFilmRefine(&system.FilmSource{Id: "master", Uri: server.URL, Grade: system.MasterCollect}, util.RequestInfo{Uri: server.URL, Params: url.Values{"ids": {"102"}, "pg": {"1"}}}); err != nil {
 		t.Fatal(err)
 	}

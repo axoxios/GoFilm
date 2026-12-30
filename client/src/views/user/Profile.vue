@@ -2,34 +2,34 @@
   <div class="pane">
     <section class="card">
       <header class="card__head">
-        <h2 class="card__title">个人资料</h2>
-        <p class="card__desc">昵称会显示在顶栏头像、评论与观看记录中。</p>
+        <h2 class="card__title">Hồ sơ cá nhân</h2>
+        <p class="card__desc">Biệt danh sẽ hiển thị ở ảnh đại diện trên thanh trên cùng, bình luận và lịch sử xem.</p>
       </header>
 
       <div class="card__body">
         <div class="avatar">
           <span class="avatar__tile" aria-hidden="true">{{ initial }}</span>
           <div class="avatar__text">
-            <b>头像</b>
-            <p>暂未开放上传，当前显示昵称首字。</p>
+            <b>Ảnh đại diện</b>
+            <p>Chưa mở tính năng tải lên, hiện hiển thị chữ cái đầu của biệt danh.</p>
           </div>
         </div>
 
         <form class="form" @submit.prevent="save">
           <label class="field">
-            <span class="field__label">昵称</span>
+            <span class="field__label">Biệt danh</span>
             <input v-model.trim="form.nickName" class="field__input" type="text" maxlength="20"
-                   placeholder="设置你的昵称"/>
-            <span class="field__hint">最多 20 个字符，留空时使用用户名</span>
+                   placeholder="Đặt biệt danh của bạn"/>
+            <span class="field__hint">Tối đa 20 ký tự, để trống sẽ dùng tên người dùng</span>
           </label>
           <label class="field">
-            <span class="field__label">邮箱</span>
+            <span class="field__label">Email</span>
             <input v-model.trim="form.email" class="field__input" type="email" autocomplete="email"
-                   placeholder="用于登录，可留空"/>
-            <span class="field__hint">邮箱也可以用于登录，需要与其它账号不重复</span>
+                   placeholder="Dùng để đăng nhập, có thể để trống"/>
+            <span class="field__hint">Email cũng có thể dùng để đăng nhập, cần không trùng với tài khoản khác</span>
           </label>
           <button class="btn btn-primary btn-sm field__submit" type="submit" :disabled="saving">
-            {{ saving ? '保存中…' : '保存资料' }}
+            {{ saving ? 'Đang lưu…' : 'Lưu hồ sơ' }}
           </button>
         </form>
       </div>
@@ -37,24 +37,24 @@
 
     <section class="card">
       <header class="card__head">
-        <h2 class="card__title">账号信息</h2>
-        <p class="card__desc">用户名、编号与注册时间不可修改。</p>
+        <h2 class="card__title">Thông tin tài khoản</h2>
+        <p class="card__desc">Tên người dùng, mã số và thời gian đăng ký không thể sửa.</p>
       </header>
       <dl class="facts">
         <div>
-          <dt>用户名</dt>
+          <dt>Tên người dùng</dt>
           <dd>{{ info.userName || '—' }}</dd>
         </div>
         <div>
-          <dt>用户编号</dt>
+          <dt>Mã người dùng</dt>
           <dd>UID {{ info.id || '—' }}</dd>
         </div>
         <div>
-          <dt>账号类型</dt>
-          <dd>{{ info.role === 'admin' ? '管理员' : '普通会员' }}</dd>
+          <dt>Loại tài khoản</dt>
+          <dd>{{ info.role === 'admin' ? 'Quản trị viên' : 'Thành viên thường' }}</dd>
         </div>
         <div>
-          <dt>注册时间</dt>
+          <dt>Thời gian đăng ký</dt>
           <dd>{{ joined }}</dd>
         </div>
       </dl>
@@ -78,7 +78,7 @@ const joined = computed(() => {
   const raw = info.createdAt
   if (!raw) return '—'
   const date = new Date(raw)
-  return Number.isNaN(date.getTime()) ? String(raw) : date.toLocaleDateString('zh-CN')
+  return Number.isNaN(date.getTime()) ? String(raw) : date.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
 })
 
 const apply = (data: any) => {
@@ -91,23 +91,22 @@ const apply = (data: any) => {
 const save = () => {
   if (saving.value) return
   if ([...form.nickName].length > 20) {
-    toast.error('昵称不能超过 20 个字符')
+    toast.error('Biệt danh không được vượt quá 20 ký tự')
     return
   }
   saving.value = true
   ApiPost('/user/profile', { nickName: form.nickName, email: form.email }).then((resp: any) => {
     if (resp?.code !== 0) {
-      toast.error(resp?.msg || '保存失败，请重试')
+      toast.error(resp?.msg || 'Lưu thất bại, vui lòng thử lại')
       return
     }
     apply(resp.data)
     setUser(resp.data)
-    toast.success('资料已保存')
+    toast.success('Đã lưu hồ sơ')
   }).catch(() => undefined).finally(() => (saving.value = false))
 }
 
 onMounted(() => {
-  // 先用本地缓存的登录信息填充, 再用接口返回的最新资料校正
   apply(authState.user)
   ApiGet('/user/info').then((resp: any) => {
     if (resp?.code !== 0) return

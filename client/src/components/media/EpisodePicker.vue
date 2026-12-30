@@ -1,6 +1,6 @@
 <template>
   <div class="episode-picker" :class="{ 'episode-picker--compact': compact }">
-    <div class="episode-picker__tabs" role="tablist" aria-label="播放线路">
+    <div class="episode-picker__tabs" role="tablist" aria-label="Luồng phát">
       <button v-for="source in sources" :key="source.id" :id="`${pickerId}-source-${source.id}`" class="chip" role="tab" type="button"
               :aria-selected="String(source.id) === String(activeSource)" :aria-controls="`${pickerId}-episodes`"
               :class="{ 'is-active': String(source.id) === String(activeSource) }" @click="$emit('source', source.id)">
@@ -8,8 +8,8 @@
       </button>
     </div>
     <div class="episode-picker__tools">
-      <input v-model="query" type="search" placeholder="集数" aria-label="搜索集数"/>
-      <button class="icon-btn" type="button" :aria-label="descending ? '切换为正序' : '切换为倒序'" :aria-pressed="descending" @click="descending = !descending">⇅</button>
+      <input v-model="query" type="search" placeholder="Số tập" aria-label="Tìm tập phim"/>
+      <button class="icon-btn" type="button" :aria-label="descending ? 'Chuyển sang thứ tự tăng dần' : 'Chuyển sang thứ tự giảm dần'" :aria-pressed="descending" @click="descending = !descending">⇅</button>
     </div>
     <div :id="`${pickerId}-episodes`" class="episode-picker__grid" role="tabpanel" :aria-labelledby="`${pickerId}-source-${activeSource}`">
       <component :is="mid ? RouterLink : 'button'" v-for="item in visible" :key="item.index"
@@ -18,7 +18,7 @@
                  :class="{ 'is-active': currentIndex === item.index }" :aria-current="currentIndex === item.index ? 'true' : undefined"
                  @click="!mid && $emit('episode', item.index)">{{ item.episode }}</component>
     </div>
-    <p v-if="!visible.length" class="episode-picker__empty">{{ query ? '未找到匹配集数' : '暂无选集信息' }}</p>
+    <p v-if="!visible.length" class="episode-picker__empty">{{ query ? 'Không tìm thấy tập phù hợp' : 'Chưa có thông tin chọn tập' }}</p>
   </div>
 </template>
 

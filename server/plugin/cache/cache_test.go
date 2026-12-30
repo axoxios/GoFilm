@@ -143,7 +143,6 @@ func TestRememberRejectsErrorOversizeAndCorruptValues(t *testing.T) {
 func TestUnavailableFallbackAndRecoveryInvalidation(t *testing.T) {
 	store, server := testStore(t)
 	_, _ = remember(store, "home", time.Minute, func() (string, error) { return "old", nil })
-	// 模拟断线退避期间发生写入；恢复后必须先清除旧世代。
 	store.failed()
 	store.Invalidate()
 	value, err := remember(store, "home", time.Minute, func() (string, error) { return "database", nil })

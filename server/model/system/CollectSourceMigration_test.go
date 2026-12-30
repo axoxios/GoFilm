@@ -56,7 +56,6 @@ func TestJuliangSourceMigrationPreservesDataAndID(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	// Compare persisted values, excluding differences from driver's time round-trip.
 	db.Mdb.First(&movie)
 	db.Mdb.First(&slave)
 	db.Mdb.First(&search)
@@ -83,7 +82,6 @@ func TestJuliangSourceMigrationPreservesDataAndID(t *testing.T) {
 	if KVGet(config.SiteConfigBasic) != "untouched" || KVGet(config.FilmCrontabKey) != "untouched tasks" {
 		t.Fatal("unrelated config changed")
 	}
-	// Later administrator edits (including deleting the entire list) must survive restart.
 	ClearAllCollectSource()
 	if err := MigrateJuliangSource(); err != nil {
 		t.Fatal(err)

@@ -1,35 +1,35 @@
 <template>
   <div class="page">
-    <UiPageHead eyebrow="Tools" title="批量热度"
-                desc="按影片名称批量调整热度, 让首页「正在热播」与热度榜显示期望的影片"/>
+    <UiPageHead eyebrow="Công cụ" title="Điều chỉnh độ phổ biến hàng loạt"
+                desc="Điều chỉnh độ phổ biến hàng loạt theo tên phim, để mục “Đang thịnh hành” ở trang chủ và bảng xếp hạng độ phổ biến hiển thị phim mong muốn"/>
 
     <form class="panel hits" @submit.prevent="run">
-      <UiField label="影片名称" hint="一行一个, 最多 200 个, 重复的会自动去掉" stack>
-        <textarea v-model="form.names" class="hits__names" rows="10" aria-label="影片名称列表"
-                  placeholder="一行填写一个影片名称, 例如:&#10;庆余年&#10;繁花&#10;狂飙"/>
+      <UiField label="Tên phim" hint="Mỗi dòng một tên, tối đa 200, tên trùng sẽ tự động bị loại bỏ" stack>
+        <textarea v-model="form.names" class="hits__names" rows="10" aria-label="Danh sách tên phim"
+                  placeholder="Mỗi dòng điền một tên phim, ví dụ:&#10;Tên phim thứ nhất&#10;Tên phim thứ hai&#10;Tên phim thứ ba"/>
       </UiField>
       <div class="hits__row">
-        <UiField label="热度数值">
+        <UiField label="Giá trị độ phổ biến">
           <UiNumber v-model="form.value" :min="0" :max="1000000000" :step="1"/>
         </UiField>
-        <UiField label="操作方式">
+        <UiField label="Cách thao tác">
           <UiRadioGroup v-model="form.mode" :options="modeOptions"/>
         </UiField>
       </div>
-      <UiField label="更新时间" hint="本周热播榜只收录 7 天内更新的影片, 勾选后这些影片会同时进入榜单">
-        <UiSwitch v-model="form.refresh" active-text="同时刷新" inactive-text="保持不变"/>
+      <UiField label="Thời gian cập nhật" hint="Bảng thịnh hành tuần này chỉ gồm phim được cập nhật trong 7 ngày, khi chọn các phim này sẽ đồng thời vào bảng xếp hạng">
+        <UiSwitch v-model="form.refresh" active-text="Đồng thời làm mới" inactive-text="Giữ nguyên"/>
       </UiField>
       <div class="hits__foot">
-        <span class="subtle">已填写 {{ nameCount }} 个影片名称</span>
+        <span class="subtle">Đã điền {{ nameCount }} tên phim</span>
         <span class="grow"/>
-        <UiButton variant="primary" native-type="submit" :loading="loading">执行</UiButton>
+        <UiButton variant="primary" native-type="submit" :loading="loading">Thực thi</UiButton>
       </div>
     </form>
 
     <section v-if="result" class="panel hits__result">
       <header class="hits__result-head">
-        <strong>处理结果</strong>
-        <span class="subtle">已更新 {{ result.updated }} · 未匹配 {{ result.missing }} · 候选冲突 {{ result.ambiguous }}</span>
+        <strong>Kết quả xử lý</strong>
+        <span class="subtle">Đã cập nhật {{ result.updated }} · Không khớp {{ result.missing }} · Xung đột ứng viên {{ result.ambiguous }}</span>
       </header>
       <ul class="hits__list">
         <li v-for="item in result.list" :key="item.name" class="hits__item">
@@ -50,11 +50,6 @@ import { confirm } from '@/utils/confirm'
 import { UiButton, UiField, UiNumber, UiPageHead, UiRadioGroup, UiSwitch, UiTag } from '@/components/ui'
 import type { UiOption } from '@/components/ui'
 
-/*
-  工具: 批量热度
-  名称按行拆分并去重, 后端先精确匹配影片名, 没有精确命中时退回模糊匹配,
-  模糊命中多个候选时不修改, 由管理员改用全名重新提交
-*/
 interface HitsResultItem {
   name: string
   status: 'updated' | 'similar' | 'ambiguous' | 'missing'
@@ -72,8 +67,8 @@ interface HitsResult {
 
 const MAX_NAMES = 200
 const modeOptions: UiOption[] = [
-  { label: '设为指定值', value: 'set' },
-  { label: '在原热度上增加', value: 'add' },
+  { label: 'Đặt thành giá trị chỉ định', value: 'set' },
+  { label: 'Tăng trên độ phổ biến gốc', value: 'add' },
 ]
 const form = reactive({ names: '', value: 1000, mode: 'add', refresh: true })
 const loading = ref(false)
@@ -93,34 +88,33 @@ const nameList = computed(() => {
 const nameCount = computed(() => nameList.value.length)
 
 const statusLabel = (status: string) => ({
-  updated: '已更新', similar: '模糊匹配', ambiguous: '多个候选', missing: '未匹配',
+  updated: 'Đã cập nhật', similar: 'Khớp gần đúng', ambiguous: 'Nhiều ứng viên', missing: 'Không khớp',
 } as Record<string, string>)[status] || status
 const statusType = (status: string) => (
   status === 'updated' ? 'success' : status === 'missing' ? 'danger' : 'warning'
 ) as 'success' | 'warning' | 'danger'
 
 const describe = (item: HitsResultItem) => {
-  if (item.status === 'updated') return `热度已更新为 ${item.hits}${item.count && item.count > 1 ? ` · 共 ${item.count} 部` : ''}`
-  if (item.status === 'similar') return `按「${(item.matches || []).join('、')}」匹配 · 热度 ${item.hits}`
-  if (item.status === 'ambiguous') return `候选: ${(item.matches || []).join('、')}`
-  return '片库中没有找到同名影片'
+  if (item.status === 'updated') return `Độ phổ biến đã cập nhật thành ${item.hits}${item.count && item.count > 1 ? ` · Tổng ${item.count} phim` : ''}`
+  if (item.status === 'similar') return `Khớp theo “${(item.matches || []).join(', ')}” · Độ phổ biến ${item.hits}`
+  if (item.status === 'ambiguous') return `Ứng viên: ${(item.matches || []).join(', ')}`
+  return 'Không tìm thấy phim cùng tên trong thư viện'
 }
 
 const run = async () => {
   if (loading.value) return
-  if (!nameList.value.length) return toast.error('请至少填写一个影片名称')
-  if (nameList.value.length > MAX_NAMES) return toast.error(`一次最多处理 ${MAX_NAMES} 个影片名称`)
-  const action = form.mode === 'add' ? `增加 ${form.value}` : `设为 ${form.value}`
-  const message = `将 ${nameList.value.length} 个影片名称的热度${action}${form.refresh ? ', 并同时刷新更新时间' : ''}, 是否继续?`
-  if (!(await confirm({ title: '批量热度', message, confirmText: '执行' }))) return
+  if (!nameList.value.length) return toast.error('Vui lòng điền ít nhất một tên phim')
+  if (nameList.value.length > MAX_NAMES) return toast.error(`Mỗi lần xử lý tối đa ${MAX_NAMES} tên phim`)
+  const action = form.mode === 'add' ? `tăng thêm ${form.value}` : `đặt thành ${form.value}`
+  const message = `Sẽ ${action} độ phổ biến của ${nameList.value.length} tên phim${form.refresh ? ', đồng thời làm mới thời gian cập nhật' : ''}, có tiếp tục không?`
+  if (!(await confirm({ title: 'Điều chỉnh độ phổ biến hàng loạt', message, confirmText: 'Thực thi' }))) return
   loading.value = true
   try {
     const resp: any = await ApiPost('/manage/tool/hits', {
       names: nameList.value, value: form.value, mode: form.mode, refresh: form.refresh,
     })
-    if (toast.result(resp, '热度处理完成')) result.value = resp.data
+    if (toast.result(resp, 'Hoàn tất xử lý độ phổ biến')) result.value = resp.data
   } catch {
-    // 请求层已统一显示网络和鉴权错误。
   } finally {
     loading.value = false
   }

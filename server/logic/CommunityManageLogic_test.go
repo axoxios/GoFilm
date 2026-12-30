@@ -86,7 +86,6 @@ func TestManageEndpointsRequireActiveAdmin(t *testing.T) {
 	if w.Code != http.StatusUnauthorized {
 		t.Fatalf("disabled admin retained access: %d", w.Code)
 	}
-	// 已删除/不存在的用户即使留下 token 也必须失去权限。
 	missingToken := managedToken(t, 999)
 	w, _ = managedCall(t, r, http.MethodGet, "/api/user/info", missingToken, "")
 	if w.Code != http.StatusUnauthorized {
@@ -147,7 +146,6 @@ func TestManageUserDisableEnableAndProtection(t *testing.T) {
 	if w.Code != http.StatusUnauthorized {
 		t.Fatal("disabled member token still works")
 	}
-	// 即使写入了一个新 token，账户状态仍是最终权限依据。
 	blockedToken := managedToken(t, 11)
 	w, _ = managedCall(t, r, http.MethodGet, "/api/user/favorites", blockedToken, "")
 	if w.Code != http.StatusUnauthorized {
@@ -162,7 +160,6 @@ func TestManageUserDisableEnableAndProtection(t *testing.T) {
 	if system.GetUserById(21).Status != system.UserEnabled {
 		t.Fatal("last administrator was disabled")
 	}
-	// 清理测试手工植入的 token；启用不应签发或恢复任何凭证。
 	if err := system.ClearUserToken(11); err != nil {
 		t.Fatal(err)
 	}
@@ -214,7 +211,6 @@ func TestManageConcurrentAdminDisableKeepsAnActiveAdmin(t *testing.T) {
 		go func(actor, target uint) {
 			defer wg.Done()
 			<-start
-			// 锁竞争可返回失败，但不能导致两个管理员都被禁用。
 			_ = logic.ChangeManagedUserStatus(actor, target, system.UserDisabled)
 		}(pair[0], pair[1])
 	}
@@ -322,7 +318,6 @@ func TestManageUserUpdateProfileAndRole(t *testing.T) {
 	if updated.NickName != "新昵称" || updated.Email != "new@example.invalid" || updated.Role != system.RoleMember {
 		t.Fatalf("用户资料未更新: %+v", updated)
 	}
-	// 登录同时认用户名和邮箱, 与其它账号用户名冲突的邮箱必须拒绝
 	_, response = managedCall(t, r, http.MethodPost, "/api/manage/user/update", adminToken,
 		`{"id":11,"nickName":"新昵称","email":"two","role":"member"}`)
 	if response.Code == 0 {
@@ -341,7 +336,6 @@ func TestManageUserUpdateProfileAndRole(t *testing.T) {
 			t.Errorf("非法资料更新被接受: %s", body)
 		}
 	}
-	// 昵称留空时回落到用户名, 角色可以提升为管理员
 	_, response = managedCall(t, r, http.MethodPost, "/api/manage/user/update", adminToken,
 		`{"id":11,"nickName":"   ","email":"","role":"admin"}`)
 	if response.Code != 0 {
@@ -351,7 +345,6 @@ func TestManageUserUpdateProfileAndRole(t *testing.T) {
 	if updated.NickName != "one" || updated.Email != "" || updated.Role != system.RoleAdmin {
 		t.Fatalf("昵称回落或角色变更失败: %+v", updated)
 	}
-	// 普通用户不能调用管理接口
 	memberToken := managedToken(t, 12)
 	_, response = managedCall(t, r, http.MethodPost, "/api/manage/user/update", memberToken,
 		`{"id":12,"nickName":"自己","role":"admin"}`)

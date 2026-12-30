@@ -188,7 +188,6 @@ func TestActivityFindHistoryMissingDoesNotLogError(t *testing.T) {
 		t.Fatalf("history isolation: found=%+v err=%v", other, err)
 	}
 
-	// 仅正常空结果不报错，真实数据库故障仍必须向调用方返回。
 	if err := db.Mdb.Migrator().DropTable(&system.WatchHistory{}); err != nil {
 		t.Fatal(err)
 	}
@@ -216,7 +215,6 @@ func TestActivityCanRemoveRecordsForUnavailableMovie(t *testing.T) {
 	}
 }
 
-// 使用真实 JWT 中间件验证接口归属，而不是只在业务函数中传用户 ID。
 func TestActivityAuthenticatedAPIIsolation(t *testing.T) {
 	setupActivityTestDB(t)
 	r := router.SetupRouter()

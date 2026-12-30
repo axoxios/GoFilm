@@ -2,7 +2,7 @@
   <header class="topbar" :class="{ 'is-floating': floating }" :data-mode="navbarMode">
     <div class="shell topbar__shell">
       <div class="topbar__inner">
-        <button class="icon-btn burger" type="button" aria-label="打开菜单" @click="drawer = true">
+        <button class="icon-btn burger" type="button" aria-label="Mở menu" @click="drawer = true">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/>
           </svg>
@@ -18,8 +18,8 @@
           <span class="brand__name line-1">{{ site.siteName || 'GoFilm' }}</span>
         </RouterLink>
 
-        <nav class="nav" aria-label="主导航">
-          <RouterLink class="nav__link" :class="{ 'is-active': isHome }" to="/">首页</RouterLink>
+        <nav class="nav" aria-label="Điều hướng chính">
+          <RouterLink class="nav__link" :class="{ 'is-active': isHome }" to="/">Trang chủ</RouterLink>
           <div
               v-for="n in navs"
               :key="n.id"
@@ -51,21 +51,21 @@
               </div>
             </Transition>
           </div>
-          <RouterLink class="nav__link" active-class="is-active" to="/rank">排行</RouterLink>
-          <RouterLink class="nav__link" active-class="is-active" to="/topic">专题</RouterLink>
+          <RouterLink class="nav__link" active-class="is-active" to="/rank">Xếp hạng</RouterLink>
+          <RouterLink class="nav__link" active-class="is-active" to="/topic">Chủ đề</RouterLink>
         </nav>
 
         <div class="topbar__right">
-          <button class="search" type="button" aria-label="搜索影片" @click="searchOpen = true">
+          <button class="search" type="button" aria-label="Tìm kiếm phim" @click="searchOpen = true">
             <svg class="search__icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
                     d="M11 4a7 7 0 100 14 7 7 0 000-14zM17 17l3.5 3.5"/>
             </svg>
-            <span class="search__placeholder">搜索影片、演员</span>
+            <span class="search__placeholder">Tìm phim, diễn viên</span>
             <kbd class="search__kbd">⌘K</kbd>
           </button>
 
-          <button class="icon-btn" type="button" :aria-label="isDark ? '切换到浅色' : '切换到深色'"
+          <button class="icon-btn" type="button" :aria-label="isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'"
                   @click="toggleTheme">
             <svg v-if="isDark" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
@@ -78,7 +78,6 @@
             </svg>
           </button>
 
-          <!-- 已登录: 用户菜单 -->
           <div v-if="user" class="user" @mouseenter="userMenu = true" @mouseleave="userMenu = false">
             <button class="user__btn" type="button" :aria-expanded="userMenu" @click="userMenu = !userMenu">
               <span class="user__avatar">{{ initial }}</span>
@@ -88,26 +87,25 @@
               <div v-if="userMenu" class="dropdown dropdown--right user__menu">
                 <p class="user__head">
                   <b class="line-1">{{ user.nickName || user.userName }}</b>
-                  <span>{{ user.role === 'admin' ? '管理员' : '普通会员' }}</span>
+                  <span>{{ user.role === 'admin' ? 'Quản trị viên' : 'Thành viên thường' }}</span>
                 </p>
                 <RouterLink v-if="user.role === 'admin'" class="dropdown__item" to="/admin/index"
-                            @click="userMenu = false">管理后台</RouterLink>
-                <RouterLink class="dropdown__item" to="/me" @click="userMenu = false">账号设置</RouterLink>
-                <RouterLink class="dropdown__item" to="/me/history" @click="userMenu = false">观看记录</RouterLink>
-                <RouterLink class="dropdown__item" to="/me/favorites" @click="userMenu = false">我的收藏</RouterLink>
-                <button class="dropdown__item" type="button" @click="logout">退出登录</button>
+                            @click="userMenu = false">Trang quản trị</RouterLink>
+                <RouterLink class="dropdown__item" to="/me" @click="userMenu = false">Cài đặt tài khoản</RouterLink>
+                <RouterLink class="dropdown__item" to="/me/history" @click="userMenu = false">Lịch sử xem</RouterLink>
+                <RouterLink class="dropdown__item" to="/me/favorites" @click="userMenu = false">Yêu thích</RouterLink>
+                <button class="dropdown__item" type="button" @click="logout">Đăng xuất</button>
               </div>
             </Transition>
           </div>
 
-          <!-- 未登录: 前台登录 / 注册 -->
           <RouterLink v-else class="btn btn-primary btn-sm login"
                       :to="{ path: '/login', query: { redirect: route.fullPath } }">
             <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
                     stroke-linejoin="round" d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 8l-4 4 4 4M6 12h10"/>
             </svg>
-            登录
+            Đăng nhập
           </RouterLink>
         </div>
       </div>
@@ -120,9 +118,9 @@
         <nav class="drawer" @click.stop>
           <div class="drawer__head">
             <span class="brand__name">{{ site.siteName || 'GoFilm' }}</span>
-            <button class="icon-btn" type="button" aria-label="关闭菜单" @click="drawer = false">✕</button>
+            <button class="icon-btn" type="button" aria-label="Đóng menu" @click="drawer = false">✕</button>
           </div>
-          <RouterLink class="drawer__link" to="/" @click="drawer = false">首页</RouterLink>
+          <RouterLink class="drawer__link" to="/" @click="drawer = false">Trang chủ</RouterLink>
           <RouterLink
               v-for="n in navs"
               :key="n.id"
@@ -130,15 +128,15 @@
               :to="`/vod/type/${n.id}`"
               @click="drawer = false"
           >{{ n.name }}</RouterLink>
-          <RouterLink class="drawer__link" to="/rank" @click="drawer = false">排行</RouterLink>
-          <RouterLink class="drawer__link" to="/topic" @click="drawer = false">专题</RouterLink>
+          <RouterLink class="drawer__link" to="/rank" @click="drawer = false">Xếp hạng</RouterLink>
+          <RouterLink class="drawer__link" to="/topic" @click="drawer = false">Chủ đề</RouterLink>
           <RouterLink v-if="!user" class="drawer__link" :to="{ path: '/login', query: { redirect: route.fullPath } }"
-                      @click="drawer = false">登录 / 注册</RouterLink>
+                      @click="drawer = false">Đăng nhập / Đăng ký</RouterLink>
           <template v-else>
-            <RouterLink class="drawer__link" to="/me" @click="drawer = false">账号设置</RouterLink>
-            <RouterLink class="drawer__link" to="/me/history" @click="drawer = false">观看记录</RouterLink>
-            <RouterLink class="drawer__link" to="/me/favorites" @click="drawer = false">我的收藏</RouterLink>
-            <button class="drawer__link" type="button" @click="logout">退出登录</button>
+            <RouterLink class="drawer__link" to="/me" @click="drawer = false">Cài đặt tài khoản</RouterLink>
+            <RouterLink class="drawer__link" to="/me/history" @click="drawer = false">Lịch sử xem</RouterLink>
+            <RouterLink class="drawer__link" to="/me/favorites" @click="drawer = false">Yêu thích</RouterLink>
+            <button class="drawer__link" type="button" @click="logout">Đăng xuất</button>
           </template>
         </nav>
       </div>
@@ -170,9 +168,7 @@ const scrolled = ref(false)
 const isHome = computed(() => route.path === '/' || route.path === '/index')
 const activePid = computed(() => (route.path.startsWith('/vod/type/') ? String(route.params.pid ?? '') : ''))
 const isDark = computed(() => globalState?.isDark ?? false)
-// 全站页首融入背景，滚动后才显示玻璃底板。
 const floating = computed(() => scrolled.value)
-// 播放区始终为深色；日间模式的页首导航也使用浅色文字，滚动后恢复全局主题。
 const navbarMode = computed(() => route.path === '/vod/play' && !floating.value ? 'dark' : undefined)
 const user = computed(() => (getToken() ? authState.user : null))
 const initial = computed(() => (user.value?.nickName || user.value?.userName || '?').slice(0, 1).toUpperCase())
@@ -184,7 +180,6 @@ const openMenu = (id: number) => {
   if (closeTimer) clearTimeout(closeTimer)
   activeMenu.value = id
 }
-// 稍作延迟, 鼠标从按钮移到下拉面板的间隙不会关闭
 const closeMenu = () => {
   closeTimer = setTimeout(() => (activeMenu.value = null), 120)
 }
@@ -196,7 +191,7 @@ const logout = () => {
   drawer.value = false
   ApiGet('/logout').catch(() => undefined).finally(() => {
     clearAuthToken()
-    toast.success('已退出登录')
+    toast.success('Đã đăng xuất')
   })
 }
 
@@ -204,7 +199,6 @@ const onScroll = () => {
   scrolled.value = window.scrollY > 8
 }
 
-// ⌘K / Ctrl+K 打开搜索
 const onKey = (e: KeyboardEvent) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
@@ -218,8 +212,6 @@ onMounted(() => {
   window.addEventListener('keydown', onKey)
   loadSiteConfig().then(config => { site.value = config })
   loadNavCategories().then(categories => { navs.value = categories })
-  // 有 token 时刷新一次用户信息(角色可能已变更)
-  // 静默请求, token 失效时只清理本地登录态, 不弹提示也不跳转
   const token = getToken()
   if (token?.value) {
     fetch('/api/user/info', { headers: { [token.key]: token.value } })
@@ -247,7 +239,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* 页首无底板、描边和模糊，滚动后才凸显磨玻璃导航。 */
 .topbar {
   position: fixed;
   inset: 0 0 auto 0;
@@ -376,7 +367,6 @@ onBeforeUnmount(() => {
   transform: rotate(180deg);
 }
 
-/* 子分类下拉: 按钮下方的玻璃面板, 两列 */
 .dropdown {
   position: absolute;
   top: calc(100% + 10px);
@@ -398,7 +388,6 @@ onBeforeUnmount(() => {
   background: rgb(18 16 13 / .9);
 }
 
-/* 鼠标从按钮移到面板时的桥接区域 */
 .dropdown::before {
   content: "";
   position: absolute;
@@ -499,7 +488,6 @@ onBeforeUnmount(() => {
   margin-left: .25rem;
 }
 
-/* 用户菜单 */
 .user {
   position: relative;
   margin-left: .25rem;
@@ -570,7 +558,6 @@ onBeforeUnmount(() => {
   transform: translateY(-4px);
 }
 
-/* 抽屉 */
 .drawer-mask {
   position: fixed;
   inset: 0;

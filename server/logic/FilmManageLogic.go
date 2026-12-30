@@ -16,7 +16,6 @@ type FilmBatchRequest struct {
 	Action string  `json:"action"`
 }
 
-// 兼容十进制字符串与旧式 JSON 整数，全程不经过浮点转换。
 func (r *FilmBatchRequest) UnmarshalJSON(data []byte) error {
 	var raw struct {
 		Mids   []json.RawMessage `json:"mids"`
@@ -36,7 +35,7 @@ func (r *FilmBatchRequest) UnmarshalJSON(data []byte) error {
 		}
 		mid, err := strconv.ParseInt(text, 10, 64)
 		if err != nil || mid <= 0 {
-			return errors.New("影片 ID 无效")
+			return errors.New("ID phim không hợp lệ")
 		}
 		r.Mids = append(r.Mids, mid)
 	}
@@ -45,16 +44,16 @@ func (r *FilmBatchRequest) UnmarshalJSON(data []byte) error {
 
 func BatchManagedFilms(req FilmBatchRequest) error {
 	if len(req.Mids) == 0 || len(req.Mids) > FilmBatchMaxIDs {
-		return errors.New("一次请选择 1 - 500 部影片")
+		return errors.New("Vui lòng chọn từ 1 đến 500 phim mỗi lần")
 	}
 	if req.Action != "delete" && req.Action != "reset_hits" && req.Action != "add_hits" {
-		return errors.New("批量操作参数异常")
+		return errors.New("Tham số thao tác hàng loạt không hợp lệ")
 	}
 	mids := make([]int64, 0, len(req.Mids))
 	seen := make(map[int64]bool)
 	for _, mid := range req.Mids {
 		if mid <= 0 {
-			return errors.New("影片 ID 无效")
+			return errors.New("ID phim không hợp lệ")
 		}
 		if !seen[mid] {
 			seen[mid] = true
@@ -82,7 +81,6 @@ type ManagedFilmDetail struct {
 func GetManagedFilm(mid int64) (ManagedFilmDetail, error) {
 	result := ManagedFilmDetail{Sources: []FilmSourceOption{}, Categories: system.GetCategoryTree()}
 	var movie system.MovieDetail
-	// 读取数据库原值，不能替换本地海报或合并附站线路后再回写。
 	if err := db.Mdb.Where("mid = ?", mid).First(&movie).Error; err != nil {
 		return result, err
 	}

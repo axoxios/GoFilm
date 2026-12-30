@@ -1,10 +1,9 @@
 <template>
-  <!-- 第三方脚本只在独立的 opaque origin 中执行，禁止添加 allow-same-origin。 -->
   <iframe v-if="html" ref="frame" sandbox="allow-scripts" :srcdoc="html" class="share-frame"
-          title="巨量播放器" allow="autoplay *; fullscreen *; picture-in-picture *" allowfullscreen/>
+          title="Trình phát Juliang" allow="autoplay *; fullscreen *; picture-in-picture *" allowfullscreen/>
   <div v-else class="share-status" role="status">
-    <span v-if="!failed">正在加载播放器…</span>
-    <button v-else class="chip" type="button" @click="retry++">播放页加载失败，点击重试</button>
+    <span v-if="!failed">Đang tải trình phát…</span>
+    <button v-else class="chip" type="button" @click="retry++">Tải trang phát thất bại, nhấn để thử lại</button>
   </div>
 </template>
 

@@ -1,28 +1,28 @@
 <template>
   <div class="admin-login">
     <div class="admin-login__card">
-      <span class="eyebrow">Admin Console</span>
-      <h1 class="display-md admin-login__title">管理后台登录</h1>
-      <p class="admin-login__hint">仅限管理员账户。初始账号与密码均为 admin，登录后请及时修改密码。</p>
+      <span class="eyebrow">Trang quản trị</span>
+      <h1 class="display-md admin-login__title">Đăng nhập trang quản trị</h1>
+      <p class="admin-login__hint">Chỉ dành cho tài khoản quản trị viên. Tài khoản và mật khẩu ban đầu đều là admin, vui lòng đổi mật khẩu ngay sau khi đăng nhập.</p>
 
       <form class="admin-login__form" @submit.prevent="submit">
         <label class="field">
-          <span class="field__label">账号</span>
+          <span class="field__label">Tài khoản</span>
           <input v-model.trim="form.userName" class="field__input" type="text" autocomplete="username"
-                 placeholder="用户名或邮箱"/>
+                 placeholder="Tên người dùng hoặc email"/>
         </label>
         <label class="field">
-          <span class="field__label">密码</span>
+          <span class="field__label">Mật khẩu</span>
           <input v-model="form.password" class="field__input" type="password"
-                 autocomplete="current-password" placeholder="登录密码"/>
+                 autocomplete="current-password" placeholder="Mật khẩu đăng nhập"/>
         </label>
 
         <button class="btn btn-primary admin-login__submit" type="submit" :disabled="loading">
-          {{ loading ? '登录中…' : '进入后台' }}
+          {{ loading ? 'Đang đăng nhập…' : 'Vào trang quản trị' }}
         </button>
       </form>
 
-      <RouterLink class="admin-login__back" to="/">← 返回前台</RouterLink>
+      <RouterLink class="admin-login__back" to="/">← Về trang người dùng</RouterLink>
     </div>
   </div>
 </template>
@@ -45,17 +45,16 @@ const redirectTarget = () => {
 }
 
 const submit = () => {
-  if (!form.userName || !form.password) return toast.error('用户名和密码不能为空')
+  if (!form.userName || !form.password) return toast.error('Tên người dùng và mật khẩu không được để trống')
   loading.value = true
-  // /login 只接受管理员账户, 普通用户会返回「没有后台管理权限」
   ApiPost('/login', { userName: form.userName, password: form.password }).then((resp: any) => {
     if (resp?.code !== 0) {
-      toast.error(resp?.msg || '登录失败')
+      toast.error(resp?.msg || 'Đăng nhập thất bại')
       return
     }
-    if (!getToken()) return toast.error('未获取到登录凭证, 请重试')
+    if (!getToken()) return toast.error('Không nhận được thông tin xác thực đăng nhập, vui lòng thử lại')
     setUser(resp.data)
-    toast.success('登录成功')
+    toast.success('Đăng nhập thành công')
     router.replace(redirectTarget())
   }).catch(() => undefined).finally(() => (loading.value = false))
 }

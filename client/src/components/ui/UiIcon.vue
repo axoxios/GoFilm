@@ -8,10 +8,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-/*
-  线性图标, 替代 @element-plus/icons-vue
-  新增图标只需在 ICONS 中追加 path
-*/
 const ICONS: Record<string, string[]> = {
   plus: ['M12 5v14', 'M5 12h14'],
   edit: ['M4 20h4L19 9l-4-4L4 16z', 'M13.5 6.5l4 4'],

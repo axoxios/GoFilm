@@ -1,9 +1,3 @@
-/*
-  图片全屏预览, 替代 ElImageViewer
-  用法: Preview(['a.jpg', 'b.jpg'], 1)
-  支持 左右切换(按钮/方向键)、Esc 或点击遮罩关闭
-  样式见 styles/ui.css 的 .ui-viewer
-*/
 let viewer: HTMLDivElement | null = null
 let onKey: ((e: KeyboardEvent) => void) | null = null
 
@@ -28,9 +22,9 @@ const Preview = (urlList: string[], initialIndex = 0) => {
     el.innerHTML = `
       <img class="ui-viewer__img" alt="">
       <span class="ui-viewer__count"></span>
-      <button type="button" class="ui-viewer__btn ui-viewer__close" data-act="close" aria-label="关闭">✕</button>
-      <button type="button" class="ui-viewer__btn ui-viewer__prev" data-act="prev" aria-label="上一张">‹</button>
-      <button type="button" class="ui-viewer__btn ui-viewer__next" data-act="next" aria-label="下一张">›</button>`
+      <button type="button" class="ui-viewer__btn ui-viewer__close" data-act="close" aria-label="Đóng">✕</button>
+      <button type="button" class="ui-viewer__btn ui-viewer__prev" data-act="prev" aria-label="Ảnh trước">‹</button>
+      <button type="button" class="ui-viewer__btn ui-viewer__next" data-act="next" aria-label="Ảnh sau">›</button>`
     const img = el.querySelector('img') as HTMLImageElement
     const count = el.querySelector('.ui-viewer__count') as HTMLElement
     if (list.length < 2) {

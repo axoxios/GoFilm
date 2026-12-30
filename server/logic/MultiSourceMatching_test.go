@@ -7,7 +7,6 @@ import (
 	"testing"
 )
 
-// 不同资源站的影片 ID 无需一致：附站按名称或豆瓣 ID 匹配到同一部主站影片。
 func TestDifferentUpstreamIDsMergeIntoOneFilm(t *testing.T) {
 	setupActivityTestDB(t)
 	if err := system.SaveCollectSourceList([]system.FilmSource{

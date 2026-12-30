@@ -6,7 +6,7 @@
                  :aria-label="title" tabindex="-1">
           <header class="ui-dialog__head">
             <h3 class="ui-dialog__title">{{ title }}</h3>
-            <button type="button" class="ui-dialog__close" aria-label="关闭" @click="close">
+            <button type="button" class="ui-dialog__close" aria-label="Đóng" @click="close">
               <UiIcon name="close" :size="16"/>
             </button>
           </header>
@@ -26,10 +26,6 @@
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import UiIcon from './UiIcon.vue'
 
-/*
-  弹窗: v-model 控制显隐, Esc/右上角/点击遮罩关闭, 关闭时触发 close
-  多个弹窗叠加时后打开的层级更高, Esc 只关闭最上层
-*/
 const props = withDefaults(defineProps<{
   modelValue: boolean
   title?: string
@@ -45,7 +41,6 @@ const emit = defineEmits<{
 const boxRef = ref<HTMLElement>()
 const zIndex = ref(3000)
 
-// 全局弹窗栈: 记录打开顺序, 用于层级与 Esc 处理
 const stack: number[] = ((window as any).__uiDialogStack ||= [])
 const seq = ((window as any).__uiDialogSeq ||= { n: 3000 })
 const myId = ++seq.n
@@ -54,7 +49,6 @@ const close = () => {
   emit('update:modelValue', false)
 }
 
-// 只有在遮罩上按下并抬起才算点击遮罩, 避免在输入框里拖选文字到外面时误关
 let downOnMask = false
 const onMaskDown = () => (downOnMask = true)
 const onMaskUp = () => {

@@ -12,12 +12,12 @@
             </span>
             <span class="footer__name">{{ site.siteName || 'GoFilm' }}</span>
           </div>
-          <p class="footer__tagline">{{ site.describe || '影片、剧集、综艺、动漫与短剧在线观看' }}</p>
+          <p class="footer__tagline">{{ site.describe || 'Xem phim, phim bộ, chương trình truyền hình, anime và phim ngắn trực tuyến' }}</p>
         </div>
 
         <div class="footer__cols">
           <div v-if="navs.length" class="footer__col">
-            <h4 class="footer__h">片库</h4>
+            <h4 class="footer__h">Thư viện phim</h4>
             <div class="footer__links">
               <RouterLink v-for="n in navs" :key="n.id" class="footer__link"
                           :to="`/vod/type/${n.id}`">{{ n.name }}
@@ -25,11 +25,11 @@
             </div>
           </div>
           <div class="footer__col">
-            <h4 class="footer__h">发现</h4>
+            <h4 class="footer__h">Khám phá</h4>
             <div class="footer__links footer__links--single">
-              <RouterLink class="footer__link" to="/rank">排行榜</RouterLink>
-              <RouterLink class="footer__link" to="/topic">专题合集</RouterLink>
-              <RouterLink class="footer__link" to="/search">搜索影片</RouterLink>
+              <RouterLink class="footer__link" to="/rank">Bảng xếp hạng</RouterLink>
+              <RouterLink class="footer__link" to="/topic">Chủ đề</RouterLink>
+              <RouterLink class="footer__link" to="/search">Tìm kiếm phim</RouterLink>
             </div>
           </div>
         </div>
@@ -37,7 +37,7 @@
 
       <div class="footer__bottom">
         <span>© {{ year }} {{ site.siteName || 'GoFilm' }}. All rights reserved.</span>
-        <span class="footer__legal">本站所有内容均来自互联网公开引用资源，仅供学习交流</span>
+        <span class="footer__legal">Toàn bộ nội dung trên trang được tổng hợp từ các nguồn công khai trên Internet, chỉ phục vụ mục đích học tập và trao đổi</span>
       </div>
     </div>
   </footer>
@@ -119,7 +119,6 @@ onMounted(() => {
   min-width: 6rem;
 }
 
-/* 分类多时按两列排, 不再用空标题凑第二栏 */
 .footer__links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

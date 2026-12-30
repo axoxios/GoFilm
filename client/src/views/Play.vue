@@ -2,35 +2,35 @@
   <div class="play" :class="{ 'is-theater': theater }">
     <div class="play__cinema" data-mode="dark">
       <div class="shell">
-        <nav class="play__breadcrumb" aria-label="当前位置"><RouterLink to="/">首页</RouterLink><span>/</span><RouterLink :to="`/vod/type/${detail.pid || 1}`">{{ detail.cName || '片库' }}</RouterLink><span>/</span><RouterLink :to="detailLocation">{{ detail.name || '加载中' }}</RouterLink><span>/</span><span>{{ current.episode }}</span></nav>
+        <nav class="play__breadcrumb" aria-label="Vị trí hiện tại"><RouterLink to="/">Trang chủ</RouterLink><span>/</span><RouterLink :to="`/vod/type/${detail.pid || 1}`">{{ detail.cName || 'Thư viện phim' }}</RouterLink><span>/</span><RouterLink :to="detailLocation">{{ detail.name || 'Đang tải' }}</RouterLink><span>/</span><span>{{ current.episode }}</span></nav>
         <div class="play__layout">
           <div class="play__main">
             <div class="play__stage">
               <JuliangShare v-if="isJuliangShare(iframeSrc, currentPlayFrom)" :source="iframeSrc" :resume-seconds="resumeSeconds" @progress="updateProgress"/>
-              <iframe v-else-if="iframeSrc && (currentPlayFrom === 'jlplayer' || playerUrl !== undefined)" :key="iframeSrc" :src="iframeSrc" class="play__player-container" title="巨量播放器" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen/>
-              <div v-else class="play__placeholder"><p>{{ loaded && !iframeSrc ? '暂无可用播放地址' : '正在加载播放器…' }}</p></div>
+              <iframe v-else-if="iframeSrc && (currentPlayFrom === 'jlplayer' || playerUrl !== undefined)" :key="iframeSrc" :src="iframeSrc" class="play__player-container" title="Trình phát Juliang" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen/>
+              <div v-else class="play__placeholder"><p>{{ loaded && !iframeSrc ? 'Chưa có địa chỉ phát khả dụng' : 'Đang tải trình phát…' }}</p></div>
             </div>
             <div class="play__bar">
               <div class="play__info"><RouterLink class="play__title" :to="detailLocation">{{ detail.name }}<span v-if="current.episode" class="play__episode">{{ current.episode }}</span></RouterLink><div class="play__meta"><span v-if="detail.year">{{ detail.year }}</span><span v-if="detail.area">{{ detail.area }}</span><span v-if="detail.cName">{{ detail.cName }}</span><span v-if="detail.remarks">{{ detail.remarks }}</span><span v-if="sourceName">· {{ sourceName }}</span></div></div>
-              <div class="play__controls"><button class="chip play__next" type="button" :disabled="!hasNext" @click="nextEpisode">下一集 ›</button><button class="chip" type="button" :aria-pressed="favorite" @click="toggleFavorite"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" :fill="favorite ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.5"/></svg>{{ favorite ? '已收藏' : '收藏' }}</button><ShareButton v-if="detail.mid" :url="shareLink" :title="detail.name"/><button class="chip" type="button" :aria-pressed="theater" aria-label="切换影院模式" @click="theater = !theater"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 7h18v13H3zM8 2l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>{{ theater ? '退出影院' : '影院模式' }}</button><button class="chip" type="button" aria-label="播放报错" @click="reportOpen = true"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 21V3c5-4 11 5 16 0v11c-5 5-11-4-16 0" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>报错</button></div>
+              <div class="play__controls"><button class="chip play__next" type="button" :disabled="!hasNext" @click="nextEpisode">Tập tiếp theo ›</button><button class="chip" type="button" :aria-pressed="favorite" @click="toggleFavorite"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" :fill="favorite ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.5"/></svg>{{ favorite ? 'Đã yêu thích' : 'Yêu thích' }}</button><ShareButton v-if="detail.mid" :url="shareLink" :title="detail.name"/><button class="chip" type="button" :aria-pressed="theater" aria-label="Chuyển chế độ rạp chiếu" @click="theater = !theater"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 7h18v13H3zM8 2l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>{{ theater ? 'Thoát chế độ rạp chiếu' : 'Chế độ rạp chiếu' }}</button><button class="chip" type="button" aria-label="Báo lỗi phát" @click="reportOpen = true"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 21V3c5-4 11 5 16 0v11c-5 5-11-4-16 0" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Báo lỗi</button></div>
             </div>
           </div>
-          <aside class="play__sidebar" aria-label="选集播放"><div class="play__sidebar-head"><RouterLink :to="detailLocation">{{ detail.name }}</RouterLink><span>{{ detail.remarks }}</span></div><EpisodePicker compact picker-id="play" :sources="sources" :active-source="activeSource" :current-index="currentIndex" @source="changeSource" @episode="playEpisode"/></aside>
+          <aside class="play__sidebar" aria-label="Chọn tập để xem"><div class="play__sidebar-head"><RouterLink :to="detailLocation">{{ detail.name }}</RouterLink><span>{{ detail.remarks }}</span></div><EpisodePicker compact picker-id="play" :sources="sources" :active-source="activeSource" :current-index="currentIndex" @source="changeSource" @episode="playEpisode"/></aside>
         </div>
       </div>
     </div>
     <div class="shell play__below">
       <div>
-        <section v-if="description" class="play__story"><h2>剧情简介</h2><p>{{ description }}</p><RouterLink :to="detailLocation">查看完整详情 ›</RouterLink></section>
+        <section v-if="description" class="play__story"><h2>Tóm tắt nội dung</h2><p>{{ description }}</p><RouterLink :to="detailLocation">Xem chi tiết đầy đủ ›</RouterLink></section>
         <FilmComments v-if="detail.mid" :mid="detail.mid" :episode="currentIndex < 0 ? 0 : currentIndex"/>
       </div>
       <aside class="play__related">
-        <RouterLink v-if="detail.mid" class="play__card panel" :to="detailLocation"><img v-if="detail.picture" :src="detail.picture" :alt="detail.name"/><div><h3>{{ detail.name }}</h3><p>主演：{{ detail.actor || '暂无信息' }}</p><span v-if="detail.updateTime">更新于 {{ detail.updateTime }}</span></div></RouterLink>
-        <h3 v-if="relate.length" class="play__related-title">相关推荐</h3><RouterLink v-for="film in relate.slice(0, 6)" :key="film.mid" class="play__recommendation" :to="{ path: '/vod/detail', query: { id: film.mid } }"><img :src="film.picture" :alt="film.name" loading="lazy"/><div><p>{{ film.name }}</p><span>{{ film.remarks }}</span></div></RouterLink>
+        <RouterLink v-if="detail.mid" class="play__card panel" :to="detailLocation"><img v-if="detail.picture" :src="detail.picture" :alt="detail.name"/><div><h3>{{ detail.name }}</h3><p>Diễn viên chính: {{ detail.actor || 'Chưa có thông tin' }}</p><span v-if="detail.updateTime">Cập nhật lúc {{ detail.updateTime }}</span></div></RouterLink>
+        <h3 v-if="relate.length" class="play__related-title">Đề xuất liên quan</h3><RouterLink v-for="film in relate.slice(0, 6)" :key="film.mid" class="play__recommendation" :to="{ path: '/vod/detail', query: { id: film.mid } }"><img :src="film.picture" :alt="film.name" loading="lazy"/><div><p>{{ film.name }}</p><span>{{ film.remarks }}</span></div></RouterLink>
       </aside>
     </div>
-    <section v-if="relate.length" class="shell section"><SectionHeader title="猜你喜欢" :to="`/vod/type/${detail.pid || 1}`"/><PosterRail :list="relate"/></section>
-    <UiDialog v-model="reportOpen" title="播放报错" width="480px"><p>影片：{{ detail.name }} {{ current.episode }} · {{ sourceName }}</p><p class="play__report-hint">播放失败时可先尝试切换线路。问题会附带当前影片、集数和线路信息。</p><textarea v-model="reportText" class="play__report-input" maxlength="1000" placeholder="请描述遇到的问题（如无法播放、卡顿、音画不同步）" aria-label="问题描述"/><template #footer><button class="btn btn-ghost" type="button" @click="reportOpen = false">取消</button><button class="btn btn-primary" type="button" :disabled="reporting" @click="submitReport">{{ reporting ? '提交中…' : '提交反馈' }}</button></template></UiDialog>
+    <section v-if="relate.length" class="shell section"><SectionHeader title="Có thể bạn sẽ thích" :to="`/vod/type/${detail.pid || 1}`"/><PosterRail :list="relate"/></section>
+    <UiDialog v-model="reportOpen" title="Báo lỗi phát" width="480px"><p>Phim: {{ detail.name }} {{ current.episode }} · {{ sourceName }}</p><p class="play__report-hint">Khi phát thất bại, bạn có thể thử chuyển luồng phát trước. Báo cáo sẽ kèm thông tin phim, tập và luồng phát hiện tại.</p><textarea v-model="reportText" class="play__report-input" maxlength="1000" placeholder="Vui lòng mô tả sự cố gặp phải (ví dụ: không phát được, giật hình, lệch tiếng)" aria-label="Mô tả sự cố"/><template #footer><button class="btn btn-ghost" type="button" @click="reportOpen = false">Huỷ</button><button class="btn btn-primary" type="button" :disabled="reporting" @click="submitReport">{{ reporting ? 'Đang gửi…' : 'Gửi phản hồi' }}</button></template></UiDialog>
   </div>
 </template>
 <script setup lang="ts">
@@ -55,7 +55,6 @@ import { buildPlayerUrl, isJuliangShare, matchingProgress } from '@/utils/julian
 import { loadSiteConfig } from '@/utils/siteConfig'
 const route = useRoute(); const router = useRouter()
 const theater = ref(false)
-// 后台可配置的播放器地址, 为空时使用内置的巨量解析入口
 const playerUrl = ref<string>()
 const reportOpen = ref(false)
 const reportText = ref('')
@@ -64,23 +63,22 @@ const loaded = ref(false); const activeSource = ref<string | number>(''); const 
 let loadSeq = 0
 const sources = computed<any[]>(() => Array.isArray(detail.value.list) ? detail.value.list : [])
 const currentPlayFrom = computed(() => sources.value.find(s => String(s.id) === String(activeSource.value))?.playFrom || '')
-// 解析线路等后台配置就绪再加载，避免先把片源发往默认解析站。
 const iframeSrc = computed(() => buildPlayerUrl(currentUrl.value, currentPlayFrom.value, playerUrl.value))
 const currentEpisodes = computed<any[]>(() => { const s = sources.value.find((x) => String(x.id) === String(activeSource.value)) || sources.value[0]; return Array.isArray(s?.linkList) ? s.linkList : [] })
 const description = computed(() => plainText(detail.value.content))
 const detailLocation = computed(() => ({ path: '/vod/detail', query: { id: String(detail.value.mid) } }))
 const sourceName = computed(() => sources.value.find(source => String(source.id) === String(activeSource.value))?.name || '')
 const submitReport = async () => {
-  if (!isLoggedIn()) { toast.info('登录后即可提交报错'); return }
-  if (!reportText.value.trim()) { toast.info('请先填写问题描述'); return }
-  const content = `[播放报错] ${sourceName.value} ${current.value.episode || ''}：${reportText.value.trim()}`
-  if (Array.from(content.trim()).length > 1000) { toast.info('报错内容过长，请缩短描述（含线路及集数最多 1000 字）'); return }
+  if (!isLoggedIn()) { toast.info('Đăng nhập để gửi báo lỗi'); return }
+  if (!reportText.value.trim()) { toast.info('Vui lòng điền mô tả sự cố trước'); return }
+  const content = `[ERROR REPORT] ${sourceName.value} ${current.value.episode || ''}: ${reportText.value.trim()}`
+  if (Array.from(content.trim()).length > 1000) { toast.info('Nội dung báo lỗi quá dài, vui lòng rút gọn mô tả (tối đa 1000 ký tự, bao gồm luồng phát và tập)'); return }
   reporting.value = true
   try {
     await mediaApi.comment(detail.value.mid, Math.max(0, currentIndex.value), content)
-    toast.success('报错已提交至评论区，管理员可查看处理')
+    toast.success('Đã gửi báo lỗi tới khu vực bình luận, quản trị viên sẽ xem và xử lý')
     reportOpen.value = false; reportText.value = ''
-  } catch { /* 请求层提示错误 */ } finally { reporting.value = false }
+  } catch { /* Thông báo lỗi đã được xử lý ở tầng request. */ } finally { reporting.value = false }
 }
 const currentIndex = computed(() => currentEpisodes.value.findIndex((e) => e.link === currentUrl.value))
 const hasNext = computed(() => currentIndex.value >= 0 && currentIndex.value < currentEpisodes.value.length - 1)
@@ -106,16 +104,15 @@ const saveServerHistory = () => {
   if (!isLoggedIn() || !playingEntry || playingUser !== authState.user?.id) return historyWrites
   const entry = { ...playingEntry }
   const owner = playingUser
-  // 串行保存快照，防止旧集的慢请求覆盖新集记录。
   historyWrites = historyWrites.catch(() => undefined).then(async () => {
     if (!isLoggedIn() || owner !== authState.user?.id) return
-    try { await mediaApi.saveHistory(entry) } catch { /* 记录保存失败不打断播放 */ }
+    try { await mediaApi.saveHistory(entry) } catch { /* Lưu bản ghi thất bại không làm gián đoạn việc phát */ }
   })
   return historyWrites
 }
 const saveCookieHistory = () => {
   if (isLoggedIn() || !detail.value.mid) return
-  try { const raw = cookieUtil.getCookie(COOKIE_KEY_MAP.FILM_HISTORY); const history = raw ? JSON.parse(raw) : {}; history[String(detail.value.mid)] = { name: detail.value.name, picture: detail.value.picture, link: shareLink.value, episode: current.value.episode || '播放', timeStamp: Date.now() }; cookieUtil.setCookie(COOKIE_KEY_MAP.FILM_HISTORY, JSON.stringify(history)) } catch { /* malformed legacy cookie is ignored */ }
+  try { const raw = cookieUtil.getCookie(COOKIE_KEY_MAP.FILM_HISTORY); const history = raw ? JSON.parse(raw) : {}; history[String(detail.value.mid)] = { name: detail.value.name, picture: detail.value.picture, link: shareLink.value, episode: current.value.episode || 'Phát', timeStamp: Date.now() }; cookieUtil.setCookie(COOKIE_KEY_MAP.FILM_HISTORY, JSON.stringify(history)) } catch { /* malformed legacy cookie is ignored */ }
 }
 const saveHistory = () => { if (isLoggedIn()) void saveServerHistory(); else saveCookieHistory() }
 const setupPlayer = (url: string, history: HistoryEntry | null = null) => {
@@ -138,7 +135,7 @@ const applyEpisode = async (index: number, replace = true, history: HistoryEntry
 const playEpisode = (index: number) => { if (index >= 0) void applyEpisode(index) }
 const changeSource = (id: string | number) => { activeSource.value = id; void applyEpisode(0) }
 const nextEpisode = () => { if (hasNext.value) void applyEpisode(currentIndex.value + 1) }
-const toggleFavorite = async () => { if (!isLoggedIn()) { toast.info('登录后即可收藏'); return } try { const result = await mediaApi.favorite(detail.value.mid, !favorite.value); favorite.value = result.favorite; toast.success(favorite.value ? '已加入收藏' : '已取消收藏') } catch { /* API layer reports failure */ } }
+const toggleFavorite = async () => { if (!isLoggedIn()) { toast.info('Đăng nhập để thêm vào yêu thích'); return } try { const result = await mediaApi.favorite(detail.value.mid, !favorite.value); favorite.value = result.favorite; toast.success(favorite.value ? 'Đã thêm vào yêu thích' : 'Đã bỏ yêu thích') } catch { /* API layer reports failure */ } }
 const load = async () => {
   const seq = ++loadSeq
   await saveServerHistory()
@@ -152,7 +149,7 @@ const load = async () => {
     if (resp?.code !== 0) { loaded.value = true; return }
     const data = resp.data || {}; detail.value = data.detail || {}; relate.value = data.relate || []
     if (route.path === '/vod/play' && String(route.query.id ?? '') === id && detail.value.name) {
-      setPageTitle(`${detail.value.name} · 在线播放`)
+      setPageTitle(`${detail.value.name} · Phát trực tuyến`)
     }
     activeSource.value = requestedSource || data.currentPlayFrom || sources.value[0]?.id || ''; current.value = data.current || {}
     let history: HistoryEntry | null = null
@@ -184,7 +181,6 @@ onMounted(() => document.addEventListener('visibilitychange', flushHistory))
 onBeforeUnmount(() => { disposed = true; loadSeq++; saveHistory(); stopPlayer(); document.removeEventListener('visibilitychange', flushHistory) })
 </script>
 <style scoped>
-/* 播放器、标题操作栏和选集区共用深色背景，下方内容跟随全局日夜主题。 */
 .play__cinema { margin-top: -88px; padding: 104px 0 32px; background: #1e1c1a; color: var(--fg); }
 .play__breadcrumb { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; color: var(--fg-subtle); font-size: 12px; }
 .play__layout { display: grid; grid-template-columns: minmax(0, 1fr) 352px; gap: 24px; align-items: stretch; }

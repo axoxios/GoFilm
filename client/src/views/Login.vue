@@ -1,6 +1,5 @@
 <template>
   <div class="auth">
-    <!-- 左侧: 海报墙 -->
     <aside class="auth__art" aria-hidden="true">
       <div class="auth__wall">
         <div v-for="(col, ci) in columns" :key="ci" class="auth__col" :class="`auth__col--${ci}`">
@@ -9,13 +8,12 @@
       </div>
       <div class="auth__art-fade"/>
       <div class="auth__art-copy">
-        <span class="eyebrow">Now Showing</span>
-        <p class="auth__slogan">今晚，<br/>想看点什么？</p>
-        <p class="auth__desc">{{ siteName }}—— 影片、剧集、综艺、动漫与短剧在线观看</p>
+        <span class="eyebrow">Đang chiếu</span>
+        <p class="auth__slogan">Tối nay,<br/>bạn muốn xem gì?</p>
+        <p class="auth__desc">{{ siteName }}—— Xem phim, phim bộ, chương trình truyền hình, anime và phim ngắn trực tuyến</p>
       </div>
     </aside>
 
-    <!-- 右侧: 表单 -->
     <main class="auth__panel">
       <div class="auth__top">
         <RouterLink class="auth__brand" to="/">
@@ -32,42 +30,42 @@
             <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
                   d="M19 12H5M11 6l-6 6 6 6"/>
           </svg>
-          返回
+          Quay lại
         </button>
       </div>
 
       <div class="auth__box">
-        <span class="eyebrow">{{ isRegister ? 'Create Account' : 'Welcome Back' }}</span>
-        <h1 class="display-md auth__title">{{ isRegister ? '创建账号' : '欢迎回来' }}</h1>
-        <p class="auth__hint">{{ isRegister ? '注册后即可同步观看记录与收藏' : '登录后同步观看记录、收藏与会员权益' }}</p>
+        <span class="eyebrow">{{ isRegister ? 'Tạo tài khoản' : 'Chào mừng trở lại' }}</span>
+        <h1 class="display-md auth__title">{{ isRegister ? 'Tạo tài khoản' : 'Chào mừng trở lại' }}</h1>
+        <p class="auth__hint">{{ isRegister ? 'Đăng ký để đồng bộ lịch sử xem và danh sách yêu thích' : 'Đăng nhập để đồng bộ lịch sử xem, yêu thích và quyền lợi thành viên' }}</p>
 
         <div class="auth__tabs" role="tablist">
           <button type="button" role="tab" :aria-selected="!isRegister" :class="{ 'is-active': !isRegister }"
-                  @click="switchMode('login')">登录</button>
+                  @click="switchMode('login')">Đăng nhập</button>
           <button type="button" role="tab" :aria-selected="isRegister" :class="{ 'is-active': isRegister }"
-                  @click="switchMode('register')">注册</button>
+                  @click="switchMode('register')">Đăng ký</button>
         </div>
 
         <form class="auth__form" @submit.prevent="submit">
           <label class="field">
-            <span class="field__label">{{ isRegister ? '用户名' : '账号' }}</span>
+            <span class="field__label">{{ isRegister ? 'Tên người dùng' : 'Tài khoản' }}</span>
             <input v-model.trim="form.userName" class="field__input" type="text" autocomplete="username"
-                   :placeholder="isRegister ? '3-20 位中文、字母、数字或下划线' : '用户名 / 邮箱'"/>
+                   :placeholder="isRegister ? '3–20 ký tự gồm chữ, số hoặc dấu gạch dưới' : 'Tên người dùng / Email'"/>
           </label>
 
           <label v-if="isRegister" class="field">
-            <span class="field__label">邮箱 <em>(选填)</em></span>
+            <span class="field__label">Email <em>(không bắt buộc)</em></span>
             <input v-model.trim="form.email" class="field__input" type="email" autocomplete="email"
-                   placeholder="用于找回账号"/>
+                   placeholder="Dùng để khôi phục tài khoản"/>
           </label>
 
           <label class="field">
-            <span class="field__label">密码</span>
+            <span class="field__label">Mật khẩu</span>
             <span class="field__wrap">
               <input v-model="form.password" class="field__input" :type="showPwd ? 'text' : 'password'"
                      :autocomplete="isRegister ? 'new-password' : 'current-password'"
-                     :placeholder="isRegister ? '6-32 位密码' : '输入密码'"/>
-              <button class="field__eye" type="button" tabindex="-1" :aria-label="showPwd ? '隐藏密码' : '显示密码'"
+                     :placeholder="isRegister ? 'Mật khẩu 6–32 ký tự' : 'Nhập mật khẩu'"/>
+              <button class="field__eye" type="button" tabindex="-1" :aria-label="showPwd ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
                       @click="showPwd = !showPwd">
                 <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
                   <path fill="none" stroke="currentColor" stroke-width="1.6"
@@ -80,15 +78,15 @@
           </label>
 
           <label v-if="isRegister" class="field">
-            <span class="field__label">确认密码</span>
+            <span class="field__label">Xác nhận mật khẩu</span>
             <input v-model="form.confirm" class="field__input" :type="showPwd ? 'text' : 'password'"
-                   autocomplete="new-password" placeholder="再次输入密码"/>
+                   autocomplete="new-password" placeholder="Nhập lại mật khẩu"/>
           </label>
 
           <div v-if="isRegister && turnstileSiteKey" ref="turnstileHost" class="auth__captcha"/>
 
           <button class="btn btn-primary auth__submit" type="submit" :disabled="loading">
-            {{ loading ? '请稍候…' : (isRegister ? '注册' : '登录') }}
+            {{ loading ? 'Vui lòng chờ…' : (isRegister ? 'Đăng ký' : 'Đăng nhập') }}
             <span class="auth__submit-orb">
               <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
                 <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -99,12 +97,12 @@
         </form>
 
         <p class="auth__switch">
-          <template v-if="isRegister">已有账号？<button type="button" @click="switchMode('login')">直接登录</button></template>
-          <template v-else>还没有账号？<button type="button" @click="switchMode('register')">立即注册</button></template>
+          <template v-if="isRegister">Đã có tài khoản?<button type="button" @click="switchMode('login')">Đăng nhập ngay</button></template>
+          <template v-else>Chưa có tài khoản?<button type="button" @click="switchMode('register')">Đăng ký ngay</button></template>
         </p>
       </div>
 
-      <p class="auth__legal">登录即表示同意本站的服务条款与隐私政策</p>
+      <p class="auth__legal">Đăng nhập đồng nghĩa với việc bạn đồng ý với điều khoản dịch vụ và chính sách quyền riêng tư của trang</p>
     </main>
   </div>
 </template>
@@ -127,14 +125,12 @@ const showPwd = ref(false)
 const form = reactive({ userName: '', email: '', password: '', confirm: '' })
 const siteName = ref('GoFilm')
 const posters = ref<string[]>([])
-// Cloudflare Turnstile: 站点密钥由后台下发, 私有密钥只在服务端
 const turnstileSiteKey = ref('')
 const turnstileHost = ref<HTMLElement | null>(null)
 const turnstileToken = ref('')
 let turnstileApi: TurnstileApi | null = null
 let turnstileWidget = ''
 
-// 海报墙分 3 列, 每列首尾相接用于无缝滚动
 const columns = computed(() => {
   const list = posters.value
   if (!list.length) return [[], [], []] as string[][]
@@ -147,7 +143,6 @@ const hideImg = (e: Event) => ((e.target as HTMLImageElement).style.visibility =
 
 const redirectTarget = () => {
   const r = String(route.query.redirect || '/')
-  // 只允许站内相对地址, 且前台登录不跳进后台
   return r.startsWith('/') && !r.startsWith('//') && !r.startsWith('/admin') ? r : '/'
 }
 
@@ -155,7 +150,6 @@ const switchMode = (mode: 'login' | 'register') => {
   router.replace({ path: mode === 'login' ? '/login' : '/register', query: route.query })
 }
 
-// 只有注册页且后台配置了站点密钥时才挂载人机校验组件
 const mountCaptcha = async () => {
   const host = turnstileHost.value
   if (!host || !turnstileSiteKey.value) return
@@ -163,11 +157,10 @@ const mountCaptcha = async () => {
     try {
       turnstileApi = await loadTurnstile()
     } catch {
-      toast.error('人机验证加载失败, 请检查网络后刷新页面')
+      toast.error('Tải xác minh người dùng thất bại, vui lòng kiểm tra mạng rồi tải lại trang')
       return
     }
   }
-  // 等待脚本期间可能已经切回登录页
   if (!host.isConnected) return
   turnstileToken.value = ''
   turnstileWidget = turnstileApi.render(host, {
@@ -181,17 +174,16 @@ const mountCaptcha = async () => {
 
 const clearCaptcha = () => {
   if (turnstileApi && turnstileWidget) {
-    try { turnstileApi.remove(turnstileWidget) } catch { /* 组件已卸载 */ }
+    try { turnstileApi.remove(turnstileWidget) } catch { /* Component đã được gỡ bỏ */ }
   }
   turnstileWidget = ''
   turnstileToken.value = ''
 }
 
-// Turnstile 令牌只能使用一次, 提交失败后需要重新验证
 const resetCaptcha = () => {
   turnstileToken.value = ''
   if (turnstileApi && turnstileWidget) {
-    try { turnstileApi.reset(turnstileWidget) } catch { /* 组件已卸载 */ }
+    try { turnstileApi.reset(turnstileWidget) } catch { /* Component đã bị hủy */ }
   }
 }
 
@@ -210,9 +202,9 @@ const back = () => {
 }
 
 const submit = () => {
-  if (!form.userName || !form.password) return toast.error('账号和密码不能为空')
-  if (isRegister.value && form.password !== form.confirm) return toast.error('两次输入的密码不一致')
-  if (isRegister.value && turnstileSiteKey.value && !turnstileToken.value) return toast.error('请先完成人机验证')
+  if (!form.userName || !form.password) return toast.error('Tài khoản và mật khẩu không được để trống')
+  if (isRegister.value && form.password !== form.confirm) return toast.error('Mật khẩu nhập hai lần không khớp')
+  if (isRegister.value && turnstileSiteKey.value && !turnstileToken.value) return toast.error('Vui lòng hoàn tất xác minh người dùng trước')
 
   loading.value = true
   const req = isRegister.value
@@ -220,14 +212,13 @@ const submit = () => {
       : ApiPost('/user/login', { userName: form.userName, password: form.password })
   req.then((resp: any) => {
     if (resp?.code !== 0) {
-      toast.error(resp?.msg || (isRegister.value ? '注册失败' : '登录失败'))
+      toast.error(resp?.msg || (isRegister.value ? 'Đăng ký thất bại' : 'Đăng nhập thất bại'))
       if (isRegister.value) resetCaptcha()
       return
     }
-    // token 已由请求拦截器从响应头写入 localStorage
-    if (!getToken()) return toast.error('未获取到登录凭证, 请重试')
+    if (!getToken()) return toast.error('Không nhận được thông tin xác thực đăng nhập, vui lòng thử lại')
     setUser(resp.data)
-    toast.success(isRegister.value ? '注册成功, 已自动登录' : '登录成功')
+    toast.success(isRegister.value ? 'Đăng ký thành công, đã tự động đăng nhập' : 'Đăng nhập thành công')
     router.replace(redirectTarget())
   }).catch(() => { if (isRegister.value) resetCaptcha() }).finally(() => (loading.value = false))
 }
@@ -236,7 +227,6 @@ onMounted(() => {
   ApiGet('/config/basic').then((resp: any) => {
     if (resp?.code !== 0) return
     if (resp.data?.siteName) siteName.value = resp.data.siteName
-    // 站点密钥可公开, 后台未配置时为空, 注册页就不加载人机校验
     turnstileSiteKey.value = String(resp.data?.turnstileSiteKey || '')
   })
   ApiGet('/index').then((resp: any) => {
@@ -258,7 +248,6 @@ onMounted(() => {
   background: var(--bg);
 }
 
-/* 海报墙 */
 .auth__art {
   position: relative;
   overflow: hidden;
@@ -350,7 +339,6 @@ onMounted(() => {
   color: var(--fg-muted);
 }
 
-/* 表单区域 */
 .auth__panel {
   display: flex;
   flex-direction: column;

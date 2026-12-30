@@ -1,8 +1,3 @@
-/*
-  轻量消息提示, 替代 ElMessage
-  用法: toast.success('保存成功') / toast.error(resp.msg)
-  样式见 styles/ui.css 的 .ui-toast
-*/
 type ToastType = 'success' | 'error' | 'warning' | 'info'
 
 let host: HTMLDivElement | null = null
@@ -52,11 +47,10 @@ const toast = {
     error: (msg: string, duration?: number) => show(msg, 'error', duration),
     warning: (msg: string, duration?: number) => show(msg, 'warning', duration),
     info: (msg: string, duration?: number) => show(msg, 'info', duration),
-    // 统一处理后端 {code, msg} 响应: code=0 提示成功, 否则提示失败; 返回是否成功
     result: (resp: any, okMsg?: string) => {
         const ok = resp?.code === 0
-        if (ok) show(okMsg || resp?.msg || '操作成功', 'success')
-        else show(resp?.msg || '操作失败', 'error')
+        if (ok) show(okMsg || resp?.msg || 'Thao tác thành công', 'success')
+        else show(resp?.msg || 'Thao tác thất bại', 'error')
         return ok
     },
 }

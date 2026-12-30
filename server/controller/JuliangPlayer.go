@@ -8,7 +8,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// JuliangPlayer 仅供隔离的播放器使用，保留其依赖的上游响应结构。
 func JuliangPlayer(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
 	c.Header("X-Content-Type-Options", "nosniff")

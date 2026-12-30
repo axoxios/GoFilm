@@ -28,7 +28,7 @@
           </td>
         </tr>
         <tr v-if="!rows.length">
-          <td class="ui-table__empty" :colspan="columns.length">{{ loading ? '加载中…' : emptyText }}</td>
+          <td class="ui-table__empty" :colspan="columns.length">{{ loading ? 'Đang tải…' : emptyText }}</td>
         </tr>
         </tbody>
       </table>
@@ -40,11 +40,6 @@
 import { computed, ref } from 'vue'
 import type { UiColumn } from './types'
 
-/*
-  数据表格, 替代 el-table
-  - columns 描述列; 单元格默认显示 row[key], 自定义内容用具名插槽 #cell-<key>="{ row, index }"
-  - sortable 列点击表头在当前页内本地排序(升序 → 降序 → 取消), 与原 el-table 的 sortable 行为一致
-*/
 const props = withDefaults(defineProps<{
   columns: UiColumn[]
   data: any[]
@@ -52,7 +47,7 @@ const props = withDefaults(defineProps<{
   loading?: boolean
   emptyText?: string
   maxHeight?: string
-}>(), { emptyText: '暂无数据' })
+}>(), { emptyText: 'Chưa có dữ liệu' })
 
 const sortKey = ref('')
 const sortDir = ref<'asc' | 'desc' | ''>('')
@@ -205,7 +200,6 @@ tbody tr:hover td {
   transition: opacity .2s var(--ease);
 }
 
-/* 窄屏: 每行折成卡片, 表头文字移到单元格前 */
 @media (max-width: 720px) {
   thead {
     display: none;

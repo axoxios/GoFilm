@@ -2,43 +2,43 @@
   <div class="pane">
     <section class="card">
       <header class="card__head">
-        <h2 class="card__title">修改密码</h2>
-        <p class="card__desc">修改后其它设备上的登录状态仍然有效，下次登录请使用新密码。</p>
+        <h2 class="card__title">Đổi mật khẩu</h2>
+        <p class="card__desc">Sau khi đổi, trạng thái đăng nhập trên các thiết bị khác vẫn còn hiệu lực, lần đăng nhập sau vui lòng dùng mật khẩu mới.</p>
       </header>
 
       <form class="form" @submit.prevent="submit">
         <label class="field">
-          <span class="field__label">当前密码</span>
+          <span class="field__label">Mật khẩu hiện tại</span>
           <input v-model="form.password" class="field__input" type="password" autocomplete="current-password"
-                 placeholder="输入当前密码"/>
+                 placeholder="Nhập mật khẩu hiện tại"/>
         </label>
         <label class="field">
-          <span class="field__label">新密码</span>
+          <span class="field__label">Mật khẩu mới</span>
           <input v-model="form.newPassword" class="field__input" type="password" autocomplete="new-password"
-                 placeholder="输入新密码"/>
-          <span class="field__hint">8-12 位，需同时包含大写字母、小写字母、数字与特殊字符</span>
+                 placeholder="Nhập mật khẩu mới"/>
+          <span class="field__hint">8–12 ký tự, phải gồm chữ hoa, chữ thường, số và ký tự đặc biệt</span>
         </label>
         <label class="field">
-          <span class="field__label">确认新密码</span>
+          <span class="field__label">Xác nhận mật khẩu mới</span>
           <input v-model="form.confirm" class="field__input" type="password" autocomplete="new-password"
-                 placeholder="再次输入新密码"/>
+                 placeholder="Nhập lại mật khẩu mới"/>
         </label>
         <button class="btn btn-primary btn-sm field__submit" type="submit" :disabled="saving">
-          {{ saving ? '提交中…' : '修改密码' }}
+          {{ saving ? 'Đang gửi…' : 'Đổi mật khẩu' }}
         </button>
       </form>
     </section>
 
     <section class="card">
       <header class="card__head">
-        <h2 class="card__title">登录账号</h2>
+        <h2 class="card__title">Tài khoản đăng nhập</h2>
       </header>
       <div class="login-account">
         <div>
           <b>{{ account.userName || '—' }}</b>
-          <p>{{ account.email || '未绑定邮箱' }}</p>
+          <p>{{ account.email || 'Chưa liên kết email' }}</p>
         </div>
-        <RouterLink class="btn btn-ghost btn-sm" to="/me">修改资料</RouterLink>
+        <RouterLink class="btn btn-ghost btn-sm" to="/me">Sửa hồ sơ</RouterLink>
       </div>
     </section>
   </div>
@@ -57,20 +57,20 @@ const saving = ref(false)
 const submit = () => {
   if (saving.value) return
   if (!form.password || !form.newPassword) {
-    toast.error('请填写当前密码与新密码')
+    toast.error('Vui lòng điền mật khẩu hiện tại và mật khẩu mới')
     return
   }
   if (form.newPassword !== form.confirm) {
-    toast.error('两次输入的新密码不一致')
+    toast.error('Mật khẩu mới nhập hai lần không khớp')
     return
   }
   saving.value = true
   ApiPost('/changePassword', { password: form.password, newPassword: form.newPassword }).then((resp: any) => {
     if (resp?.code !== 0) {
-      toast.error(resp?.msg || '密码修改失败，请重试')
+      toast.error(resp?.msg || 'Đổi mật khẩu thất bại, vui lòng thử lại')
       return
     }
-    toast.success('密码已修改')
+    toast.success('Đã đổi mật khẩu')
     form.password = ''
     form.newPassword = ''
     form.confirm = ''

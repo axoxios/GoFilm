@@ -6,7 +6,6 @@ import (
 	"time"
 )
 
-// Activity records deliberately use hard deletion so unique keys remain reusable.
 type Comment struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
 	UserID    uint      `gorm:"not null;index" json:"userId"`

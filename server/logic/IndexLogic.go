@@ -13,17 +13,12 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-/*
-*
- IndexController数据处理
-*/
 
 type IndexLogic struct {
 }
 
 var IL = &IndexLogic{}
 
-// IndexPage 首页数据处理
 func (i *IndexLogic) IndexPage() map[string]interface{} {
 	info, _ := cache.Remember("home", 5*time.Minute, func() (map[string]interface{}, error) {
 		return i.loadIndexPage(), nil
@@ -32,8 +27,6 @@ func (i *IndexLogic) IndexPage() map[string]interface{} {
 }
 
 func (i *IndexLogic) loadIndexPage() map[string]interface{} {
-	// 首页请求时长较高, 采用缓存, 在定时任务更新影片时清除对应缓存
-	// Redis 模式不再读写数据库中的响应缓存；故障时直接从业务表重建。
 	var Info map[string]interface{}
 	if !cache.Enabled() {
 		Info = system.GetCacheData(config.IndexCacheKey)
@@ -42,18 +35,14 @@ func (i *IndexLogic) loadIndexPage() map[string]interface{} {
 		}
 	}
 	Info = make(map[string]interface{})
-	// 1. 首页分类数据处理 导航分类数据处理, 只提供 电影 电视剧 综艺 动漫 四大顶级分类和其子分类
-	tree := system.CategoryTree{Category: &system.Category{Id: 0, Name: "分类信息"}}
+	tree := system.CategoryTree{Category: &system.Category{Id: 0, Name: "Danh mục"}}
 	sysTree := system.GetCategoryTree()
-	// 只展示show=true的分页影片信息
 	for _, c := range sysTree.Children {
 		if c.Show {
 			tree.Children = append(tree.Children, c)
 		}
 	}
-	// 返回分类信息
 	Info["category"] = tree
-	// 各区块只查 ID，合并后一次读取影片和本地封面。
 	const size = 14
 	rank := system.GetRankTop("week", size)
 	latest := system.HomeMovieIDs(nil, size)
@@ -86,14 +75,12 @@ func (i *IndexLogic) loadIndexPage() map[string]interface{} {
 	Info["newArrivals"] = films.Ordered(latest)
 	Info["rank"] = rank[:min(len(rank), config.DefaultRankSize)]
 	Info["topics"] = system.GetTopics()
-	// 不存在首页数据缓存时将查询数据缓存到数据库中
 	if !cache.Enabled() {
 		system.DataCache(config.IndexCacheKey, Info)
 	}
 	return Info
 }
 
-// RankList 榜单分页数据
 func (i *IndexLogic) loadRankList(period string, page *system.Page) map[string]interface{} {
 	sl := system.GetRankList(period, page)
 	ids := make([]int64, 0, len(sl))
@@ -108,53 +95,39 @@ func (i *IndexLogic) loadRankList(period string, page *system.Page) map[string]i
 	}
 }
 
-// ClearIndexCache 删除首页数据缓存
 func (i *IndexLogic) ClearIndexCache() {
-	// 更新成功后删除首页缓存
 	spider.ClearCache()
 }
 
-// GetFilmDetail 影片详情信息页面处理
 func (i *IndexLogic) GetFilmDetail(id int64) system.MovieDetailVo {
-	// 通过mid获取影片的详情信息
 	detail := system.GetDetailByMid(id)
-	//查找其他站点是否存在影片对应的播放源
 	ml := multipleSource(&detail)
-	// 转换组合主次站点信息
 	return system.ConvertMovieDetailVo(detail, ml)
 }
 
-// GetCategoryInfo 分类信息获取, 组装导航栏需要的信息
 func (i *IndexLogic) GetCategoryInfo() gin.H {
-	// 组装nav导航所需的信息
 	nav := gin.H{}
-	// 1.获取所有分类信息
 	tree := system.GetCategoryTree()
-	// 2. 过滤出主页四大分类的tree信息
 	for _, t := range tree.Children {
 		if t.Category == nil {
 			continue
 		}
 		switch t.Category.Name {
-		case "动漫", "动漫片":
+		case "动漫", "动漫片", "Anime", "Hoạt hình":
 			nav["cartoon"] = t
-		case "电影", "电影片":
+		case "电影", "电影片", "Phim", "Phim lẻ":
 			nav["film"] = t
-		case "连续剧", "电视剧":
+		case "连续剧", "电视剧", "Phim bộ":
 			nav["tv"] = t
-		case "综艺", "综艺片":
+		case "综艺", "综艺片", "Chương trình tạp kỹ", "Tạp kỹ", "Show truyền hình":
 			nav["variety"] = t
 		}
 	}
-	// 获取所有的分类
 	return nav
 }
 
-// GetNavCategory 获取导航分类信息
 func (i *IndexLogic) GetNavCategory() []*system.CategoryTree {
-	// 1.获取所有分类信息
 	tree := system.GetCategoryTree()
-	// 遍历一级分类返回可展示的分类数据, 附带可展示的二级分类(用于导航下拉)
 	var cl []*system.CategoryTree
 	for _, c := range tree.Children {
 		if !c.Show {
@@ -171,15 +144,11 @@ func (i *IndexLogic) GetNavCategory() []*system.CategoryTree {
 	return cl
 }
 
-// SearchFilmInfo 获取关键字匹配的影片信息
 func (i *IndexLogic) SearchFilmInfo(key string, page *system.Page) []system.MovieBasicInfo {
-	// 1. 从数据库中获取满足条件的数据, 每页10条
 	ids := system.SearchFilmKeyword(key, page)
-	// 2. 通过ids获取对应的影片信息
 	return system.GetBasicInfoByIds(ids)
 }
 
-// GetFilmCategory 根据Pid或Cid获取指定的分页数据
 func (i *IndexLogic) GetFilmCategory(id int64, idType string, page *system.Page) []system.MovieBasicInfo {
 	var basicList []system.MovieBasicInfo
 	switch idType {
@@ -191,7 +160,6 @@ func (i *IndexLogic) GetFilmCategory(id int64, idType string, page *system.Page)
 	return basicList
 }
 
-// GetPidCategory 获取pid对应的分类信息
 func (i *IndexLogic) GetPidCategory(pid int64) *system.CategoryTree {
 	tree := system.GetCategoryTree()
 	for _, t := range tree.Children {
@@ -202,14 +170,7 @@ func (i *IndexLogic) GetPidCategory(pid int64) *system.CategoryTree {
 	return nil
 }
 
-// RelateMovie 根据当前影片信息匹配相关的影片
 func (i *IndexLogic) RelateMovie(detail system.MovieDetailVo, page *system.Page) []system.MovieBasicInfo {
-	/*
-		根据当前影片信息匹配相关的影片
-		1. 分类Cid
-		2. 影片名Name
-		3. 剧情内容标签class_tag
-	*/
 	search := system.SearchInfo{
 		Mid:      detail.Mid,
 		Cid:      detail.Cid,
@@ -221,33 +182,20 @@ func (i *IndexLogic) RelateMovie(detail system.MovieDetailVo, page *system.Page)
 	return system.GetRelateMovieBasicInfo(search, page)
 }
 
-// SearchTags 整合对应分类的搜索tag
 func (i *IndexLogic) SearchTags(pid int64) map[string]interface{} {
-	// 通过pid 获取对应分类的 tags
 	return system.GetSearchTag(pid)
 }
 
-/*
-		将多个站点的对应影视播放源追加到主站点播放列表中
-	 1. 将主站点影片的name 和 subtitle 进行处理添加到用于匹配对应播放源的map中
-	 2. 仅对主站点影片name进行映射关系处理并将结果添加到map中
-	    例如: xxx第一季  xxx
-*/
 func multipleSource(detail *system.MovieDetail) []system.PlayLinkVo {
 	var l []system.PlayLinkVo
-	// 主站点播放列表
 	master := system.GetCollectSourceListByGrade(system.MasterCollect)
 	if len(master) > 0 && len(detail.PlayList) > 0 {
 		l = append(l, playbackGroups(master[0].Id, master[0].Name, detail.PlayFrom, detail.PlayList)...)
 	} else if len(master) <= 0 && len(detail.PlayList) > 0 {
-		// 未配置主站点(例如手工添加的影片)时, 直接使用影片自身的播放源
-		l = append(l, playbackGroups("default", "默认线路", detail.PlayFrom, detail.PlayList)...)
+		l = append(l, playbackGroups("default", "Tuyến mặc định", detail.PlayFrom, detail.PlayList)...)
 	}
-	// 通过 name 以及 subTitle  生成 hash id  和 dbID 匹配次级站点播放信息
-	// 使用map 防止清洗后的id重复
 	idMap := make(map[string]int)
 	idMap[system.GenerateHashKey(detail.Name)] = 0
-	// 将subTitle进行切割
 	if len(detail.SubTitle) > 0 {
 		for _, s := range strings.Split(util.FormatSpecialChar(detail.SubTitle), ",") {
 			if len(s) <= 0 {
@@ -256,22 +204,18 @@ func multipleSource(detail *system.MovieDetail) []system.PlayLinkVo {
 			idMap[system.GenerateHashKey(s)] = 0
 		}
 	}
-	// 遍历idMap整合ids
 	var ids []string
 	for id := range idMap {
 		ids = append(ids, id)
 	}
-	// 获取附属站点的基本信息
 	sMap := make(map[string]system.FilmSource)
 	for _, c := range system.GetCollectSourceListByGrade(system.SlaveCollect) {
 		sMap[c.Id] = c
 	}
-	// 获取满足条件的次级站点播放数据
 	for _, s := range system.GetMultiplePlay(ids, detail.DbId) {
 		if len(s.PlayList) <= 0 {
 			continue
 		}
-		// 迁移仅删除源配置, 旧 slave_infos 保留但不能复活成无名线路。
 		source, exists := sMap[s.Sid]
 		if !exists {
 			continue
@@ -281,7 +225,6 @@ func multipleSource(detail *system.MovieDetail) []system.PlayLinkVo {
 	return l
 }
 
-// playbackGroups 保持第一组的历史线路 ID, 后续组使用稳定且唯一的 ID。
 func playbackGroups(id, name string, from system.FromList, groups system.MoviePlayList) []system.PlayLinkVo {
 	var result []system.PlayLinkVo
 	for idx, items := range groups {
@@ -301,22 +244,15 @@ func playbackGroups(id, name string, from system.FromList, groups system.MoviePl
 	return result
 }
 
-// GetFilmsByTags 通过searchTag 返回满足条件的分页影片信息
 func (i *IndexLogic) loadFilmsByTags(st system.SearchTagsVO, page *system.Page) []system.MovieBasicInfo {
-	// 获取满足条件的影片id 列表
 	ids := system.GetSearchInfosByTags(st, page)
-	// 通过key 获取对应影片的基本信息
 	return system.GetBasicInfoByIds(ids)
 }
 
-// GetFilmClassify 通过Pid返回当前所属分类下的首页展示数据
 func (i *IndexLogic) loadFilmClassify(pid int64, page *system.Page) map[string]interface{} {
 	res := make(map[string]interface{})
-	// 最新上映 (上映时间)
 	res["news"] = system.GetMovieListBySort(0, pid, page)
-	// 排行榜 (暂定为热度排行)
 	res["top"] = system.GetMovieListBySort(1, pid, page)
-	// 最近更新 (更新时间)
 	res["recent"] = system.GetMovieListBySort(2, pid, page)
 
 	return res

@@ -11,43 +11,30 @@ import (
 	"strings"
 )
 
-/*
-	处理 不同结构体数据之间的转化
-	统一转化为内部结构体
-*/
 
-// GenCategoryTree 解析处理 filmListPage数据 生成分类树形数据
 func GenCategoryTree(list []collect.FilmClass) *system.CategoryTree {
-	// 遍历所有分类进行树形结构组装
-	tree := &system.CategoryTree{Category: &system.Category{Id: 0, Pid: -1, Name: "分类信息", Show: true}}
+	tree := &system.CategoryTree{Category: &system.Category{Id: 0, Pid: -1, Name: "Danh mục", Show: true}}
 	temp := make(map[int64]*system.CategoryTree)
 	temp[tree.Id] = tree
 	for _, c := range list {
-		// 判断当前节点ID是否存在于 temp中
 		category, ok := temp[c.TypeID]
 		if ok {
-			// 将当前节点信息保存
 			category.Category = &system.Category{Id: c.TypeID, Pid: c.TypePid, Name: c.TypeName, Show: true}
 		} else {
-			// 如果不存在则将当前分类存放到 temp中
 			category = &system.CategoryTree{Category: &system.Category{Id: c.TypeID, Pid: c.TypePid, Name: c.TypeName, Show: true}}
 			temp[c.TypeID] = category
 		}
-		// 根据 pid获取父节点信息
 		parent, ok := temp[category.Pid]
 		if !ok {
-			// 父节点还未出现时先创建占位节点, 等遍历到父节点时再补全信息 (原实现此处为 nil, 子分类先于父分类返回时会 panic)
 			parent = &system.CategoryTree{Category: &system.Category{Id: c.TypePid}}
 			temp[c.TypePid] = parent
 		}
-		// 将当前节点存放到父节点的Children中
 		parent.Children = append(parent.Children, category)
 	}
 
 	return tree
 }
 
-// ConvertCategoryList 将分类树形数据转化为list类型
 func ConvertCategoryList(tree system.CategoryTree) []system.Category {
 	var cl = []system.Category{system.Category{Id: tree.Id, Pid: tree.Pid, Name: tree.Name, Show: tree.Show}}
 	for _, c := range tree.Children {
@@ -61,7 +48,6 @@ func ConvertCategoryList(tree system.CategoryTree) []system.Category {
 	return cl
 }
 
-// ConvertFilmDetails 批量处理影片详情信息
 func ConvertFilmDetails(details []collect.FilmDetail) []system.MovieDetail {
 	var dl []system.MovieDetail
 	for _, d := range details {
@@ -71,13 +57,7 @@ func ConvertFilmDetails(details []collect.FilmDetail) []system.MovieDetail {
 
 }
 
-// ConvertFilmDetail 将影片详情数据处理转化为 system.MovieDetail
 func ConvertFilmDetail(detail collect.FilmDetail) system.MovieDetail {
-	/*
-		对需数据进行相应的简化处理
-		1.对常见分割符进行统一化处理
-		2.如果演员和导演名单过长,则进行截断, 最多只保留3个
-	*/
 
 	md := system.MovieDetail{
 		Mid:      detail.VodID,
@@ -94,8 +74,7 @@ func ConvertFilmDetail(detail collect.FilmDetail) system.MovieDetail {
 		Actor:    util.TruncateBySep(detail.VodActor, 3),
 		Director: util.TruncateBySep(detail.VodDirector, 2),
 		Writer:   util.TruncateBySep(detail.VodWriter, 2),
-		//Blurb:       detail.VodBlurb,
-		Blurb:       "", // blurb 和 content 内容重复度过高, 且内存占用过高, 所以舍弃简介字段
+		Blurb:       "",
 		Remarks:     detail.VodRemarks,
 		ReleaseDate: detail.VodPubDate,
 		Area:        detail.VodArea,
@@ -109,7 +88,6 @@ func ConvertFilmDetail(detail collect.FilmDetail) system.MovieDetail {
 		Hits:        detail.VodHits,
 		Content:     detail.VodContent,
 	}
-	// vod_play_note 可为空; 每个来源与对应播放组一起过滤, 防止索引错位。
 	sep := detail.VodPlayNote
 	if sep == "" {
 		sep = "$$$"
@@ -126,7 +104,6 @@ func ConvertFilmDetail(detail collect.FilmDetail) system.MovieDetail {
 			if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 				continue
 			}
-			// jlplayer 是完整播放器页, 不能按媒体扩展名过滤或改写 URL。
 			if name == "jlplayer" || name == "jlm3u8" || strings.Contains(u.Path, ".m3u8") || strings.Contains(u.Path, ".mp4") {
 				items = append(items, item)
 			}
@@ -136,55 +113,41 @@ func ConvertFilmDetail(detail collect.FilmDetail) system.MovieDetail {
 			md.PlayList = append(md.PlayList, items)
 		}
 	}
-	//md.DownloadList = GenFilmPlayList(detail.VodDownURL, detail.VodPlayNote)
 
 	return md
 }
 
-// GenFilmPlayList 处理影片播放地址数据, 只保留m3u8与mp4格式的链接,生成playList
 func GenFilmPlayList(playUrl, separator string) system.MoviePlayList {
 	var res system.MoviePlayList
 	if separator != "" {
-		// 1. 通过分隔符切分播放源地址
 		for _, l := range strings.Split(playUrl, separator) {
-			// 2.只对m3u8播放源 和 .mp4下载地址进行处理
 			if strings.Contains(l, ".m3u8") || strings.Contains(l, ".mp4") {
-				// 2. 将每组播放源对应的播放列表信息存储到列表中
 				res = append(res, ConvertPlayUrl(l))
 			}
 		}
 	} else {
-		// 1.只对m3u8播放源 和 .mp4下载地址进行处理
 		if strings.Contains(playUrl, ".m3u8") || strings.Contains(playUrl, ".mp4") {
-			// 2. 将每组播放源对应的播放列表信息存储到列表中
 			res = append(res, ConvertPlayUrl(playUrl))
 		}
 	}
 	return res
 }
 
-// GenAllFilmPlayList 处理影片播放地址数据, 保留全部播放链接,生成playList
 func GenAllFilmPlayList(playUrl, separator string) system.MoviePlayList {
 	var res system.MoviePlayList
 	if separator != "" {
-		// 1. 通过分隔符切分播放源地址
 		for _, l := range strings.Split(playUrl, separator) {
-			// 将playUrl中的所有播放格式链接均进行转换保存
 			res = append(res, ConvertPlayUrl(l))
 		}
 		return res
 	}
-	// 将playUrl中的所有播放格式链接均进行转换保存
 	res = append(res, ConvertPlayUrl(playUrl))
 	return res
 }
 
-// ConvertPlayUrl 将单个playFrom的播放地址字符串处理成列表形式
 func ConvertPlayUrl(playUrl string) []system.PlayItem {
-	// 对每个片源的集数和播放地址进行分割 Episode$Link#Episode$Link
 	var l []system.PlayItem
 	for _, p := range strings.Split(playUrl, "#") {
-		// 处理 Episode$Link 形式的播放信息
 		if strings.Contains(p, "$") {
 			parts := strings.SplitN(p, "$", 2)
 			l = append(l, system.PlayItem{
@@ -201,7 +164,6 @@ func ConvertPlayUrl(playUrl string) []system.PlayItem {
 	return l
 }
 
-// ConvertVirtualPicture 将影片详情信息转化为虚拟图片信息
 func ConvertVirtualPicture(details []system.MovieDetail) []system.VirtualPicture {
 	var l []system.VirtualPicture
 	for _, d := range details {
@@ -212,9 +174,7 @@ func ConvertVirtualPicture(details []system.MovieDetail) []system.VirtualPicture
 	return l
 }
 
-// ----------------------------------Provide API---------------------------------------------------
 
-// DetailCovertList 将影视详情信息转化为列表信息
 func DetailCovertList(details []collect.FilmDetail) []collect.FilmList {
 	var l []collect.FilmList
 	for _, d := range details {
@@ -233,7 +193,6 @@ func DetailCovertList(details []collect.FilmDetail) []collect.FilmList {
 	return l
 }
 
-// DetailCovertXml 将影片详情信息转化为Xml格式的对象
 func DetailCovertXml(details []collect.FilmDetail) []collect.VideoDetail {
 	var vl []collect.VideoDetail
 	for _, d := range details {
@@ -258,7 +217,6 @@ func DetailCovertXml(details []collect.FilmDetail) []collect.VideoDetail {
 	return vl
 }
 
-// DetailCovertListXml 将影片详情信息转化为Xml格式FilmList的对象
 func DetailCovertListXml(details []collect.FilmDetail) []collect.VideoList {
 	var vl []collect.VideoList
 	for _, d := range details {
@@ -277,7 +235,6 @@ func DetailCovertListXml(details []collect.FilmDetail) []collect.VideoList {
 	return vl
 }
 
-// ClassListCovertXml 将影片分类列表转化为XML格式
 func ClassListCovertXml(cl []collect.FilmClass) collect.ClassXL {
 	var l collect.ClassXL
 	for _, c := range cl {
@@ -286,9 +243,7 @@ func ClassListCovertXml(cl []collect.FilmClass) collect.ClassXL {
 	return l
 }
 
-// FilterFilmDetail 对影片详情数据进行处理, t 修饰类型 0-返回m3u8,mp4 | 1 返回 云播链接 | 2 返回全部
 func FilterFilmDetail(fd collect.FilmDetail, t int64) collect.FilmDetail {
-	// 只保留 mu38 | mp4 格式的播放源, 如果包含多种格式的播放数据
 	if strings.Contains(fd.VodPlayURL, fd.VodPlayNote) {
 		switch t {
 		case 2:
@@ -306,7 +261,6 @@ func FilterFilmDetail(fd collect.FilmDetail, t int64) collect.FilmDetail {
 
 		}
 	} else {
-		// 如果只有一种类型的播放链,则默认为m3u8  修改 VodPlayFrom 信息
 		fd.VodPlayFrom = config.PlayForm
 	}
 

@@ -2,12 +2,8 @@ package config
 
 import "time"
 
-/*
-	对外开放API相关配置
-*/
 
 const (
-	// ResourceExpired API所需要的资源有效期
 	ResourceExpired = time.Hour * 24 * 90
 	PlayForm        = "gfm3u8"
 	PlayFormCloud   = "gofilm"

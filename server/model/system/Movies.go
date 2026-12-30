@@ -111,7 +111,6 @@ func (m *SlaveMovieInfo) TableName() string {
 	return config.SlaveMovieInfo
 }
 
-
 func CreateMovieDetailTable() {
 	if err := InitFilmManage(db.Mdb); err != nil {
 		log.Println("Initialize MovieDetails Failed: ", err)
@@ -153,7 +152,7 @@ func ResetSlaveMovieInfoTable() {
 }
 
 func DelSlaveMovieInfos(id string) {
-	// 一次删除过多数据会锁表, 因此此处不做处理
+	// Xóa quá nhiều dữ liệu cùng lúc sẽ gây khóa bảng (lock table), vì vậy không xử lý tại đây.
 }
 
 func AddMovieDetailIndex() {
@@ -167,7 +166,6 @@ func AddSlaveMovieInfoIndex() {
 		log.Println("Add SlaveMovieInfo Index Failed: ", err)
 	}
 }
-
 
 func (m *MoviePlayList) Scan(value interface{}) error {
 	b, ok := toBytes(value)
@@ -213,7 +211,6 @@ func toBytes(value interface{}) ([]byte, bool) {
 		return nil, false
 	}
 }
-
 
 func SaveDetails(ml []MovieDetail) error {
 	return UpsertMovieDetails(ml)
@@ -354,11 +351,9 @@ func ExistSlaveMovieInfo(s SlaveMovieInfo) int64 {
 	return id
 }
 
-
 func SyncMovieDetail(sid string, grade SourceGrade, mode int) {
 	log.Printf("SyncMovieDetail: collect data is written directly to database, skip [%s]\n", sid)
 }
-
 
 func GetDetailByMid(mid int64) MovieDetail {
 	var m MovieDetail
@@ -507,7 +502,6 @@ func GetMultiplePlay(mIds []string, dbId int64) []SlaveMovieInfo {
 	return l
 }
 
-
 const (
 	FilmHitsUpdated   = "updated"
 	FilmHitsSimilar   = "similar"
@@ -591,22 +585,22 @@ func ConvertSearchInfo(m MovieDetail) SearchInfo {
 		year = 0
 	}
 	return SearchInfo{
-		Mid:         m.Mid,
-		Cid:         m.Cid,
-		Pid:         m.Pid,
-		Name:        m.Name,
-		SubTitle:    m.SubTitle,
-		CName:       m.CName,
-		ClassTag:    m.ClassTag,
-		Area:        m.Area,
-		Language:    m.Language,
-		Year:        year,
-		Initial:     m.Initial,
-		Score:       score,
-		Hits:        m.Hits,
-		UpdateStamp: stamp.Unix(),
-		State:       m.State,
-		Remarks:     m.Remarks,
+		Mid:          m.Mid,
+		Cid:          m.Cid,
+		Pid:          m.Pid,
+		Name:         m.Name,
+		SubTitle:     m.SubTitle,
+		CName:        m.CName,
+		ClassTag:     m.ClassTag,
+		Area:         m.Area,
+		Language:     m.Language,
+		Year:         year,
+		Initial:      m.Initial,
+		Score:        score,
+		Hits:         m.Hits,
+		UpdateStamp:  stamp.Unix(),
+		State:        m.State,
+		Remarks:      m.Remarks,
 		ReleaseStamp: m.AddTime,
 	}
 }
@@ -619,8 +613,8 @@ func ConvertBasicInfo(m MovieDetail) MovieBasicInfo {
 }
 
 var (
-	reHashSpaces     = regexp.MustCompile(`\s+`)
-	reHashEdgePunct  = regexp.MustCompile(`^[[:punct:]]+|[[:punct:]]+$`)
+	reHashSpaces    = regexp.MustCompile(`\s+`)
+	reHashEdgePunct = regexp.MustCompile(`^[[:punct:]]+|[[:punct:]]+$`)
 )
 
 func GenerateHashKey[K string | ~int | int64](key K) string {

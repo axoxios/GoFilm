@@ -78,7 +78,7 @@ const submitReport = async () => {
     await mediaApi.comment(detail.value.mid, Math.max(0, currentIndex.value), content)
     toast.success('Đã gửi báo lỗi tới khu vực bình luận, quản trị viên sẽ xem và xử lý')
     reportOpen.value = false; reportText.value = ''
-  } catch { /* 请求层提示错误 */ } finally { reporting.value = false }
+  } catch { /* Thông báo lỗi đã được xử lý ở tầng request. */ } finally { reporting.value = false }
 }
 const currentIndex = computed(() => currentEpisodes.value.findIndex((e) => e.link === currentUrl.value))
 const hasNext = computed(() => currentIndex.value >= 0 && currentIndex.value < currentEpisodes.value.length - 1)

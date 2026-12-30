@@ -1,6 +1,7 @@
 <template>
   <div class="page">
-    <UiPageHead eyebrow="Banner" title="Quản lý banner" desc="Banner trình chiếu Hero ở trang chủ, hiển thị theo điểm sắp xếp từ cao xuống thấp, sau khi sửa cần xoá bộ nhớ đệm trang chủ mới có hiệu lực ngay">
+    <UiPageHead eyebrow="Banner" title="Quản lý banner"
+      desc="Banner trình chiếu Hero ở trang chủ, hiển thị theo điểm sắp xếp từ cao xuống thấp, sau khi sửa cần xoá bộ nhớ đệm trang chủ mới có hiệu lực ngay">
       <UiButton variant="primary" icon="plus" @click="openAdd">Thêm banner</UiButton>
       <UiButton icon="box" @click="clearCache">Xoá bộ nhớ đệm trang chủ</UiButton>
     </UiPageHead>
@@ -17,40 +18,41 @@
       </template>
       <template #cell-poster="{ row }">
         <img v-if="row.poster" class="admin-thumb bn-poster" :src="row.poster" alt="" loading="lazy"
-             @click="Preview([row.poster])"/>
+          @click="Preview([row.poster])" />
         <span v-else class="subtle">—</span>
       </template>
       <template #cell-picture="{ row }">
         <img v-if="row.picture" class="admin-thumb bn-cover" :src="row.picture" alt="" loading="lazy"
-             @click="Preview([row.picture])"/>
+          @click="Preview([row.picture])" />
         <span v-else class="subtle">—</span>
       </template>
       <template #cell-sort="{ row }">
         <span class="admin-mono">{{ row.sort }}</span>
       </template>
       <template #cell-remark="{ row }">
-        <UiTag :type="String(row.remark).includes('更新') ? 'warning' : 'success'">{{ row.remark || '—' }}</UiTag>
+        <UiTag :type="remarkTagType(row.remark)">{{ String(row.remark ?? '').trim() || '—' }}</UiTag>
       </template>
       <template #cell-actions="{ row }">
         <span class="admin-actions">
-          <UiButton circle size="sm" icon="edit" title="Chỉnh sửa" @click="openEdit(row)"/>
-          <UiButton circle size="sm" variant="danger" icon="delete" title="Xoá" @click="delBanner(row)"/>
+          <UiButton circle size="sm" icon="edit" title="Chỉnh sửa" @click="openEdit(row)" />
+          <UiButton circle size="sm" variant="danger" icon="delete" title="Xoá" @click="delBanner(row)" />
         </span>
       </template>
     </UiTable>
 
     <UiDialog v-model="dialog.open" :title="dialog.isEdit ? 'Sửa thông tin banner' : 'Thêm banner'" width="720px">
       <div class="bind">
-        <UiField label="Liên kết phim" hint="Nhập tên phim để tìm, sau khi chọn nhấn “Đưa thông tin phim vào” để ghi đè tên, danh mục, ảnh bìa, năm và trạng thái bên dưới">
+        <UiField label="Liên kết phim"
+          hint="Nhập tên phim để tìm, sau khi chọn nhấn “Đưa thông tin phim vào” để ghi đè tên, danh mục, ảnh bìa, năm và trạng thái bên dưới">
           <div class="admin-inline">
             <UiSelect v-model="filmId" :options="filmOptions" label-key="name" value-key="id" remote clearable
-                      :loading="searching" placeholder="Nhập tên phim để tìm" :empty-value="''" @search="searchFilm"
-                      @change="pickFilm"/>
+              :loading="searching" placeholder="Nhập tên phim để tìm" :empty-value="''" @search="searchFilm"
+              @change="pickFilm" />
             <UiButton :disabled="!film" icon="link" @click="applyFilm">Đưa thông tin phim vào</UiButton>
           </div>
         </UiField>
         <div v-if="film" class="film-card">
-          <img class="film-card__cover" :src="film.picture" alt=""/>
+          <img class="film-card__cover" :src="film.picture" alt="" />
           <div class="film-card__body">
             <h4 class="film-card__title">{{ film.name }}</h4>
             <p class="film-card__meta">
@@ -68,40 +70,41 @@
 
       <div class="admin-form">
         <UiField label="ID phim">
-          <UiInput v-model="banner.mid" number placeholder="ID duy nhất của phim"/>
+          <UiInput v-model="banner.mid" number placeholder="ID duy nhất của phim" />
         </UiField>
         <UiField label="Tên phim">
-          <UiInput v-model="banner.name" placeholder="Tên phim"/>
+          <UiInput v-model="banner.name" placeholder="Tên phim" />
         </UiField>
         <UiField label="Danh mục phim">
-          <UiInput v-model="banner.cName" placeholder="Danh mục của phim"/>
+          <UiInput v-model="banner.cName" placeholder="Danh mục của phim" />
         </UiField>
         <UiField label="Trạng thái cập nhật">
-          <UiInput v-model="banner.remark" placeholder="Ví dụ: Đã hoàn thành"/>
+          <UiInput v-model="banner.remark" placeholder="Ví dụ: Đã hoàn thành" />
         </UiField>
         <UiField label="Banner ngang" class="is-full" hint="Ảnh nền lớn Hero, khuyến nghị khổ ngang">
           <div class="admin-inline">
-            <UiInput v-model="banner.poster" placeholder="URL truy cập banner" clearable/>
-            <UiUpload :loading="uploading === 'poster'" @file="(f) => onUpload(f, 'poster')"/>
+            <UiInput v-model="banner.poster" placeholder="URL truy cập banner" clearable />
+            <UiUpload :loading="uploading === 'poster'" @file="(f) => onUpload(f, 'poster')" />
           </div>
         </UiField>
         <UiField label="Ảnh bìa dọc" class="is-full">
           <div class="admin-inline">
-            <UiInput v-model="banner.picture" placeholder="URL truy cập ảnh bìa" clearable/>
-            <UiUpload :loading="uploading === 'picture'" @file="(f) => onUpload(f, 'picture')"/>
+            <UiInput v-model="banner.picture" placeholder="URL truy cập ảnh bìa" clearable />
+            <UiUpload :loading="uploading === 'picture'" @file="(f) => onUpload(f, 'picture')" />
           </div>
         </UiField>
         <UiField label="Năm phát hành">
-          <UiNumber v-model="banner.year" :min="0" :max="2100"/>
+          <UiNumber v-model="banner.year" :min="0" :max="2100" />
         </UiField>
         <UiField label="Điểm sắp xếp" hint="-100 ~ 100, càng lớn càng ở phía trước">
-          <UiNumber v-model="banner.sort" :min="-100" :max="100"/>
+          <UiNumber v-model="banner.sort" :min="-100" :max="100" />
         </UiField>
       </div>
 
       <template #footer>
         <UiButton @click="dialog.open = false">Huỷ</UiButton>
-        <UiButton variant="primary" :loading="dialog.saving" @click="save">{{ dialog.isEdit ? 'Lưu' : 'Xác nhận thêm' }}</UiButton>
+        <UiButton variant="primary" :loading="dialog.saving" @click="save">{{ dialog.isEdit ? 'Lưu' : 'Xác nhận thêm' }}
+        </UiButton>
       </template>
     </UiDialog>
   </div>
@@ -137,6 +140,66 @@ const banners = ref<any[]>([])
 const banner = ref(blankBanner())
 const dialog = reactive({ open: false, isEdit: false, saving: false })
 const uploading = ref<'' | 'poster' | 'picture'>('')
+
+const EMPTY_REMARKS = new Set(['-', '—', '–', 'n/a', 'na', 'none', 'null', 'unknown', 'không rõ', '?'])
+
+const UPCOMING_KEYWORDS = [
+  'trailer', 'teaser', 'preview', 'sắp chiếu', 'sắp ra mắt', 'chưa chiếu',
+  'coming soon', 'upcoming', 'tba', 'tbd',
+]
+
+const ONGOING_KEYWORDS = [
+  'chưa hoàn thành', 'chưa hoàn tất', 'chưa full', 'chưa kết thúc',
+  'chưa xong', 'chưa ra', 'không hoàn thành',
+  'đang cập nhật', 'đang chiếu', 'đang ra', 'cập nhật', 'chờ cập nhật',
+  'incomplete', 'unfinished', 'uncompleted',
+  'not completed', 'not complete', 'not finished',
+  'ongoing', 'updating', 'update to', 'in progress',
+  'ending soon', 'airing', 'on air', 'to be continued', 'tbc',
+]
+
+const BOUNDARY_START = '(?:^|[\\s([{\\-–—:,;|/])'
+const BOUNDARY_END = '(?=$|[\\s)\\]}\\-–—:,;|/])'
+
+const STRONG_COMPLETED_RE = new RegExp(
+  `${BOUNDARY_START}(?:hoàn thành|đã hoàn thành|hoàn tất|đã hoàn tất|trọn bộ|full bộ|đã kết thúc|kết thúc|chính thức kết thúc|tập cuối|hết|xong|đã xong|completed|complete|finished|ended|the end|end|done|final episode|series finale|season finale|finale|final|full season|full series|all episodes|complete series|complete season)${BOUNDARY_END}`,
+  'i',
+)
+const QUALITY_COMPLETED_RE = new RegExp(
+  `${BOUNDARY_START}(?:full hd|fullhd|full|hd|fhd|uhd|sd|hdcam|hdts|cam|ts|tc|scr|dvdrip|hdrip|webrip|web-dl|webdl|blu-ray|bluray|remux|2k|4k|hdr|1080p|720p|480p|360p)${BOUNDARY_END}`,
+  'i',
+)
+const EPISODE_MARKER_RE = new RegExp(
+  `${BOUNDARY_START}(?:(?:tập|episode|ep\\.?|chap|chương)(?=\\s*\\d|${BOUNDARY_END})|s\\d{1,2}e\\d{1,3}${BOUNDARY_END})`,
+  'i',
+)
+const EPISODE_RATIO_RE = /(?:^|[\s([{\-:])(\d{1,4})\s*\/\s*(\d{1,4})(?=$|[\s)\]}\-,;])/
+const DATE_PREFIX_RE = /(?:ngày|chiếu|phát sóng|release|air)\s*$/i
+
+const remarkTagType = (remarks: unknown): 'success' | 'warning' | undefined => {
+  const v = String(remarks ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
+  if (!v || EMPTY_REMARKS.has(v)) return undefined
+  if (UPCOMING_KEYWORDS.some((k) => v.includes(k))) return undefined
+  if (ONGOING_KEYWORDS.some((k) => v.includes(k))) return 'warning'
+  if (STRONG_COMPLETED_RE.test(v)) return 'success'
+
+  const ratioMatch = v.match(EPISODE_RATIO_RE)
+  if (ratioMatch) {
+    const startIdx = ratioMatch.index ?? 0
+    const before = v.slice(Math.max(0, startIdx - 16), startIdx)
+    const cur = Number(ratioMatch[1])
+    const total = Number(ratioMatch[2])
+    const looksLikeYearRange = cur >= 1900 && total >= 1900 && Math.abs(total - cur) <= 2
+    if (!DATE_PREFIX_RE.test(before) && !looksLikeYearRange && total > 0) {
+      if (cur > 0 && cur === total) return 'success'
+      if (cur < total) return 'warning'
+    }
+  }
+
+  if (EPISODE_MARKER_RE.test(v)) return 'warning'
+  if (QUALITY_COMPLETED_RE.test(v)) return 'success'
+  return undefined
+}
 
 const getBanners = () => {
   loading.value = true

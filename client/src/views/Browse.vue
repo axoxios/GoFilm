@@ -137,7 +137,7 @@ const setView = (v: 'grid' | 'list') => {
   view.value = v
   try {
     localStorage.setItem(VIEW_KEY, v)
-  } catch { /* 无痕模式等不可写时忽略 */ }
+  } catch { /* Bỏ qua khi không thể ghi dữ liệu (chẳng hạn như trong chế độ ẩn danh) */ }
 }
 
 const sorts = [

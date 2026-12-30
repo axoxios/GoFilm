@@ -70,7 +70,7 @@ const classTags = computed(() => [...new Set([...String(detail.value.classTag ||
 const onImgError = (event: Event) => { (event.target as HTMLImageElement).style.opacity = '0' }
 const toggleFavorite = async () => {
   if (!getToken()) { toast.info('Đăng nhập để thêm vào yêu thích'); return }
-  try { const result = await mediaApi.favorite(detail.value.mid, !favorite.value); favorite.value = result.favorite; toast.success(favorite.value ? 'Đã thêm vào yêu thích' : 'Đã bỏ yêu thích') } catch { /* 请求层提示错误 */ }
+  try { const result = await mediaApi.favorite(detail.value.mid, !favorite.value); favorite.value = result.favorite; toast.success(favorite.value ? 'Đã thêm vào yêu thích' : 'Đã bỏ yêu thích') } catch { /* Hiển thị thông báo lỗi ở tầng gửi yêu cầu (request layer) */ }
 }
 let loadSequence = 0
 const load = async (id: string) => {
@@ -94,7 +94,7 @@ const load = async (id: string) => {
         favorite.value = saved.status === 'fulfilled' ? saved.value.favorite : false
       }
     }
-  } catch { /* 请求层提示错误 */ }
+  } catch { /* Lỗi được thông báo ở tầng request */ }
   if (sequence === loadSequence) loaded.value = true
 }
 onMounted(() => load(String(route.query.id ?? '')))

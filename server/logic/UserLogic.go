@@ -91,7 +91,7 @@ func toUserInfoVo(u *system.User) system.UserInfoVo {
 }
 
 func (ul *UserLogic) UserLogout() {
-	// 通过用户ID删除 user_tokens 表中的 token
+	// Xóa token trong bảng user_tokens theo ID người dùng
 
 }
 

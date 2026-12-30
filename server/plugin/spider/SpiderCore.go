@@ -11,7 +11,6 @@ import (
 	"server/plugin/common/util"
 )
 
-
 type FilmCollect interface {
 	GetClassList(r util.RequestInfo) ([]collect.FilmClass, error)
 	GetCategoryTree(r util.RequestInfo) (*system.CategoryTree, error)
@@ -25,7 +24,6 @@ func respEmptyError(r util.RequestInfo) error {
 	}
 	return errors.New("Nội dung nguồn thu thập trả về trống")
 }
-
 
 type JsonCollect struct {
 }
@@ -129,20 +127,19 @@ func (jc *JsonCollect) GetSingleFilm(r util.RequestInfo, ids string) {
 }
 
 func (jc *JsonCollect) FailureRecord(r util.RequestInfo) {
-	// 记录采集失败时的采集参数
+	// Ghi lại các tham số thu thập khi quá trình thu thập thất bại
 
-	// 1. 采集站信息 (ID)
+	// 1. Thông tin nguồn thu thập (ID)
 
-	// 2. 采集参数, h 最新x小时影片, pg 页码
+	// 2. Tham số thu thập, h phim mới nhất trong x giờ, pg số trang
 
-	// 3. 失败信息由 system.SaveFailureRecord 写入 failure_records 表
+	// 3. Thông tin lỗi được ghi vào bảng failure_records bởi system.SaveFailureRecord
 
 }
 
 func (jc *JsonCollect) FilmDetailRetry(r util.RequestInfo) {
 
 }
-
 
 type XmlCollect struct {
 }

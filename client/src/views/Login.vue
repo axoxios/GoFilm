@@ -174,7 +174,7 @@ const mountCaptcha = async () => {
 
 const clearCaptcha = () => {
   if (turnstileApi && turnstileWidget) {
-    try { turnstileApi.remove(turnstileWidget) } catch { /* 组件已卸载 */ }
+    try { turnstileApi.remove(turnstileWidget) } catch { /* Component đã được gỡ bỏ */ }
   }
   turnstileWidget = ''
   turnstileToken.value = ''
@@ -183,7 +183,7 @@ const clearCaptcha = () => {
 const resetCaptcha = () => {
   turnstileToken.value = ''
   if (turnstileApi && turnstileWidget) {
-    try { turnstileApi.reset(turnstileWidget) } catch { /* 组件已卸载 */ }
+    try { turnstileApi.reset(turnstileWidget) } catch { /* Component đã bị hủy */ }
   }
 }
 

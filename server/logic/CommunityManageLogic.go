@@ -12,7 +12,6 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-// 独立响应结构保证管理员列表也不会序列化密码、盐值或预留字段。
 type ManagedUser struct {
 	ID        uint      `json:"id"`
 	UserName  string    `json:"userName"`
@@ -94,7 +93,6 @@ func ListManagedUsers(filter UserManageFilter, current, pageSize int) ([]Managed
 	return list, page, err
 }
 
-// ChangeManagedUserStatus 在同一事务中更新状态和撤销凭证，失败时整体回滚。
 func ChangeManagedUserStatus(actorID, userID uint, status int) error {
 	if userID == 0 || (status != system.UserEnabled && status != system.UserDisabled) {
 		return errors.New("Tham số người dùng hoặc trạng thái không hợp lệ")
@@ -103,8 +101,6 @@ func ChangeManagedUserStatus(actorID, userID uint, status int) error {
 		return errors.New("Không thể vô hiệu hóa quản trị viên đang đăng nhập")
 	}
 	return db.Mdb.Transaction(func(tx *gorm.DB) error {
-		// 按固定顺序锁定管理员行，串行化管理员状态变更。SQLite 不支持
-		// FOR UPDATE，先获取写锁，避免并发读后写导致最后管理员校验失效。
 		if tx.Dialector.Name() == "sqlite" {
 			if err := tx.Model(&system.User{}).Where("id = ?", actorID).UpdateColumn("status", gorm.Expr("status")).Error; err != nil {
 				return err
@@ -144,7 +140,6 @@ func ChangeManagedUserStatus(actorID, userID uint, status int) error {
 	})
 }
 
-// DeleteManagedUser 删除账号并在同一事务中撤销凭证、清理用户关联数据。
 func DeleteManagedUser(actorID, userID uint) error {
 	if userID == 0 {
 		return errors.New("Tham số người dùng không hợp lệ")
@@ -153,7 +148,6 @@ func DeleteManagedUser(actorID, userID uint) error {
 		return errors.New("Không thể xóa quản trị viên đang đăng nhập")
 	}
 	return db.Mdb.Transaction(func(tx *gorm.DB) error {
-		// 与禁用、角色修改使用相同的锁顺序，保护最后一个可用管理员。
 		if tx.Dialector.Name() == "sqlite" {
 			if err := tx.Model(&system.User{}).Where("id = ?", actorID).UpdateColumn("status", gorm.Expr("status")).Error; err != nil {
 				return err
@@ -192,7 +186,6 @@ func DeleteManagedUser(actorID, userID uint) error {
 	})
 }
 
-// ManagedUserUpdate 后台修改用户资料的参数
 type ManagedUserUpdate struct {
 	ID       uint   `json:"id"`
 	NickName string `json:"nickName"`
@@ -200,8 +193,6 @@ type ManagedUserUpdate struct {
 	Role     string `json:"role"`
 }
 
-// UpdateManagedUser 后台修改昵称、邮箱与角色。角色变更沿用状态变更的事务与行锁，
-// 保证"最后一个可用管理员"不会被降级；邮箱与用户名共用登录入口，需要保持全局唯一。
 func UpdateManagedUser(actorID uint, req ManagedUserUpdate) error {
 	if req.ID == 0 {
 		return errors.New("Tham số người dùng không hợp lệ")
@@ -221,8 +212,6 @@ func UpdateManagedUser(actorID uint, req ManagedUserUpdate) error {
 		return errors.New("Không thể thay đổi vai trò của tài khoản đang đăng nhập")
 	}
 	return db.Mdb.Transaction(func(tx *gorm.DB) error {
-		// 按固定顺序锁定管理员行，串行化管理员变更。SQLite 不支持 FOR UPDATE，
-		// 先获取写锁，避免并发读后写导致最后管理员校验失效。
 		if tx.Dialector.Name() == "sqlite" {
 			if err := tx.Model(&system.User{}).Where("id = ?", actorID).UpdateColumn("status", gorm.Expr("status")).Error; err != nil {
 				return err
@@ -252,7 +241,6 @@ func UpdateManagedUser(actorID uint, req ManagedUserUpdate) error {
 		if user.Role == system.RoleAdmin && req.Role != system.RoleAdmin && user.Status == system.UserEnabled && activeAdmins <= 1 {
 			return errors.New("Không thể hạ quyền quản trị viên khả dụng cuối cùng")
 		}
-		// 邮箱与用户名共用登录入口，不能与其它账号的两列冲突
 		if req.Email != "" {
 			var count int64
 			if err := tx.Model(&system.User{}).Where("id <> ? AND (user_name = ? OR email = ?)", req.ID, req.Email, req.Email).
@@ -263,7 +251,6 @@ func UpdateManagedUser(actorID uint, req ManagedUserUpdate) error {
 				return errors.New("Email đã được tài khoản khác sử dụng")
 			}
 		}
-		// 昵称留空时回落到用户名，与注册时的默认值保持一致
 		nickName := req.NickName
 		if nickName == "" {
 			nickName = user.UserName

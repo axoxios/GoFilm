@@ -7,7 +7,6 @@ import (
 )
 
 func TestJuliangDetailAndPlaybackGroups(t *testing.T) {
-	// Real response shape: large int64 ID, numeric serial, no play-note separator.
 	const raw = `{"vod_id":648699567637856689,"type_id":502,"type_id_1":5,"vod_serial":0,"vod_name":"fixture","vod_play_from":"unsupported$$$jlplayer$$$jlm3u8","vod_play_note":"","vod_play_url":"全集$https://example.invalid/page$$$第1集$https://example.invalid/player?id=1&sign=a$b#第2集$https://example.invalid/player?id=2$$$第1集$https://example.invalid/smart.m3u8?key=a%2Bb&part=1#第2集$https://example.invalid/2/smart.m3u8"}`
 	var detail collect.FilmDetail
 	if err := json.Unmarshal([]byte(raw), &detail); err != nil {

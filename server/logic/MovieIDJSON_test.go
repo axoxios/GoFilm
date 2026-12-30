@@ -109,7 +109,6 @@ func TestMovieIDBannerPersistenceAndCache(t *testing.T) {
 		t.Fatalf("banner response lost precision: %s", w.Body.String())
 	}
 
-	// 旧版首页缓存是数字ID，升级后必须重建，不能先解为float64再转字符串。
 	if err := system.KVSet("cache.index", `{"trending":[{"id":`+id+`}]}`, 0); err != nil {
 		t.Fatal(err)
 	}

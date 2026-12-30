@@ -8,7 +8,6 @@ import (
 	"testing"
 )
 
-// seedHitsToolData 在测试影片(1001)之外补充影片与对应的检索行
 func seedHitsToolData(t *testing.T) {
 	t.Helper()
 	if err := db.Mdb.AutoMigrate(&system.SearchInfo{}); err != nil {
@@ -21,7 +20,6 @@ func seedHitsToolData(t *testing.T) {
 	if err := db.Mdb.Create(&movies).Error; err != nil {
 		t.Fatal(err)
 	}
-	// 测试影片由 setupActivityTestDB 建入, 初始热度为 0
 	searches := []system.SearchInfo{
 		{Mid: 1001, Name: "测试影片", Hits: 0},
 		{Mid: 1003, Name: "繁花 (2023)", Hits: 0},
@@ -47,7 +45,6 @@ func hitsByMid(t *testing.T, mid int64) (int64, int64) {
 func TestToolBatchHitsMatchAndUpdate(t *testing.T) {
 	setupActivityTestDB(t)
 	seedHitsToolData(t)
-	// 详情表初始热度为 0, 增加 500 后应为 500
 	results, err := logic.TL.BatchFilmHits(logic.HitsToolRequest{
 		Names:   []string{"测试影片", " 繁花 ", "测试", "不存在的影片", "测试影片"},
 		Value:   500,
@@ -76,7 +73,6 @@ func TestToolBatchHitsMatchAndUpdate(t *testing.T) {
 	if movieHits, searchHits := hitsByMid(t, 1001); movieHits != 500 || searchHits != 500 {
 		t.Fatalf("热度未同步到两张表: movie=%d search=%d", movieHits, searchHits)
 	}
-	// 冲突的候选不能被修改
 	var conflicted system.MovieDetail
 	if err := db.Mdb.Where("mid = ?", 1002).First(&conflicted).Error; err != nil {
 		t.Fatal(err)
@@ -84,7 +80,6 @@ func TestToolBatchHitsMatchAndUpdate(t *testing.T) {
 	if conflicted.Hits != 20 {
 		t.Fatalf("候选影片被误改: %d", conflicted.Hits)
 	}
-	// 勾选刷新时同步更新时间, 使影片进入本周热播榜
 	var refreshed system.SearchInfo
 	if err := db.Mdb.Where("mid = ?", 1001).First(&refreshed).Error; err != nil {
 		t.Fatal(err)

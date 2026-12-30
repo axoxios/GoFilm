@@ -29,8 +29,6 @@ var exactRemarks = map[string]string{
 	"vietsub": "Vietsub", "thuyetminh": "Thuyết minh", "longtieng": "Lồng tiếng",
 }
 
-// NormalizeRemarks normalizes finite status/episode/quality remark patterns into Vietnamese.
-// Unmatched free-form strings are preserved verbatim to avoid corrupting unknown values.
 func NormalizeRemarks(raw string) string {
 	trimmed := strings.TrimSpace(raw)
 	if trimmed == "" {

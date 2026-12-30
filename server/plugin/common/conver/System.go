@@ -5,11 +5,7 @@ import (
 	"time"
 )
 
-/*
-	系统内部对象想换转换
-*/
 
-// CovertFilmDetailVo 将 FilmDetailVo 转化为 MovieDetail
 func CovertFilmDetailVo(fd system.FilmDetailVo) (system.MovieDetail, error) {
 	t, err := time.ParseInLocation(time.DateTime, fd.AddTime, time.Local)
 	md := system.MovieDetail{
@@ -42,9 +38,7 @@ func CovertFilmDetailVo(fd system.FilmDetailVo) (system.MovieDetail, error) {
 		PlayFrom:    fd.PlayFrom,
 		DownFrom:    fd.DownFrom,
 	}
-	// 通过分割符切分播放源信息  PlaySeparator $$$
 	//md.PlayFrom = strings.Split(fd.VodPlayFrom, fd.VodPlayNote)
-	// v2 只保留m3u8播放源
 	md.PlayList = GenFilmPlayList(fd.PlayLink, "$$$")
 	//md.DownloadList = GenFilmPlayList(fd.DownloadLink, fd.VodPlayNote)
 	md.DownloadList = GenFilmPlayList(fd.DownloadLink, "$$$")

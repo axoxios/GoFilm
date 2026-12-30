@@ -5,40 +5,29 @@ import (
 	"unicode"
 )
 
-// vietnameseFoldMap folds precomposed Vietnamese runes to ASCII lowercase equivalents
-// using only the Go standard library (avoids pulling golang.org/x/text).
 var vietnameseFoldMap = map[rune]rune{
-	// a
 	'à': 'a', 'á': 'a', 'ả': 'a', 'ã': 'a', 'ạ': 'a',
 	'ă': 'a', 'ằ': 'a', 'ắ': 'a', 'ẳ': 'a', 'ẵ': 'a', 'ặ': 'a',
 	'â': 'a', 'ầ': 'a', 'ấ': 'a', 'ẩ': 'a', 'ẫ': 'a', 'ậ': 'a',
-	// d
 	'đ': 'd',
-	// e
 	'è': 'e', 'é': 'e', 'ẻ': 'e', 'ẽ': 'e', 'ẹ': 'e',
 	'ê': 'e', 'ề': 'e', 'ế': 'e', 'ể': 'e', 'ễ': 'e', 'ệ': 'e',
-	// i
 	'ì': 'i', 'í': 'i', 'ỉ': 'i', 'ĩ': 'i', 'ị': 'i',
-	// o
 	'ò': 'o', 'ó': 'o', 'ỏ': 'o', 'õ': 'o', 'ọ': 'o',
 	'ô': 'o', 'ồ': 'o', 'ố': 'o', 'ổ': 'o', 'ỗ': 'o', 'ộ': 'o',
 	'ơ': 'o', 'ờ': 'o', 'ớ': 'o', 'ở': 'o', 'ỡ': 'o', 'ợ': 'o',
-	// u
 	'ù': 'u', 'ú': 'u', 'ủ': 'u', 'ũ': 'u', 'ụ': 'u',
 	'ư': 'u', 'ừ': 'u', 'ứ': 'u', 'ử': 'u', 'ữ': 'u', 'ự': 'u',
-	// y
 	'ỳ': 'y', 'ý': 'y', 'ỷ': 'y', 'ỹ': 'y', 'ỵ': 'y',
 }
 
-// FoldVietnamese lowercases text, strips Vietnamese diacritics (including combining marks),
-// maps đ/Đ to d, and collapses repeated whitespace into single spaces.
 func FoldVietnamese(s string) string {
 	if s == "" {
 		return ""
 	}
 	var b strings.Builder
 	b.Grow(len(s))
-	lastSpace := true // trim leading spaces
+	lastSpace := true
 	for _, r := range strings.ToLower(s) {
 		if unicode.Is(unicode.Mn, r) {
 			continue
@@ -63,10 +52,7 @@ func compactKey(s string) string {
 	return strings.ReplaceAll(FoldVietnamese(s), " ", "")
 }
 
-// categoryAliases maps folded compact keys (zh-Hans, zh-Hant, en, vi variants)
-// to canonical Vietnamese category names from the 4-group DefaultCategoryTree().
 var categoryAliases = map[string]string{
-	// === Top-level 4 groups ===
 	"电影": "Phim điện ảnh", "電影": "Phim điện ảnh", "电影片": "Phim điện ảnh", "電影片": "Phim điện ảnh",
 	"movie": "Phim điện ảnh", "movies": "Phim điện ảnh", "film": "Phim điện ảnh", "films": "Phim điện ảnh",
 	"phimle": "Phim điện ảnh", "phimdienanh": "Phim điện ảnh",
@@ -80,7 +66,6 @@ var categoryAliases = map[string]string{
 	"短剧": "Phim ngắn", "短劇": "Phim ngắn", "短剧大全": "Phim ngắn", "微电影": "Phim ngắn", "短片": "Phim ngắn",
 	"short": "Phim ngắn", "shorts": "Phim ngắn", "shortfilm": "Phim ngắn", "shortdrama": "Phim ngắn", "phimngan": "Phim ngắn",
 
-	// === 1. Phim điện ảnh children ===
 	"动作片": "Hành động", "動作片": "Hành động", "动作": "Hành động", "動作": "Hành động", "action": "Hành động", "hanhdong": "Hành động", "phimhanhdong": "Hành động",
 	"喜剧片": "Hài hước", "喜劇片": "Hài hước", "喜剧": "Hài hước", "喜劇": "Hài hước", "comedy": "Hài hước", "hai": "Hài hước", "haihuoc": "Hài hước",
 	"爱情片": "Tình cảm", "愛情片": "Tình cảm", "爱情": "Tình cảm", "愛情": "Tình cảm", "romance": "Tình cảm", "romantic": "Tình cảm", "tinhcam": "Tình cảm",
@@ -117,7 +102,6 @@ var categoryAliases = map[string]string{
 	"4k": "Phim 4K", "4k电影": "Phim 4K", "4k片": "Phim 4K", "uhd": "Phim 4K", "2160p": "Phim 4K", "phim4k": "Phim 4K",
 	"phimlekhac": "Phim lẻ khác",
 
-	// === 2. Phim bộ children ===
 	"国产剧": "Phim Trung Quốc", "國產劇": "Phim Trung Quốc", "大陆剧": "Phim Trung Quốc", "内地剧": "Phim Trung Quốc", "中国剧": "Phim Trung Quốc", "phimtrungquoc": "Phim Trung Quốc",
 	"香港剧": "Phim Hồng Kông", "港剧": "Phim Hồng Kông", "港劇": "Phim Hồng Kông", "phimhongkong": "Phim Hồng Kông",
 	"台湾剧": "Phim Đài Loan", "台灣劇": "Phim Đài Loan", "台剧": "Phim Đài Loan", "台劇": "Phim Đài Loan", "phimdailoan": "Phim Đài Loan",
@@ -136,7 +120,6 @@ var categoryAliases = map[string]string{
 	"phimtailieu": "Phim tài liệu",
 	"phimbokhac": "Phim bộ khác", "海外剧": "Phim bộ khác",
 
-	// === 3. Hoạt hình children ===
 	"国产动漫": "Hoạt hình Trung Quốc", "國產動漫": "Hoạt hình Trung Quốc", "国漫": "Hoạt hình Trung Quốc", "donghua": "Hoạt hình Trung Quốc", "hoathinhtrungquoc": "Hoạt hình Trung Quốc",
 	"日本动漫": "Hoạt hình Nhật Bản", "日韩动漫": "Hoạt hình Nhật Bản", "日漫": "Hoạt hình Nhật Bản", "hoathinhnhatban": "Hoạt hình Nhật Bản",
 	"欧美动漫": "Hoạt hình Âu Mỹ", "歐美動漫": "Hoạt hình Âu Mỹ", "hoathinhaumy": "Hoạt hình Âu Mỹ",
@@ -150,7 +133,6 @@ var categoryAliases = map[string]string{
 	"动态漫画": "Truyện tranh động", "動態漫畫": "Truyện tranh động", "漫改": "Truyện tranh động", "truyentranhdong": "Truyện tranh động",
 	"海外动漫": "Hoạt hình khác", "hoathinhkhac": "Hoạt hình khác",
 
-	// === 4. Phim ngắn children ===
 	"古装仙侠": "Phim ngắn cổ trang tiên hiệp", "phimngancotrangtienhiep": "Phim ngắn cổ trang tiên hiệp",
 	"穿越": "Phim ngắn xuyên không", "xuyenkhong": "Phim ngắn xuyên không", "phimnganxuyenkhong": "Phim ngắn xuyên không",
 	"重生": "Phim ngắn trọng sinh", "trongsinh": "Phim ngắn trọng sinh", "phimngantrongsinh": "Phim ngắn trọng sinh",
@@ -167,11 +149,9 @@ var categoryAliases = map[string]string{
 	"phimngangoicam": "Phim ngắn gợi cảm",
 	"ai短剧": "Phim ngắn khác", "phimngankhac": "Phim ngắn khác",
 
-	// Generic "other" (refined by NormalizeCategoryWithParent when parent group is known)
 	"其他": "Khác", "其它": "Khác", "other": "Khác", "others": "Khác", "khac": "Khác",
 }
 
-// areaAliases maps regions/countries to canonical Vietnamese names.
 var areaAliases = map[string]string{
 	"越南": "Việt Nam", "vietnam": "Việt Nam", "vn": "Việt Nam",
 	"中国": "Trung Quốc", "中國": "Trung Quốc", "中国大陆": "Trung Quốc", "中國大陸": "Trung Quốc", "大陆": "Trung Quốc", "内地": "Trung Quốc", "china": "Trung Quốc", "trungquoc": "Trung Quốc",
@@ -189,7 +169,6 @@ var areaAliases = map[string]string{
 	"其他": "Khác", "其它": "Khác", "other": "Khác", "khac": "Khác",
 }
 
-// languageAliases maps languages to canonical Vietnamese names.
 var languageAliases = map[string]string{
 	"越南语": "Tiếng Việt", "越南語": "Tiếng Việt", "vietnamese": "Tiếng Việt", "tiengviet": "Tiếng Việt", "vietsub": "Vietsub",
 	"国语": "Tiếng Trung", "國語": "Tiếng Trung", "汉语": "Tiếng Trung", "漢語": "Tiếng Trung", "普通话": "Tiếng Trung", "中文": "Tiếng Trung", "mandarin": "Tiếng Trung", "chinese": "Tiếng Trung", "tiengtrung": "Tiếng Trung",
@@ -206,7 +185,6 @@ var languageAliases = map[string]string{
 	"其他": "Khác", "其它": "Khác", "other": "Khác", "khac": "Khác",
 }
 
-// groupOtherFallback maps a canonical parent group name to its specific "other" child.
 var groupOtherFallback = map[string]string{
 	"Phim điện ảnh": "Phim lẻ khác",
 	"Phim bộ":       "Phim bộ khác",
@@ -214,7 +192,6 @@ var groupOtherFallback = map[string]string{
 	"Phim ngắn":     "Phim ngắn khác",
 }
 
-// shortDramaChildByKey overrides generic genre terms when they appear under "Phim ngắn".
 var shortDramaChildByKey = map[string]string{
 	"古装": "Phim ngắn cổ trang tiên hiệp", "古裝": "Phim ngắn cổ trang tiên hiệp", "仙侠": "Phim ngắn cổ trang tiên hiệp", "cotrang": "Phim ngắn cổ trang tiên hiệp",
 	"喜剧": "Phim ngắn hài hước", "喜劇": "Phim ngắn hài hước", "haihuoc": "Phim ngắn hài hước", "hai": "Phim ngắn hài hước",
@@ -224,8 +201,6 @@ var shortDramaChildByKey = map[string]string{
 	"伦理": "Phim ngắn gợi cảm", "情色": "Phim ngắn gợi cảm", "goicam": "Phim ngắn gợi cảm",
 }
 
-// NormalizeCategory maps a category name (zh/en/vi) to its canonical Vietnamese name.
-// Returns (rawTrimmed, false) when no static mapping matches.
 func NormalizeCategory(name string) (string, bool) {
 	trimmed := strings.TrimSpace(name)
 	if trimmed == "" {
@@ -245,8 +220,6 @@ func NormalizeCategory(name string) (string, bool) {
 	return trimmed, false
 }
 
-// NormalizeCategoryWithParent resolves context-dependent child names using the parent group.
-// Examples: ("其他", "Phim bộ") -> ("Phim bộ khác", true), ("恐怖", "Phim ngắn") -> ("Phim ngắn kinh dị", true).
 func NormalizeCategoryWithParent(name, parentName string) (string, bool) {
 	trimmed := strings.TrimSpace(name)
 	if trimmed == "" {
@@ -271,7 +244,6 @@ func NormalizeCategoryWithParent(name, parentName string) (string, bool) {
 	return trimmed, false
 }
 
-// NormalizeArea maps a country/region tag (zh/en/vi) to its canonical Vietnamese name.
 func NormalizeArea(name string) (string, bool) {
 	trimmed := strings.TrimSpace(name)
 	if trimmed == "" {
@@ -283,7 +255,6 @@ func NormalizeArea(name string) (string, bool) {
 	return trimmed, false
 }
 
-// NormalizeLanguage maps a language tag (zh/en/vi) to its canonical Vietnamese name.
 func NormalizeLanguage(name string) (string, bool) {
 	trimmed := strings.TrimSpace(name)
 	if trimmed == "" {
@@ -295,12 +266,10 @@ func NormalizeLanguage(name string) (string, bool) {
 	return trimmed, false
 }
 
-// NormalizePlot normalizes a single genre/plot tag using categoryAliases.
 func NormalizePlot(name string) (string, bool) {
 	return NormalizeCategory(name)
 }
 
-// NormalizeClassTags normalizes a comma-separated ClassTag string (deduplicating canonical hits).
 func NormalizeClassTags(raw string) string {
 	trimmed := strings.TrimSpace(raw)
 	if trimmed == "" {
@@ -327,7 +296,6 @@ func NormalizeClassTags(raw string) string {
 	return strings.Join(out, ",")
 }
 
-// CategoryKey returns a stable comparison key for matching categories across languages.
 func CategoryKey(name string) string {
 	if canonical, ok := NormalizeCategory(name); ok {
 		return compactKey(canonical)

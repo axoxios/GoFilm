@@ -184,7 +184,6 @@ func (a *ActivityLogic) SetFavorite(userID uint, mid int64, favorite bool) (bool
 		err := db.Mdb.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "user_id"}, {Name: "mid"}}, DoNothing: true}).Create(&system.Favorite{UserID: userID, Mid: mid}).Error
 		return err == nil, err
 	}
-	// 允许移除影片已下架后遗留的收藏记录。
 	err := db.Mdb.Where("user_id = ? AND mid = ?", userID, mid).Delete(&system.Favorite{}).Error
 	return false, err
 }
@@ -287,7 +286,6 @@ func (a *ActivityLogic) FindHistory(userID uint, mid int64) (*system.HistoryInfo
 		return nil, err
 	}
 	var item system.WatchHistory
-	// 没有观看历史是正常状态，使用 Find 避免 First 产生 record not found 日志。
 	result := db.Mdb.Where("user_id = ? AND mid = ?", userID, mid).Limit(1).Find(&item)
 	if result.Error != nil {
 		return nil, result.Error
@@ -302,7 +300,6 @@ func (a *ActivityLogic) DeleteHistory(userID uint, mid int64) error {
 	if mid <= 0 {
 		return errors.New("Tham số phim không hợp lệ")
 	}
-	// 历史记录独立于影片数据，允许用户清理影片已下架后留下的记录。
 	return db.Mdb.Where("user_id = ? AND mid = ?", userID, mid).Delete(&system.WatchHistory{}).Error
 }
 

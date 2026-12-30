@@ -1,7 +1,5 @@
 package vi
 
-// CategoryNode describes a canonical category in the default Vietnamese taxonomy.
-// It is intentionally decoupled from model/system to prevent import cycles.
 type CategoryNode struct {
 	Id       int64
 	Pid      int64
@@ -10,7 +8,6 @@ type CategoryNode struct {
 	Children []*CategoryNode
 }
 
-// Reserved ID ranges keep canonical defaults separate from unmapped remote IDs (2000+).
 const (
 	GroupMovieID      int64 = 1000
 	GroupSeriesID     int64 = 1100
@@ -18,8 +15,6 @@ const (
 	GroupShortDramaID int64 = 1400
 )
 
-// DefaultCategoryTree returns a fresh copy of the required 4-group Vietnamese taxonomy.
-// Structure is strictly 2-level (group -> items) to stay compatible with CategoryMatcher and client UI.
 func DefaultCategoryTree() []*CategoryNode {
 	return []*CategoryNode{
 		{

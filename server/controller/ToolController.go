@@ -10,9 +10,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// 以下接口统一挂载到 AuthToken + AdminOnly 的 /manage 路由组。
 
-// BatchFilmHits 后台工具: 按影片名称批量调整热度
 func BatchFilmHits(c *gin.Context) {
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, logic.ActivityMaxBodyBytes)
 	var req logic.HitsToolRequest
@@ -36,7 +34,6 @@ func BatchFilmHits(c *gin.Context) {
 			updated++
 		}
 	}
-	// 热度参与首页与榜单排序, 处理成功后清理首页缓存
 	if updated > 0 {
 		spider.ClearCache()
 	}

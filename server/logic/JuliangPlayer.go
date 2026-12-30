@@ -10,7 +10,6 @@ import (
 	"time"
 )
 
-// 仅支持完整播放页使用的公开 JSON 接口。目标域名和路径均由服务端决定。
 var playerSites = map[string]string{
 	"95": "https://jimaoys95.com",
 	"97": "https://jimaoys97.com",
@@ -67,7 +66,6 @@ func validPlayerBody(action string, body []byte) bool {
 	return false
 }
 
-// JuliangPlayerJSON 不转发本站 Cookie、登录凭证、来源头或上游 Set-Cookie；只返回原站 JSON。
 func JuliangPlayerJSON(ctx context.Context, site, action, id string, body []byte) (int, []byte) {
 	origin := playerSites[site]
 	if origin == "" {

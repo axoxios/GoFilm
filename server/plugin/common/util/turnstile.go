@@ -11,23 +11,16 @@ import (
 	"time"
 )
 
-/*
-	Cloudflare Turnstile 人机校验
-	前台上报组件生成的令牌, 服务端用私有密钥向官方接口确认令牌是否有效
-*/
 
-// turnstileVerifyURL 单独定义成变量, 测试时指向本地服务
 var turnstileVerifyURL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 
 var turnstileHTTPClient = &http.Client{Timeout: 8 * time.Second}
 
-// turnstileResponse siteverify 响应结构, error-codes 只用于服务端排查
 type turnstileResponse struct {
 	Success    bool     `json:"success"`
 	ErrorCodes []string `json:"error-codes"`
 }
 
-// VerifyTurnstile 校验 Turnstile 令牌, remoteIP 可为空, 仅用于官方接口的风险判断
 func VerifyTurnstile(secret, token, remoteIP string) error {
 	if strings.TrimSpace(secret) == "" {
 		return errors.New("Chưa cấu hình xác minh người dùng khi đăng ký, tạm thời không thể đăng ký")

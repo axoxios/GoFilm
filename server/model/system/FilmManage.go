@@ -16,8 +16,6 @@ import (
 
 var ErrFilmConflict = errors.New("Phiên bản phim đã cũ, vui lòng tải lại rồi thử lại")
 
-// 编辑和采集共用短事务写守卫，避免刚读取的版本在保存前被其他写入覆盖。
-// SQLite 和 InnoDB 都通过先更新这一行取得写锁，不持锁发起网络请求。
 type FilmWriteGuard struct {
 	ID      int `gorm:"primaryKey"`
 	Version int64
@@ -40,7 +38,6 @@ func WithFilmWrite(database *gorm.DB, fn func(*gorm.DB) error) error {
 	})
 }
 
-// 只初始化编辑需要的来源、版本及写守卫，不扫描片库或生成查重索引。
 func InitFilmManage(database *gorm.DB) error {
 	if err := database.AutoMigrate(&MovieDetail{}, &FilmWriteGuard{}); err != nil {
 		return err
@@ -52,7 +49,6 @@ func syncFilmSearch(tx *gorm.DB, m MovieDetail) error {
 	return syncSearchBatch(tx, []MovieDetail{m})
 }
 
-// mid 在检索表中不唯一。按主键更新所有历史行，保留创建时间和软删除状态。
 func syncSearchBatch(tx *gorm.DB, movies []MovieDetail) error {
 	mids := make([]int64, 0, len(movies))
 	for _, m := range movies {
@@ -114,7 +110,6 @@ func collectFilmBatch(tx *gorm.DB, batch []MovieDetail) error {
 	for _, m := range batch {
 		mids = append(mids, m.Mid)
 	}
-	// 只读取合并与检索所需字段，跳过旧播放列表和长文本的反序列化。
 	var existing []MovieDetail
 	if err := tx.Select("id, mid, source_id, revision, hits, cid, pid, name, sub_title, c_name, area, language, year, initial, release_date").Where("mid IN ?", mids).Find(&existing).Error; err != nil {
 		return err
@@ -123,17 +118,14 @@ func collectFilmBatch(tx *gorm.DB, batch []MovieDetail) error {
 	for _, m := range existing {
 		byID[m.Mid] = m
 	}
-	// 按输入顺序合并重复 mid，保留每次采集的版本递增和最高热度。
 	for _, incoming := range batch {
 		if old, ok := byID[incoming.Mid]; ok {
 			if old.SourceID != "" && old.SourceID != incoming.SourceID {
 				return errors.New("Cùng một mid thuộc các nguồn thu thập khác nhau, từ chối ghi đè")
 			}
-			// 保留原有采集更新字段策略，不推断历史来源，不覆盖手工修改的名称与分类。
 			old.PlayList, old.PlayFrom, old.DownloadList = incoming.PlayList, incoming.PlayFrom, incoming.DownloadList
 			old.Remarks, old.State, old.UpdateTime = incoming.Remarks, incoming.State, incoming.UpdateTime
 			old.AddTime, old.DbScore = incoming.AddTime, incoming.DbScore
-			// 热度只增不减: 源站热度恒为 0 时会清掉手动设置的热度, 仅当源站热度更高时才更新。
 			if incoming.Hits > old.Hits {
 				old.Hits = incoming.Hits
 			}
@@ -177,7 +169,6 @@ func collectFilmBatch(tx *gorm.DB, batch []MovieDetail) error {
 	return syncSearchBatch(tx, merged)
 }
 
-// 管理 API 的整数以十进制字符串传输，避免大 ID 被 JavaScript 转为浮点数。
 type FilmValues MovieDetail
 
 var filmStringFields = []string{"id", "mid", "cid", "pid", "dbId", "hits", "addTime"}
@@ -204,7 +195,6 @@ func (v *FilmValues) UnmarshalJSON(b []byte) error {
 	if err := json.Unmarshal(b, &fields); err != nil {
 		return err
 	}
-	// 编辑提交完整原值，缺字段时拒绝保存，避免意外清空未加载的资料。
 	typ := reflect.TypeOf(MovieDetail{})
 	for i := 0; i < typ.NumField(); i++ {
 		key := strings.Split(typ.Field(i).Tag.Get("json"), ",")[0]
@@ -301,8 +291,6 @@ func validateFilm(m *MovieDetail, old MovieDetail, tree CategoryTree, sources []
 	return nil
 }
 
-// BatchManagedFilms 只处理明确选中的影片，整批操作失败时回滚。
-// 删除沿用检索表软删除；热度同步详情和检索行，并递增编辑版本。
 func BatchManagedFilms(database *gorm.DB, mids []int64, action string) error {
 	return WithFilmWrite(database, func(tx *gorm.DB) error {
 		var films []MovieDetail
@@ -335,7 +323,6 @@ func BatchManagedFilms(database *gorm.DB, mids []int64, action string) error {
 					Updates(map[string]any{"hits": hits, "revision": gorm.Expr("revision + 1")}).Error; err != nil {
 					return err
 				}
-				// 包括屏蔽的检索行，避免分类恢复后回显旧热度，不解除软删除。
 				if err := tx.Unscoped().Model(&SearchInfo{}).Where("mid = ?", film.Mid).Update("hits", hits).Error; err != nil {
 					return err
 				}

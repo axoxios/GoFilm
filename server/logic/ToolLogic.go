@@ -9,26 +9,18 @@ import (
 	"unicode/utf8"
 )
 
-/*
-	后台工具: 目前只有批量热度, 用于让首页「正在热播」显示期望的影片
-*/
 
-// 批量热度的入参限制
 const (
-	// HitsToolMaxNames 单次最多处理的影片名称数量
 	HitsToolMaxNames = 200
-	// HitsToolMaxValue 单个影片的热度上限
 	HitsToolMaxValue = 1000000000
-	// hitsToolMaxNameLen 单个影片名称的最大长度
 	hitsToolMaxNameLen = 100
 )
 
-// HitsToolRequest 批量热度请求
 type HitsToolRequest struct {
-	Names   []string `json:"names"`   // 影片名称列表, 一行一个
-	Value   int64    `json:"value"`   // 热度数值
-	Mode    string   `json:"mode"`    // set 直接设为 | add 在原有热度上累加
-	Refresh bool     `json:"refresh"` // 是否同时把更新时间刷新为当前时间
+	Names   []string `json:"names"`
+	Value   int64    `json:"value"`
+	Mode    string   `json:"mode"`
+	Refresh bool     `json:"refresh"`
 }
 
 type ToolLogic struct {
@@ -36,7 +28,6 @@ type ToolLogic struct {
 
 var TL = &ToolLogic{}
 
-// BatchFilmHits 校验参数后批量调整影片热度, 返回每个名称的处理结果
 func (tl *ToolLogic) BatchFilmHits(req HitsToolRequest) ([]system.FilmHitsResult, error) {
 	names, err := normalizeHitsNames(req.Names)
 	if err != nil {
@@ -51,7 +42,6 @@ func (tl *ToolLogic) BatchFilmHits(req HitsToolRequest) ([]system.FilmHitsResult
 	return system.BatchUpdateFilmHits(names, req.Value, req.Mode == "add", req.Refresh, time.Now().Unix())
 }
 
-// normalizeHitsNames 去除首尾空白与空行, 按顺序去重并限制数量
 func normalizeHitsNames(names []string) ([]string, error) {
 	list := make([]string, 0, len(names))
 	seen := make(map[string]bool, len(names))

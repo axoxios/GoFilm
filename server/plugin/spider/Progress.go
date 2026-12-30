@@ -10,7 +10,6 @@ import (
 	"github.com/google/uuid"
 )
 
-// 进度和停止信号仅保存在内存中，服务重启后清空，不提供断点恢复。
 const (
 	ProgressRunning  = "running"
 	ProgressStopping = "stopping"
@@ -21,7 +20,6 @@ const (
 	progressKeep     = 30 * time.Minute
 )
 
-// CollectProgress 单个采集站的一次任务实例。
 type CollectProgress struct {
 	Id        string `json:"id"`
 	TaskToken string `json:"taskToken"`
@@ -56,7 +54,6 @@ func IsCollecting(id string) bool {
 	return p != nil && activeStatus(p.Status)
 }
 
-// startProgress 在返回启动成功前原子占用站点，避免立即停止或重复启动的竞态。
 func startProgress(id, name string, h int) (*CollectProgress, error) {
 	progress.Lock()
 	defer progress.Unlock()
@@ -67,12 +64,10 @@ func startProgress(id, name string, h int) (*CollectProgress, error) {
 	p := &CollectProgress{Id: id, TaskToken: uuid.NewString(), Name: name, Hour: h,
 		Status: ProgressRunning, Stage: "Đang chuẩn bị", StartAt: time.Now().Unix(), ctx: ctx, cancel: cancel}
 	progress.m[id] = p
-	// 返回副本，执行线程不直接读取锁保护下的可变状态。
 	copy := *p
 	return &copy, nil
 }
 
-// StopCollect 只停止指定任务实例；信号发出后，已准入的页面仍完整收尾。
 func StopCollect(id, token string) error {
 	progress.Lock()
 	defer progress.Unlock()
@@ -92,8 +87,6 @@ func StopCollect(id, token string) error {
 	return nil
 }
 
-// admitCollect 与停止操作共用锁：停止之后不再准入新页面。
-// 无任务标识的按 ID 更新及单页重试不允许穿过同站正在运行的常规任务。
 func admitCollect(id, token string) bool {
 	progress.Lock()
 	defer progress.Unlock()
@@ -160,7 +153,6 @@ func pageDone(id, token string, err error) {
 	})
 }
 
-// finishProgress 仅在该实例的执行线程及所有 worker 退出后调用。
 func finishProgress(id, token string, err error) {
 	updateProgress(id, token, func(p *CollectProgress) {
 		p.cancel()

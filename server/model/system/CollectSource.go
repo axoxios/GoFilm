@@ -9,10 +9,6 @@ import (
 	"sort"
 )
 
-/*
-	影视采集站点信息
-	原项目使用 redis ZSet 存储采集站列表, 现保存到 sys_config 表中
-*/
 
 type SourceGrade int
 
@@ -57,27 +53,24 @@ const (
 	CollectWebSite
 )
 
-// FilmSource 影视站点信息保存结构体
 type FilmSource struct {
-	Id           string             `json:"id"`           // 唯一ID
-	Name         string             `json:"name"`         // 采集站点备注名
-	Uri          string             `json:"uri"`          // 采集链接
-	ResultModel  CollectResultModel `json:"resultModel"`  // 接口返回类型, json || xml
-	Grade        SourceGrade        `json:"grade"`        // 采集站等级 主站点 || 附属站
-	SyncPictures bool               `json:"syncPictures"` // 是否同步图片到服务器
-	CollectType  ResourceType       `json:"collectType"`  // 采集资源类型
-	State        bool               `json:"state"`        // 是否启用
-	Interval     int                `json:"interval"`     // 采集时间间隔 单位/ms
+	Id           string             `json:"id"`
+	Name         string             `json:"name"`
+	Uri          string             `json:"uri"`
+	ResultModel  CollectResultModel `json:"resultModel"`
+	Grade        SourceGrade        `json:"grade"`
+	SyncPictures bool               `json:"syncPictures"`
+	CollectType  ResourceType       `json:"collectType"`
+	State        bool               `json:"state"`
+	Interval     int                `json:"interval"`
 }
 
-// SaveCollectSourceList 保存采集站Api列表
 func SaveCollectSourceList(list []FilmSource) error {
 	sort.SliceStable(list, func(i, j int) bool { return list[i].Grade < list[j].Grade })
 	data, _ := json.Marshal(list)
 	return KVSet(config.FilmSourceListKey, string(data), config.ManageConfigExpired)
 }
 
-// GetCollectSourceList 获取采集站API列表
 func GetCollectSourceList() []FilmSource {
 	var l []FilmSource
 	if data := KVGet(config.FilmSourceListKey); len(data) > 0 {
@@ -89,7 +82,6 @@ func GetCollectSourceList() []FilmSource {
 	return l
 }
 
-// GetCollectSourceListByGrade 返回指定类型的采集Api信息 Master | Slave
 func GetCollectSourceListByGrade(grade SourceGrade) []FilmSource {
 	var l []FilmSource
 	for _, s := range GetCollectSourceList() {
@@ -100,7 +92,6 @@ func GetCollectSourceListByGrade(grade SourceGrade) []FilmSource {
 	return l
 }
 
-// FindCollectSourceById 通过Id标识获取对应的资源站信息
 func FindCollectSourceById(id string) *FilmSource {
 	for _, v := range GetCollectSourceList() {
 		if v.Id == id {
@@ -111,7 +102,6 @@ func FindCollectSourceById(id string) *FilmSource {
 	return nil
 }
 
-// DelCollectResource 通过Id删除对应的采集站点信息
 func DelCollectResource(id string) {
 	var l []FilmSource
 	changed := false
@@ -129,7 +119,6 @@ func DelCollectResource(id string) {
 	}
 }
 
-// AddCollectSource 添加采集站信息
 func AddCollectSource(s FilmSource) error {
 	l := GetCollectSourceList()
 	for _, v := range l {
@@ -137,13 +126,11 @@ func AddCollectSource(s FilmSource) error {
 			return errors.New("Nguồn thu thập này đã tồn tại, vui lòng không thêm trùng")
 		}
 	}
-	// 生成一个短uuid
 	s.Id = util.GenerateSalt()
 	l = append(l, s)
 	return SaveCollectSourceList(l)
 }
 
-// UpdateCollectSource 更新采集站信息
 func UpdateCollectSource(s FilmSource) error {
 	l := GetCollectSourceList()
 	for _, v := range l {
@@ -160,12 +147,10 @@ func UpdateCollectSource(s FilmSource) error {
 	return errors.New("Thông tin nguồn thu thập không tồn tại")
 }
 
-// ClearAllCollectSource 删除所有采集站信息
 func ClearAllCollectSource() {
 	KVDel(config.FilmSourceListKey)
 }
 
-// ExistCollectSourceList 查询是否已经存在站点list相关数据
 func ExistCollectSourceList() bool {
 	return len(GetCollectSourceList()) > 0
 }

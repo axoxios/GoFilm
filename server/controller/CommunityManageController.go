@@ -8,7 +8,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// 以下接口统一挂载到 AuthToken + AdminOnly 的 /manage 路由组。
 func ManageUsers(c *gin.Context) {
 	page, ok := activityPage(c)
 	if !ok {
@@ -48,7 +47,6 @@ func ManageUserStatus(c *gin.Context) {
 	system.SuccessOnlyMsg("Đã cập nhật trạng thái người dùng", c)
 }
 
-// ManageUserUpdate 修改用户昵称、邮箱与角色
 func ManageUserUpdate(c *gin.Context) {
 	actorID, ok := activityUserID(c)
 	if !ok {

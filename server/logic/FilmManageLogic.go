@@ -16,7 +16,6 @@ type FilmBatchRequest struct {
 	Action string  `json:"action"`
 }
 
-// 兼容十进制字符串与旧式 JSON 整数，全程不经过浮点转换。
 func (r *FilmBatchRequest) UnmarshalJSON(data []byte) error {
 	var raw struct {
 		Mids   []json.RawMessage `json:"mids"`
@@ -82,7 +81,6 @@ type ManagedFilmDetail struct {
 func GetManagedFilm(mid int64) (ManagedFilmDetail, error) {
 	result := ManagedFilmDetail{Sources: []FilmSourceOption{}, Categories: system.GetCategoryTree()}
 	var movie system.MovieDetail
-	// 读取数据库原值，不能替换本地海报或合并附站线路后再回写。
 	if err := db.Mdb.Where("mid = ?", mid).First(&movie).Error; err != nil {
 		return result, err
 	}

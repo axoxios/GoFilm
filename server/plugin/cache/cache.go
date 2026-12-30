@@ -1,4 +1,3 @@
-// Package cache 为可重建的公共数据提供可选 Redis 缓存，不保存业务持久化数据。
 package cache
 
 import (
@@ -24,8 +23,6 @@ const (
 	generationTTL    = 24 * time.Hour
 )
 
-// Store 使用随机世代隔离失效前正在回源的请求，避免旧数据重新写回当前缓存。
-// 世代标识也可过期或被淘汰；每次重新创建都使用随机值，不会复用旧键。
 type Store struct {
 	client       *redis.Client
 	prefix       string
@@ -37,7 +34,6 @@ type Store struct {
 
 var Default = &Store{}
 
-// InitFromEnv 未配置 REDIS_URL 时保持原有数据库模式，连接失败不阻止启动。
 func InitFromEnv() {
 	raw := strings.TrimSpace(os.Getenv("REDIS_URL"))
 	if raw == "" {
@@ -45,7 +41,6 @@ func InitFromEnv() {
 	}
 	store, err := New(raw, os.Getenv("REDIS_KEY_PREFIX"), os.Getenv("REDIS_PASSWORD"))
 	if err != nil {
-		// 不打印 URL 或错误详情，避免泄露密码。
 		log.Print("Cấu hình Redis không hợp lệ, chuyển sang dùng cơ sở dữ liệu dự phòng")
 		return
 	}
@@ -60,7 +55,6 @@ func InitFromEnv() {
 	}
 }
 
-// New 的 password 非空时覆盖 URL 密码，避免 Compose 中密码的 URL 转义问题。
 func New(rawURL, prefix, password string) (*Store, error) {
 	opts, err := redis.ParseURL(rawURL)
 	if err != nil {
@@ -105,7 +99,6 @@ func (s *Store) available() bool {
 }
 
 func (s *Store) generation(ctx context.Context) (string, error) {
-	// 失效期间 Redis 断开时，恢复后先换世代，再允许读取旧缓存。
 	key := s.prefix + ":generation"
 	if s.dirty.Load() {
 		s.invalidation.Lock()
@@ -128,8 +121,6 @@ func (s *Store) generation(ctx context.Context) (string, error) {
 	return generation, err
 }
 
-// Invalidate 只切换本应用命名空间，不使用 KEYS、FLUSHDB 或清理其他服务的数据。
-// 旧键会按各自 TTL 自行回收，容量由 Redis maxmemory 限制。
 func Invalidate() { Default.Invalidate() }
 
 func (s *Store) Invalidate() {
@@ -151,8 +142,6 @@ func (s *Store) Invalidate() {
 	s.dirty.Store(false)
 }
 
-// Remember 按需缓存 JSON，合并同进程的热点回源；返回独立解码的值，避免调用方修改共享对象。
-// 回源失败、无效 JSON 或超大条目不缓存，Redis 错误只导致回源。
 func Remember[T any](key string, ttl time.Duration, load func() (T, error)) (T, error) {
 	return remember(Default, key, ttl, load)
 }
@@ -169,7 +158,6 @@ func remember[T any](s *Store, key string, ttl time.Duration, load func() (T, er
 		return load()
 	}
 	fullKey := s.prefix + ":" + generation + ":" + key
-	// 仅执行回调的请求复用已解码结果，等待者各自解码，避免共享可变对象。
 	var hit *T
 	data, err, _ := s.groups.Do(fullKey, func() (any, error) {
 		ctx, cancel := context.WithTimeout(context.Background(), operationTimeout)
@@ -195,7 +183,6 @@ func remember[T any](s *Store, key string, ttl time.Duration, load func() (T, er
 		}
 		if len(raw) <= MaxEntryBytes && s.available() {
 			ctx, cancel = context.WithTimeout(context.Background(), operationTimeout)
-			// 增加少量 TTL 抖动，避免一批数据同时过期。
 			jitter := time.Duration(time.Now().UnixNano() % int64(ttl/10+1))
 			err = s.client.Set(ctx, fullKey, raw, ttl+jitter).Err()
 			cancel()

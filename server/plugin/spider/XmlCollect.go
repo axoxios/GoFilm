@@ -17,7 +17,6 @@ import (
 	"golang.org/x/net/html/charset"
 )
 
-// collectorFor 所有采集入口按站点已保存的格式分派，不自动猜测或降级格式。
 func collectorFor(s *system.FilmSource) FilmCollect {
 	switch s.ResultModel {
 	case system.JsonResult:
@@ -37,7 +36,6 @@ func decodeXML(data []byte, target any) error {
 
 func (xc *XmlCollect) GetClassList(r util.RequestInfo) ([]collect.FilmClass, error) {
 	r = util.CopyRequestInfo(r)
-	// 巨量及苹果 CMS 的默认列表返回分类；明确删除基础 URL 里可能携带的 ac。
 	r.Params["ac"] = nil
 	r.Params.Set("pg", "1")
 	util.ApiGet(&r)
@@ -72,7 +70,6 @@ func (xc *XmlCollect) GetCategoryTree(r util.RequestInfo) (*system.CategoryTree,
 
 func (xc *XmlCollect) detailPage(r util.RequestInfo) (*collect.FilmDetailPageX, error) {
 	r = util.CopyRequestInfo(r)
-	// XML 详情 action 与 JSON 不同，分页探测必须与实际详情保持一致。
 	r.Params.Set("ac", "videolist")
 	util.ApiGet(&r)
 	if len(r.Resp) == 0 {
@@ -136,7 +133,6 @@ func (xc *XmlCollect) GetFilmDetail(r util.RequestInfo) ([]system.MovieDetail, e
 	return list, nil
 }
 
-// testCollector 使用真实详情转换验证接口，防止仅根元素合法的 XML 被误判为可采集。
 func testCollector(s system.FilmSource) error {
 	core := collectorFor(&s)
 	if core == nil {

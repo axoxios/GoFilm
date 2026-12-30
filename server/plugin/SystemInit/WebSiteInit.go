@@ -5,12 +5,10 @@ import (
 	"server/plugin/common/util"
 )
 
-// SiteConfigInit 网站配置初始化
 func SiteConfigInit() {
 
 }
 
-// BasicConfigInit 初始化网站基本配置信息
 func BasicConfigInit() {
 	var bc = system.BasicConfig{
 		SiteName: "GoFilm",
@@ -21,7 +19,6 @@ func BasicConfigInit() {
 		Notice:   "Nếu bị giật, hãy thử tải lại trang  ·  Tài nguyên trên trang được thu thập từ internet, chỉ dùng cho mục đích học tập và trao đổi",
 		State:    true,
 		Hint:     "Trang đang nâng cấp, tạm thời không truy cập được !!!",
-		// 留空表示使用内置的巨量解析入口
 		PlayerURL: "",
 	}
 	_ = system.SaveSiteBasic(bc)

@@ -86,7 +86,6 @@ func parseQueryMid(c *gin.Context) (int64, bool) {
 	return mid, true
 }
 
-// Comments lists public comments grouped by movie and zero-based episode.
 func Comments(c *gin.Context) {
 	mid, ok := parseQueryMid(c)
 	if !ok {

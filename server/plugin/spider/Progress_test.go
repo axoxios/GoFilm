@@ -139,7 +139,6 @@ func TestStopDrainsInFlightAndDoesNotRequestRemainingPages(t *testing.T) {
 				t.Fatal("在途页未完成就结束")
 			default:
 			}
-			// 并发 SQLite 写入使用单连接排队，避免测试环境的锁冲突。
 			sqlDB, _ := db.Mdb.DB()
 			sqlDB.SetMaxOpenConns(1)
 			once.Do(func() { close(release) })

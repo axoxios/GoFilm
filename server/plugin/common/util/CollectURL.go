@@ -9,13 +9,11 @@ import (
 
 const JuliangAPIURL = "https://api.juliang.live/api/provide/vod/from/jlplayer/at/json/"
 
-// IsJuliangAPI 按域名识别巨量接口, 不按可任意修改的采集站备注识别。
 func IsJuliangAPI(uri string) bool {
 	u, err := url.Parse(uri)
 	return err == nil && strings.EqualFold(u.Hostname(), "api.juliang.live")
 }
 
-// BuildRequestURL 保留完整接口 URL 中的查询参数，本次参数覆盖同名参数，nil 值明确删除该参数。
 func BuildRequestURL(uri string, params url.Values) (string, error) {
 	u, err := url.Parse(uri)
 	if err != nil {

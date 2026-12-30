@@ -46,7 +46,6 @@ func TestIndexPlaybackGroupsAndRemovedSources(t *testing.T) {
 	if got.List[2].PlayFrom != "jlplayer" || got.List[3].PlayFrom != "jlm3u8" {
 		t.Fatalf("slave groups: %+v", got.List)
 	}
-	// 播放详情返回的每条线路都必须能保存观看记录，不能退回仅有 default 的列表。
 	for _, source := range got.List {
 		t.Run(source.Id, func(t *testing.T) {
 			history, err := logic.AL.UpsertHistory(11, 1001, source.Id, 0, "", 0, 0)

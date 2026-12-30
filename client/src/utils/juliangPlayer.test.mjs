@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { buildPlayerUrl, juliangPlayerUrl, JULIANG_PLAYER_ORIGINS, isJuliangShare, withoutEpisodeNavigation, juliangProgress, matchingProgress } from './juliangPlayer.ts'
+import { buildPlayerUrl, juliangPlayerUrl, JULIANG_PLAYER_ORIGINS, isJuliangShare, withoutEpisodeNavigation, juliangProgress, matchingProgress, resolvePlaybackMode } from './juliangPlayer.ts'
 
 test('Địa chỉ thông minh và tham số chữ ký được mã hoá đúng một lần', () => {
   const source = 'https://media.example/public/playback/token/smart.m3u8?sign=a%2Fb&key=x+y$z'
@@ -147,4 +147,36 @@ test('Trang đầy đủ phân giải đường dẫn gốc của mô-đun OCR t
   assert.deepEqual(result, { ...boot, assetBase: 'https://jimaoys95.com/jl-shield-runtime' })
   boot.assetBase = 'https://cdn.example/runtime'
   assert.deepEqual(JSON.parse(withoutEpisodeNavigation(JSON.stringify(boot), page)), boot)
+})
+
+test('resolvePlaybackMode định tuyến chính xác giữa JuliangShare, Video.js 10 và iframe', () => {
+  const shareUrl = 'https://jimaoys95.com/s/' + 'a'.repeat(32)
+  assert.deepEqual(resolvePlaybackMode(shareUrl, 'jlplayer'), { mode: 'juliang', src: shareUrl })
+
+  const m3u8Url = 'https://cdn.example.com/movie/index.m3u8?token=abc'
+  assert.deepEqual(resolvePlaybackMode(m3u8Url, 'jlm3u8'), { mode: 'videojs-hls', src: m3u8Url })
+  assert.deepEqual(resolvePlaybackMode(m3u8Url, 'custom'), { mode: 'videojs-hls', src: m3u8Url })
+
+  const tokenHls = 'https://cdn.example.com/playlist?token=xyz'
+  assert.deepEqual(resolvePlaybackMode(tokenHls, 'jlm3u8'), { mode: 'videojs-hls', src: tokenHls })
+  assert.deepEqual(resolvePlaybackMode(tokenHls, 'gfm3u8'), { mode: 'videojs-hls', src: tokenHls })
+
+  const mp4Url = 'https://cdn.example.com/movie/episode1.mp4?expires=123'
+  assert.deepEqual(resolvePlaybackMode(mp4Url, 'mp4'), { mode: 'videojs-native', src: mp4Url })
+  assert.deepEqual(resolvePlaybackMode('https://cdn.example.com/v.webm', ''), { mode: 'videojs-native', src: 'https://cdn.example.com/v.webm' })
+
+  const customParser = 'https://parser.example/play?u={url}'
+  assert.deepEqual(resolvePlaybackMode(m3u8Url, 'jlm3u8', customParser), {
+    mode: 'iframe',
+    src: 'https://parser.example/play?u=' + encodeURIComponent(m3u8Url),
+  })
+  assert.deepEqual(resolvePlaybackMode(m3u8Url, 'jlm3u8', 'javascript:alert(1)'), {
+    mode: 'videojs-hls',
+    src: m3u8Url,
+  })
+
+  const unknownPage = 'https://other.example/watch/123'
+  assert.equal(resolvePlaybackMode(unknownPage, 'other').mode, 'iframe')
+  assert.deepEqual(resolvePlaybackMode('', 'jlm3u8'), { mode: 'iframe', src: '' })
+  assert.deepEqual(resolvePlaybackMode('javascript:alert(1)', 'jlm3u8'), { mode: 'iframe', src: '' })
 })

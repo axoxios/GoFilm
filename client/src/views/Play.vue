@@ -6,9 +6,10 @@
         <div class="play__layout">
           <div class="play__main">
             <div class="play__stage">
-              <JuliangShare v-if="isJuliangShare(iframeSrc, currentPlayFrom)" :source="iframeSrc" :resume-seconds="resumeSeconds" @progress="updateProgress"/>
-              <iframe v-else-if="iframeSrc && (currentPlayFrom === 'jlplayer' || playerUrl !== undefined)" :key="iframeSrc" :src="iframeSrc" class="play__player-container" title="Trình phát Juliang" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen/>
-              <div v-else class="play__placeholder"><p>{{ loaded && !iframeSrc ? 'Chưa có địa chỉ phát khả dụng' : 'Đang tải trình phát…' }}</p></div>
+              <JuliangShare v-if="playback.mode === 'juliang' && playback.src" :source="playback.src" :resume-seconds="resumeSeconds" @progress="updateProgress"/>
+              <VideoJsPlayer v-else-if="(playback.mode === 'videojs-hls' || playback.mode === 'videojs-native') && playback.src && playerUrl !== undefined" :key="playback.mode + ':' + playback.src" :src="playback.src" :kind="playback.mode === 'videojs-hls' ? 'hls' : 'native'" :resume-seconds="resumeSeconds" :poster="detail.picture" @progress="updateProgress"/>
+              <iframe v-else-if="playback.mode === 'iframe' && playback.src && (currentPlayFrom === 'jlplayer' || playerUrl !== undefined)" :key="playback.src" :src="playback.src" class="play__player-container" title="Trình phát Juliang" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen/>
+              <div v-else class="play__placeholder"><p>{{ loaded && !playback.src ? 'Chưa có địa chỉ phát khả dụng' : 'Đang tải trình phát…' }}</p></div>
             </div>
             <div class="play__bar">
               <div class="play__info"><RouterLink class="play__title" :to="detailLocation">{{ detail.name }}<span v-if="current.episode" class="play__episode">{{ current.episode }}</span></RouterLink><div class="play__meta"><span v-if="detail.year">{{ detail.year }}</span><span v-if="detail.area">{{ detail.area }}</span><span v-if="detail.cName">{{ detail.cName }}</span><span v-if="detail.remarks">{{ detail.remarks }}</span><span v-if="sourceName">· {{ sourceName }}</span></div></div>
@@ -34,7 +35,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ApiGet } from '@/utils/request'
 import { setPageTitle } from '@/utils/pageTitle'
@@ -51,7 +52,8 @@ import { plainText } from '@/utils/format'
 import FilmComments from '@/components/media/FilmComments.vue'
 import ShareButton from '@/components/media/ShareButton.vue'
 import JuliangShare from '@/components/media/JuliangShare.vue'
-import { buildPlayerUrl, isJuliangShare, matchingProgress } from '@/utils/juliangPlayer'
+import { matchingProgress, resolvePlaybackMode } from '@/utils/juliangPlayer'
+const VideoJsPlayer = defineAsyncComponent(() => import('@/components/media/VideoJsPlayer.vue'))
 import { loadSiteConfig } from '@/utils/siteConfig'
 const route = useRoute(); const router = useRouter()
 const theater = ref(false)
@@ -63,7 +65,8 @@ const loaded = ref(false); const activeSource = ref<string | number>(''); const 
 let loadSeq = 0
 const sources = computed<any[]>(() => Array.isArray(detail.value.list) ? detail.value.list : [])
 const currentPlayFrom = computed(() => sources.value.find(s => String(s.id) === String(activeSource.value))?.playFrom || '')
-const iframeSrc = computed(() => buildPlayerUrl(currentUrl.value, currentPlayFrom.value, playerUrl.value))
+const playback = computed(() => resolvePlaybackMode(currentUrl.value, currentPlayFrom.value, playerUrl.value))
+const iframeSrc = computed(() => playback.value.src)
 const currentEpisodes = computed<any[]>(() => { const s = sources.value.find((x) => String(x.id) === String(activeSource.value)) || sources.value[0]; return Array.isArray(s?.linkList) ? s.linkList : [] })
 const description = computed(() => plainText(detail.value.content))
 const detailLocation = computed(() => ({ path: '/vod/detail', query: { id: String(detail.value.mid) } }))

@@ -29,6 +29,40 @@ export function juliangPlayerUrl(source: string, playFrom: string, entry = 0): s
   return buildPlayerUrl(source, playFrom, '', entry)
 }
 
+export type PlaybackMode = 'juliang' | 'videojs-hls' | 'videojs-native' | 'iframe'
+
+export interface PlaybackRoute {
+  mode: PlaybackMode
+  src: string
+}
+
+const HLS_PLAY_FROM = new Set(['jlm3u8', 'gfm3u8', 'm3u8'])
+const NATIVE_VIDEO_EXT = /\.(mp4|webm|mov|m4v)$/i
+
+export function resolvePlaybackMode(source: string, playFrom: string, playerUrl = ''): PlaybackRoute {
+  let parsed: URL
+  try { parsed = new URL(source) } catch { return { mode: 'iframe', src: '' } }
+  if (!['https:', 'http:'].includes(parsed.protocol)) return { mode: 'iframe', src: '' }
+
+  if (isJuliangShare(source, playFrom)) return { mode: 'juliang', src: source }
+
+  const template = playerUrl.trim()
+  if (/^https?:\/\//i.test(template)) {
+    return { mode: 'iframe', src: buildPlayerUrl(source, playFrom, template) }
+  }
+
+  const normalizedFrom = playFrom.trim().toLowerCase()
+  if (/\.m3u8$/i.test(parsed.pathname) || HLS_PLAY_FROM.has(normalizedFrom)) {
+    return { mode: 'videojs-hls', src: source }
+  }
+
+  if (NATIVE_VIDEO_EXT.test(parsed.pathname)) {
+    return { mode: 'videojs-native', src: source }
+  }
+
+  return { mode: 'iframe', src: buildPlayerUrl(source, playFrom, '') }
+}
+
 export function isJuliangShare(source: string, playFrom: string): boolean {
   if (playFrom !== 'jlplayer') return false
   try {

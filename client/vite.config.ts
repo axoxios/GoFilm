@@ -2,10 +2,11 @@ import {defineConfig} from 'vite'
 import vue from "@vitejs/plugin-vue"
 // @ts-ignore
 import path from 'path'
-import { fileURLToPath, URL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const videoJsElements = new Set(['video-player', 'video-skin', 'media-i18n', 'hlsjs-video'])
 
 
 export default defineConfig({
@@ -25,7 +26,13 @@ export default defineConfig({
 
 
     plugins: [
-        vue(),
+        vue({
+            template: {
+                compilerOptions: {
+                    isCustomElement: (tag) => videoJsElements.has(tag),
+                },
+            },
+        }),
     ],
     dev: {sourcemap: {js: true, css: true}},
     esbuild: {
